@@ -54,7 +54,7 @@ describe("AiUsagePanel", () => {
     ).toBeInTheDocument();
   });
 
-  it("narrows everything to an establishment clicked in the table", async () => {
+  it("asks for an establishment clicked in the table", async () => {
     const queries = captureQueries();
     const target = MOCK_ESTABLISHMENTS[1];
     await renderWithProviders(<AiUsagePanel />, { role: "admin" });
@@ -71,24 +71,6 @@ describe("AiUsagePanel", () => {
         `${SYSTEM_AI_USAGE.filters.establishment}: ${target.name}`,
       ),
     ).toBeInTheDocument();
-
-    const byEstablishment = table(SYSTEM_AI_USAGE.byEstablishment);
-    await waitFor(() =>
-      expect(within(byEstablishment).getAllByRole("row")).toHaveLength(2),
-    );
-
-    // Back to the unfiltered period, already cached: all of them again.
-    await userEvent.click(
-      screen.getByRole("button", {
-        name: SYSTEM_AI_USAGE.filters.clearEstablishment,
-      }),
-    );
-    await waitFor(() =>
-      expect(
-        within(table(SYSTEM_AI_USAGE.byEstablishment)).getAllByRole("row")
-          .length,
-      ).toBeGreaterThan(2),
-    );
   });
 
   it("filters by feature", async () => {
@@ -158,7 +140,18 @@ describe("AiUsagePanel", () => {
   });
 
   it("says so when the period had no calls", async () => {
-    server.use(makeGetAiUsageHandler({ records: [] }));
+    server.use(
+      makeGetAiUsageHandler({
+        data: {
+          calls: 0,
+          prompt_tokens: 0,
+          completion_tokens: 0,
+          cost: "0",
+          by_feature: [],
+          by_establishment: [],
+        },
+      }),
+    );
     await renderWithProviders(<AiUsagePanel />, { role: "admin" });
 
     expect(await screen.findByText(SYSTEM_AI_USAGE.empty)).toBeInTheDocument();

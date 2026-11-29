@@ -1,8 +1,9 @@
 import {
-  AiFeature,
   AiKeyStatus,
   AiStatus,
+  AiUsageResponse,
   MailStatus,
+  StorageCleanupPreview,
   StorageUsage,
 } from "@/types/system";
 import { MOCK_ESTABLISHMENTS } from "@/mocks/fixtures/establishment";
@@ -15,65 +16,64 @@ export const DEFAULT_AI_STATUS: AiStatus = {
   ],
 };
 
-/** One establishment × feature bucket of recorded calls; cost in millionths of a dollar. */
-export type AiUsageRecord = {
-  establishment_id: string | null;
-  name: string | null;
-  feature: AiFeature;
-  calls: number;
-  prompt_tokens: number;
-  completion_tokens: number;
-  costMicros: number;
+/** A month of recorded calls, costliest first; the null row is a deleted establishment. */
+export const DEFAULT_AI_USAGE: AiUsageResponse = {
+  date_from: "2026-11-01",
+  date_to: "2026-11-29",
+  calls: 32,
+  prompt_tokens: 129000,
+  completion_tokens: 17400,
+  cost: "0.064350",
+  by_feature: [
+    {
+      feature: "recipe",
+      calls: 20,
+      prompt_tokens: 90000,
+      completion_tokens: 12000,
+      cost: "0.050000",
+    },
+    {
+      feature: "receipt",
+      calls: 10,
+      prompt_tokens: 30000,
+      completion_tokens: 3000,
+      cost: "0.009850",
+    },
+    {
+      feature: "report",
+      calls: 2,
+      prompt_tokens: 9000,
+      completion_tokens: 2400,
+      cost: "0.004500",
+    },
+  ],
+  by_establishment: [
+    {
+      establishment_id: MOCK_ESTABLISHMENTS[0].id,
+      name: MOCK_ESTABLISHMENTS[0].name,
+      calls: 23,
+      prompt_tokens: 90000,
+      completion_tokens: 11100,
+      cost: "0.044000",
+    },
+    {
+      establishment_id: MOCK_ESTABLISHMENTS[1].id,
+      name: MOCK_ESTABLISHMENTS[1].name,
+      calls: 8,
+      prompt_tokens: 36000,
+      completion_tokens: 6000,
+      cost: "0.019500",
+    },
+    {
+      establishment_id: null,
+      name: null,
+      calls: 1,
+      prompt_tokens: 3000,
+      completion_tokens: 300,
+      cost: "0.000850",
+    },
+  ],
 };
-
-/** Recorded calls the usage mock aggregates; the null row is a deleted establishment. */
-export const AI_USAGE_RECORDS: AiUsageRecord[] = [
-  {
-    establishment_id: MOCK_ESTABLISHMENTS[0].id,
-    name: MOCK_ESTABLISHMENTS[0].name,
-    feature: "recipe",
-    calls: 14,
-    prompt_tokens: 63000,
-    completion_tokens: 8400,
-    costMicros: 35000,
-  },
-  {
-    establishment_id: MOCK_ESTABLISHMENTS[0].id,
-    name: MOCK_ESTABLISHMENTS[0].name,
-    feature: "receipt",
-    calls: 9,
-    prompt_tokens: 27000,
-    completion_tokens: 2700,
-    costMicros: 9000,
-  },
-  {
-    establishment_id: MOCK_ESTABLISHMENTS[1].id,
-    name: MOCK_ESTABLISHMENTS[1].name,
-    feature: "recipe",
-    calls: 6,
-    prompt_tokens: 27000,
-    completion_tokens: 3600,
-    costMicros: 15000,
-  },
-  {
-    establishment_id: MOCK_ESTABLISHMENTS[1].id,
-    name: MOCK_ESTABLISHMENTS[1].name,
-    feature: "report",
-    calls: 2,
-    prompt_tokens: 9000,
-    completion_tokens: 2400,
-    costMicros: 4500,
-  },
-  {
-    establishment_id: null,
-    name: null,
-    feature: "receipt",
-    calls: 1,
-    prompt_tokens: 3000,
-    completion_tokens: 300,
-    costMicros: 850,
-  },
-];
 
 export const DEFAULT_AI_KEY_STATUS: AiKeyStatus = {
   usage: "25.50",
@@ -113,6 +113,12 @@ export const DEFAULT_STORAGE_USAGE: StorageUsage = {
     },
     { establishment_id: null, name: null, photos: 40, bytes: 20 * MB },
   ],
+};
+
+/** What any cleanup filter matches in the mocks: the second establishment's photos. */
+export const DEFAULT_STORAGE_CLEANUP: StorageCleanupPreview = {
+  photos: 480,
+  bytes: 220 * MB,
 };
 
 /** Email on and the server reachable; an older timeout since recovered from. */

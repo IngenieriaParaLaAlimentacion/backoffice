@@ -222,9 +222,7 @@ describe("StorageSection", () => {
     );
     const dialog = await screen.findByRole("dialog");
     expect(
-      await within(dialog).findByText(
-        STORAGE_CLEANUP.summary("1.520", "700 MB"),
-      ),
+      await within(dialog).findByText(STORAGE_CLEANUP.summary("480", "220 MB")),
     ).toBeInTheDocument();
     expect(previews[0].toString()).toBe("");
 
