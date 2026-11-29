@@ -1,6 +1,7 @@
 "use client";
 
 import RequirePermission from "@/components/RequirePermission";
+import AiSection from "./AiSection";
 import { Card } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { SYSTEM_PAGE, SYSTEM_SECTIONS } from "@/constants/system";
@@ -11,9 +12,9 @@ import {
 } from "@/constants/theme";
 
 /**
- * Placeholder for the "Sistema" screen (issue #133): the route, its gate and
- * the outline of its sections. Each section gets its data once the backend's
- * `/admin` system API (backend#238) is published.
+ * The "Sistema" screen (issue #133). The AI block is wired to the backend's
+ * `/admin/ai` API; the other sections are still an outline that gets its data
+ * once the rest of the `/admin` system API (backend#238) is published.
  */
 function SystemPage() {
   return (
@@ -24,6 +25,8 @@ function SystemPage() {
       </div>
 
       <Separator />
+
+      <AiSection />
 
       <div
         className={`rounded-md border px-4 py-3 text-sm ${TONE_BANNER_CLASS.neutral}`}

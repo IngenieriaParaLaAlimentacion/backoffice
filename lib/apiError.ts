@@ -101,6 +101,8 @@ export const ERROR_TYPES = {
   CONCURRENT_UPDATE: "/errors/concurrent-update",
 
   AI_QUOTA_EXHAUSTED: "/errors/ai/quota-exhausted",
+  /** An admin turned the AI off; `scope` says which switch (`AiDisabledScope`). */
+  AI_DISABLED: "/errors/ai/disabled",
   RATE_LIMITED: "/errors/rate-limited",
   NUTRITION_REPORT_MONTH_NOT_OVER: "/errors/nutrition/report-month-not-over",
   NUTRITION_REPORT_NOT_FOUND: "/errors/nutrition/report-not-found",

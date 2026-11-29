@@ -80,6 +80,11 @@ import {
   makeListNutritionReportsHandler,
   makeNutritionReportPdfHandler,
 } from "@/mocks/handlers/nutritionReport";
+import {
+  makeGetAiStatusHandler,
+  makeSetEstablishmentAiHandler,
+  makeSetPlatformAiHandler,
+} from "@/mocks/handlers/system";
 
 export const handlers = [
   makeListMeasurementsHandler(),
@@ -144,4 +149,7 @@ export const handlers = [
   makeWithdrawEstablishmentAccessHandler(),
   makeSubscribeEstablishmentsHandler(),
   makeUnsubscribeEstablishmentsHandler(),
+  makeGetAiStatusHandler(),
+  makeSetPlatformAiHandler(),
+  makeSetEstablishmentAiHandler(),
 ];

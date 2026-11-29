@@ -49,6 +49,13 @@ export const APPROVE_ESTABLISHMENT_REQUEST_ENDPOINT = (requestId: string) =>
 export const REJECT_ESTABLISHMENT_REQUEST_ENDPOINT = (requestId: string) =>
   `/api/v1/admin/establishment-requests/${requestId}/reject`;
 
+// --- System Admin Endpoints ---
+
+/** The AI switches: `GET` for both, `PUT` for the platform-wide one. */
+export const ADMIN_AI_ENDPOINT = "/api/v1/admin/ai";
+export const ADMIN_ESTABLISHMENT_AI_ENDPOINT = (establishmentId: string) =>
+  `/api/v1/admin/establishments/${establishmentId}/ai`;
+
 // --- Establishments Endpoints ---
 
 export const ESTABLISHMENTS_ENDPOINT = "/api/v1/establishments";

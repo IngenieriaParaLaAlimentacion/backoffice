@@ -3,6 +3,7 @@ import { ApiError, ERROR_TYPES, toApiError } from "@/lib/apiError";
 import { formatWaitDuration } from "@/lib/format";
 import { getNutritionReportErrorMessage } from "@/lib/nutritionReportErrors";
 import {
+  NUTRITION_REPORT_AI_DISABLED_MESSAGES,
   NUTRITION_REPORT_ERROR_MESSAGES,
   NUTRITION_REPORT_FALLBACK_ERROR,
   NUTRITION_REPORT_LIMIT_MESSAGE,
@@ -60,6 +61,28 @@ describe("getNutritionReportErrorMessage", () => {
       NUTRITION_REPORT_LIMIT_MESSAGE(),
     );
     expect(NUTRITION_REPORT_LIMIT_MESSAGE()).toMatch(/más tarde/);
+  });
+
+  it.each(["global", "establishment"] as const)(
+    "says which switch is off when the AI is turned off (%s)",
+    (scope) => {
+      const error = toApiError(
+        problem(ERROR_TYPES.AI_DISABLED, 403, { scope }),
+        403,
+      );
+
+      expect(getNutritionReportErrorMessage(error)).toBe(
+        NUTRITION_REPORT_AI_DISABLED_MESSAGES[scope],
+      );
+    },
+  );
+
+  it("still explains AI turned off when the scope is unknown", () => {
+    const error = toApiError(problem(ERROR_TYPES.AI_DISABLED, 403), 403);
+
+    expect(getNutritionReportErrorMessage(error)).toBe(
+      NUTRITION_REPORT_ERROR_MESSAGES[ERROR_TYPES.AI_DISABLED],
+    );
   });
 
   it("never leaks the backend's English detail", () => {

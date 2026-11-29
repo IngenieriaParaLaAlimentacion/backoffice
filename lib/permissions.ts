@@ -41,7 +41,10 @@ export type Permission =
   | "establishments.subscribe"
   /** The "Sistema" screen: usage and controls of the platform's external
    * services */
-  | "system.view";
+  | "system.view"
+  /** Turning the AI on or off for the whole platform (`PUT /admin/ai`).
+   * Superadmin only; an admin sees the switch but can't use it. */
+  | "system.ai.togglePlatform";
 
 const ALL_PERMISSIONS = [
   "requests.view",
@@ -68,7 +71,7 @@ const ALL_PERMISSIONS = [
  * its own issue.
  */
 const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
-  superadmin: ALL_PERMISSIONS,
+  superadmin: [...ALL_PERMISSIONS, "system.ai.togglePlatform"],
   admin: ALL_PERMISSIONS,
   analyst: [
     "establishments.characterization.edit",
