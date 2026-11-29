@@ -175,8 +175,8 @@ describe("StorageSection", () => {
     expect(previews[0].toString()).toBe("uploaded_before=2026-06-01");
   });
 
-  it("offers to retry the photos that could not be deleted", async () => {
-    const { cleanups } = captureCleanup(2);
+  it("previews again before retrying the photos that could not be deleted", async () => {
+    const { previews, cleanups } = captureCleanup(2);
     const target = DEFAULT_STORAGE_USAGE.by_establishment[0];
     await renderWithProviders(<StorageSection />, { role: "admin" });
 
@@ -202,6 +202,13 @@ describe("StorageSection", () => {
       within(dialog).getByRole("button", { name: STORAGE_CLEANUP.retry }),
     );
 
+    // Nothing deleted until what is left is confirmed again.
+    const confirm = await within(dialog).findByRole("button", {
+      name: STORAGE_CLEANUP.confirm,
+    });
+    expect(previews).toHaveLength(2);
+    expect(cleanups).toHaveLength(1);
+    await userEvent.click(confirm);
     await waitFor(() => expect(cleanups).toHaveLength(2));
     expect(cleanups[1]).toEqual(cleanups[0]);
   });

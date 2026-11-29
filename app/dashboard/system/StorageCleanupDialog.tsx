@@ -55,8 +55,8 @@ type StorageCleanupDialogProps = {
 
 /**
  * Irreversible, so in steps (issue #133, CA 3): choose the filters, see what
- * would be deleted and confirm, then the result, with a retry for photos
- * that could not be deleted.
+ * would be deleted and confirm, then the result. Retrying after a partial
+ * cleanup previews again, so nothing is deleted without being confirmed.
  */
 export default function StorageCleanupDialog({
   mode,
@@ -349,9 +349,14 @@ export default function StorageCleanupDialog({
                   <Button
                     type="button"
                     disabled={busy !== null}
-                    onClick={() => void runCleanup()}
+                    onClick={() => {
+                      // What is left is previewed and confirmed again.
+                      setResult(null);
+                      setTyped("");
+                      void loadPreview();
+                    }}
                   >
-                    {busy === "cleanup" ? copy.confirming : copy.retry}
+                    {busy === "preview" ? copy.previewing : copy.retry}
                   </Button>
                 )}
               </div>

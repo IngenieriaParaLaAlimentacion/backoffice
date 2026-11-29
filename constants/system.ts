@@ -240,7 +240,7 @@ export const STORAGE_CLEANUP = {
   result: (photos: string, size: string) =>
     `Se borraron ${photos} fotos y se liberaron ${size}.`,
   failed: (count: string) =>
-    `No se pudieron borrar ${count} fotos. Podés reintentar: se vuelve a intentar con las que quedaron.`,
+    `No se pudieron borrar ${count} fotos. Podés reintentar: se vuelve a calcular qué fotos quedan y tenés que confirmar de nuevo.`,
   retry: "Reintentar",
   previewError: "No se pudo calcular qué fotos se borran. Volvé a intentar.",
   cleanupError: "No se pudieron borrar las fotos. Volvé a intentar.",
