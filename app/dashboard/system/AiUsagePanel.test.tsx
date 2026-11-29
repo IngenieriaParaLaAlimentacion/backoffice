@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import AiUsagePanel from "./AiUsagePanel";
@@ -30,6 +30,7 @@ const table = (name: string) =>
 
 describe("AiUsagePanel", () => {
   beforeEach(() => localStorage.clear());
+  afterEach(() => vi.useRealTimers());
 
   it("asks for the default period and shows totals and both breakdowns", async () => {
     const queries = captureQueries();
@@ -124,6 +125,36 @@ describe("AiUsagePanel", () => {
       await screen.findByText(SYSTEM_AI_USAGE.fromAfterToError),
     ).toBeInTheDocument();
     expect(queries).toHaveLength(sent);
+  });
+
+  it("goes back to the default start when Desde is cleared", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-20T15:00:00Z"));
+    const queries = captureQueries();
+    await renderWithProviders(<AiUsagePanel />, { role: "admin" });
+    await screen.findByText("32");
+    const from = screen.getByLabelText(SYSTEM_AI_USAGE.filters.from);
+
+    fireEvent.change(from, { target: { value: "2026-11-15" } });
+    await waitFor(() =>
+      expect(queries.at(-1)?.get("date_from")).toBe("2026-11-15"),
+    );
+    fireEvent.change(screen.getByLabelText(SYSTEM_AI_USAGE.filters.to), {
+      target: { value: "2026-11-10" },
+    });
+    expect(
+      await screen.findByText(SYSTEM_AI_USAGE.fromAfterToError),
+    ).toBeInTheDocument();
+
+    fireEvent.change(from, { target: { value: "" } });
+
+    expect(from).toHaveValue("2026-11-01");
+    expect(
+      screen.queryByText(SYSTEM_AI_USAGE.fromAfterToError),
+    ).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(queries.at(-1)?.toString()).toBe("date_to=2026-11-10"),
+    );
   });
 
   it("says so when the period had no calls", async () => {

@@ -15,7 +15,12 @@ import {
 import { AI_FEATURE_LABELS, SYSTEM_AI_USAGE } from "@/constants/system";
 import { SELECT_CLASS } from "@/constants/common";
 import { DATA_CLASS, PILL_CLASS, TONE_PILL_CLASS } from "@/constants/theme";
-import { formatCount, formatDate, formatUsd } from "@/lib/format";
+import {
+  argentineToday,
+  formatCount,
+  formatDate,
+  formatUsd,
+} from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const copy = SYSTEM_AI_USAGE;
@@ -35,6 +40,12 @@ const NO_FILTERS: UsageFilters = {
   feature: "",
   establishment: null,
 };
+
+/** The period the backend applies to an empty bound: this month up to today. */
+function defaultRange() {
+  const today = argentineToday();
+  return { from: `${today.slice(0, 8)}01`, to: today };
+}
 
 const toParams = (filters: UsageFilters): AiUsageParams => ({
   date_from: filters.dateFrom || undefined,
@@ -81,19 +92,22 @@ export default function AiUsagePanel() {
   const [params, setParams] = useState<AiUsageParams>({});
   const { usage, isLoading, error, refetch } = useAiUsage(params);
 
-  // An empty bound shows the default the backend applied.
-  const effectiveRange = (next: UsageFilters) => ({
-    from: next.dateFrom || usage?.date_from || "",
-    to: next.dateTo || usage?.date_to || "",
-  });
+  // An empty bound shows the default the backend applies.
+  const effectiveRange = (next: UsageFilters) => {
+    const fallback = defaultRange();
+    return {
+      from: next.dateFrom || fallback.from,
+      to: next.dateTo || fallback.to,
+    };
+  };
   const shown = effectiveRange(filters);
-  const rangeError = Boolean(shown.from && shown.to && shown.from > shown.to);
+  const rangeError = shown.from > shown.to;
 
   function update(patch: Partial<UsageFilters>) {
     const next = { ...filters, ...patch };
     setFilters(next);
     const { from, to } = effectiveRange(next);
-    if (from && to && from > to) return;
+    if (from > to) return;
     setParams(toParams(next));
   }
 
