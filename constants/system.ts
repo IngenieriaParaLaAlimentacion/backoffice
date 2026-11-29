@@ -1,37 +1,11 @@
-import { Database, LucideIcon } from "lucide-react";
 import { AiFeature, MailErrorType } from "@/types/system";
 import { ERROR_TYPES } from "@/lib/apiError";
 
 export const SYSTEM_PAGE = {
   title: "Sistema",
   subtitle:
-    "Consumo y controles de los servicios externos de la plataforma: IA, almacenamiento, mails y base de datos.",
-  pendingNotice:
-    "Esta sección todavía está en construcción. Sus datos van a aparecer acá cuando esté disponible la API de administración del sistema.",
-  comingSoon: "Próximamente",
+    "Consumo y controles de los servicios externos de la plataforma: IA, almacenamiento y mails.",
 } as const;
-
-export type SystemSection = {
-  key: string;
-  title: string;
-  description: string;
-  /** The icon component, not an element — keeps this file plain `.ts`. */
-  icon: LucideIcon;
-};
-
-/**
- * The blocks still waiting for their API (issue #133), in display order. The
- * AI, storage and mail blocks are built: see `SYSTEM_AI`, `SYSTEM_STORAGE`
- * and `SYSTEM_MAIL`.
- */
-export const SYSTEM_SECTIONS: readonly SystemSection[] = [
-  {
-    key: "database",
-    title: "Base de datos",
-    description: "Tamaño total de la base y de las tablas más grandes.",
-    icon: Database,
-  },
-];
 
 /** The AI block: the platform-wide switch and the per-establishment ones. */
 export const SYSTEM_AI = {

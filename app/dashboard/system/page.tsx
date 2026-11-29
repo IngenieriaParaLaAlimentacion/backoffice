@@ -6,18 +6,11 @@ import MailSection from "./MailSection";
 import StorageSection from "./StorageSection";
 import { Card } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { SYSTEM_PAGE, SYSTEM_SECTIONS } from "@/constants/system";
-import {
-  PILL_CLASS,
-  TONE_BANNER_CLASS,
-  TONE_PILL_CLASS,
-} from "@/constants/theme";
+import { SYSTEM_PAGE } from "@/constants/system";
 
 /**
- * The "Sistema" screen (issue #133). The AI, storage and mail blocks are wired
- * to the backend's `/admin/ai`, `/admin/storage` and `/admin/mail` APIs; the
- * database section is still an outline that gets its data once the rest of the
- * `/admin` system API (backend#238) is published.
+ * The "Sistema" screen (issue #133): the AI, storage and mail blocks, wired to
+ * the backend's `/admin/ai`, `/admin/storage` and `/admin/mail` APIs.
  */
 function SystemPage() {
   return (
@@ -34,38 +27,6 @@ function SystemPage() {
       <StorageSection />
 
       <MailSection />
-
-      <div
-        className={`rounded-md border px-4 py-3 text-sm ${TONE_BANNER_CLASS.neutral}`}
-      >
-        {SYSTEM_PAGE.pendingNotice}
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        {SYSTEM_SECTIONS.map(({ key, title, description, icon: Icon }) => (
-          <section
-            key={key}
-            aria-labelledby={`system-section-${key}`}
-            className="flex flex-col gap-3 rounded-lg border border-border p-4"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Icon size={18} className="text-muted-foreground" />
-                <h2
-                  id={`system-section-${key}`}
-                  className="text-base font-semibold"
-                >
-                  {title}
-                </h2>
-              </div>
-              <span className={`${PILL_CLASS} ${TONE_PILL_CLASS.neutral}`}>
-                {SYSTEM_PAGE.comingSoon}
-              </span>
-            </div>
-            <p className="text-sm text-muted-foreground">{description}</p>
-          </section>
-        ))}
-      </div>
     </Card>
   );
 }

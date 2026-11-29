@@ -8,7 +8,6 @@ import {
   SYSTEM_AI,
   SYSTEM_MAIL,
   SYSTEM_PAGE,
-  SYSTEM_SECTIONS,
   SYSTEM_STORAGE,
 } from "@/constants/system";
 import { FORBIDDEN_SCREEN } from "@/constants/permissions";
@@ -43,11 +42,6 @@ describe("SystemPage", () => {
       expect(
         screen.getByRole("region", { name: SYSTEM_MAIL.title }),
       ).toBeInTheDocument();
-      for (const section of SYSTEM_SECTIONS) {
-        expect(
-          screen.getByRole("region", { name: section.title }),
-        ).toBeInTheDocument();
-      }
     },
   );
 
