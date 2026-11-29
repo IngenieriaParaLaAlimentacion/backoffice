@@ -4,6 +4,9 @@ import {
   ADMIN_AI_KEY_ENDPOINT,
   ADMIN_AI_USAGE_ENDPOINT,
   ADMIN_ESTABLISHMENT_AI_ENDPOINT,
+  ADMIN_STORAGE_CLEANUP_ENDPOINT,
+  ADMIN_STORAGE_CLEANUP_PREVIEW_ENDPOINT,
+  ADMIN_STORAGE_ENDPOINT,
 } from "@/constants/api";
 import { toApiError } from "@/lib/apiError";
 import {
@@ -12,6 +15,10 @@ import {
   AiUsageParams,
   AiUsageResponse,
   EstablishmentAiResponse,
+  StorageCleanupFilters,
+  StorageCleanupPreview,
+  StorageCleanupResult,
+  StorageUsage,
   UpdateAiRequest,
 } from "@/types/system";
 
@@ -91,4 +98,58 @@ export const getAiKeyAction = async (dispatcher: AuthDispatcher) => {
   if (!res.ok) throw toApiError(res.data, res.status);
 
   return res.data as AiKeyStatus;
+};
+
+/** Receipt photos in the bucket, total and by establishment. */
+export const getStorageUsageAction = async (dispatcher: AuthDispatcher) => {
+  const res = await dispatcher<undefined, StorageUsage>(ADMIN_STORAGE_ENDPOINT);
+
+  if (!res.ok) throw toApiError(res.data, res.status);
+
+  return res.data as StorageUsage;
+};
+
+/** Only the filters given: an empty one would mean "every photo". */
+const definedFilters = (filters: StorageCleanupFilters) =>
+  Object.fromEntries(
+    Object.entries(filters).filter(([, value]) => Boolean(value)),
+  ) as StorageCleanupFilters;
+
+/**
+ * What a cleanup with `filters` would delete. Deletes nothing; with no
+ * filters it previews deleting every photo.
+ */
+export const previewStorageCleanupAction = async (
+  dispatcher: AuthDispatcher,
+  filters: StorageCleanupFilters,
+) => {
+  const query = new URLSearchParams(definedFilters(filters));
+  const path = query.size
+    ? `${ADMIN_STORAGE_CLEANUP_PREVIEW_ENDPOINT}?${query.toString()}`
+    : ADMIN_STORAGE_CLEANUP_PREVIEW_ENDPOINT;
+
+  const res = await dispatcher<undefined, StorageCleanupPreview>(path);
+
+  if (!res.ok) throw toApiError(res.data, res.status);
+
+  return res.data as StorageCleanupPreview;
+};
+
+/**
+ * Deletes the photos matching `filters`, irreversibly; their intakes stay,
+ * without the photo. With no filters it deletes every photo, which only the
+ * superadmin may do (an admin gets a 403).
+ */
+export const cleanupStorageAction = async (
+  dispatcher: AuthDispatcher,
+  filters: StorageCleanupFilters,
+) => {
+  const res = await dispatcher<StorageCleanupFilters, StorageCleanupResult>(
+    ADMIN_STORAGE_CLEANUP_ENDPOINT,
+    { method: "POST", body: definedFilters(filters) },
+  );
+
+  if (!res.ok) throw toApiError(res.data, res.status);
+
+  return res.data as StorageCleanupResult;
 };

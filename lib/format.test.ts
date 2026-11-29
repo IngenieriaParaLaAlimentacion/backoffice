@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  formatBytes,
   formatCount,
   formatUsd,
   ageInMonths,
@@ -218,5 +219,17 @@ describe("formatUsd", () => {
 describe("formatCount", () => {
   it("adds thousands separators", () => {
     expect(formatCount(120000)).toBe("120.000");
+  });
+});
+
+describe("formatBytes", () => {
+  it.each([
+    [0, "0 B"],
+    [512, "512 B"],
+    [1536, "1,5 KB"],
+    [734003200, "700 MB"],
+    [10737418240, "10 GB"],
+  ])("%s -> %s", (bytes, expected) => {
+    expect(formatBytes(bytes)).toBe(expected);
   });
 });

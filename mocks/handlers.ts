@@ -84,8 +84,11 @@ import {
   makeGetAiKeyHandler,
   makeGetAiStatusHandler,
   makeGetAiUsageHandler,
+  makeGetStorageUsageHandler,
   makeSetEstablishmentAiHandler,
   makeSetPlatformAiHandler,
+  makeStorageCleanupHandler,
+  makeStorageCleanupPreviewHandler,
 } from "@/mocks/handlers/system";
 
 export const handlers = [
@@ -156,4 +159,7 @@ export const handlers = [
   makeSetEstablishmentAiHandler(),
   makeGetAiUsageHandler(),
   makeGetAiKeyHandler(),
+  makeGetStorageUsageHandler(),
+  makeStorageCleanupPreviewHandler(),
+  makeStorageCleanupHandler(),
 ];

@@ -1,5 +1,6 @@
-import { Database, HardDrive, LucideIcon, Mail } from "lucide-react";
+import { Database, LucideIcon, Mail } from "lucide-react";
 import { AiFeature } from "@/types/system";
+import { ERROR_TYPES } from "@/lib/apiError";
 
 export const SYSTEM_PAGE = {
   title: "Sistema",
@@ -20,16 +21,9 @@ export type SystemSection = {
 
 /**
  * The blocks still waiting for their API (issue #133), in display order. The
- * AI block is built and lives in `SYSTEM_AI`.
+ * AI and storage blocks are built: see `SYSTEM_AI` and `SYSTEM_STORAGE`.
  */
 export const SYSTEM_SECTIONS: readonly SystemSection[] = [
-  {
-    key: "storage",
-    title: "Almacenamiento",
-    description:
-      "Fotos y espacio ocupado contra el límite de 10 GB, total y por establecimiento, y limpieza de fotos antiguas.",
-    icon: HardDrive,
-  },
   {
     key: "mail",
     title: "Mails",
@@ -181,3 +175,84 @@ export const SYSTEM_AI_KEY = {
   loadError: "No se pudo cargar el estado de la key.",
   retry: "Reintentar",
 } as const;
+
+/** Share of the storage plan used from which its bar turns warning, then danger. */
+export const STORAGE_WARNING_RATIO = 0.8;
+export const STORAGE_DANGER_RATIO = 0.95;
+
+/** The word a superadmin types to delete every photo. */
+export const STORAGE_EMPTY_CONFIRM_WORD = "VACIAR";
+
+/** The storage block: receipt photos in the bucket and their cleanup. */
+export const SYSTEM_STORAGE = {
+  title: "Almacenamiento",
+  description:
+    "Fotos de remitos guardadas, total y por establecimiento. Borrar fotos libera espacio y nunca borra los ingresos: quedan cargados, sin la foto.",
+  used: (used: string, limit: string) => `${used} de ${limit}`,
+  usedLabel: "Uso del almacenamiento",
+  photos: (count: string) => `${count} fotos`,
+  nearLimit:
+    "El almacenamiento está cerca del límite del plan. Liberá espacio borrando fotos antiguas.",
+  unavailable:
+    "No se pudo acceder al almacenamiento. Volvé a intentar más tarde.",
+  loadError: "No se pudo cargar el uso del almacenamiento.",
+  retry: "Reintentar",
+  byEstablishment: "Por establecimiento",
+  empty: "No hay fotos guardadas.",
+  columns: {
+    establishment: "Establecimiento",
+    photos: "Fotos",
+    size: "Espacio",
+  },
+  deletedEstablishment: "Establecimiento eliminado",
+  noEstablishment: "Sin establecimiento",
+  freeSpace: "Liberar espacio",
+  freeSpaceFor: (name: string) => `Liberar espacio: ${name}`,
+  cleanup: "Limpiar fotos",
+  emptyAll: "Vaciar todo",
+  superadminOnly: "Solo superadmin",
+  superadminOnlyHint:
+    "Solo un superadmin puede borrar todas las fotos de una vez. Para liberar espacio, usá Limpiar fotos con un filtro.",
+} as const;
+
+/** The cleanup dialog: filters, preview and confirmation, result. */
+export const STORAGE_CLEANUP = {
+  title: "Limpiar fotos",
+  emptyTitle: "Vaciar todo el almacenamiento",
+  filtersDescription:
+    "Elegí qué fotos borrar. Antes de borrar vas a ver cuántas son y cuánto espacio liberan.",
+  uploadedBefore: "Subidas antes de",
+  establishment: "Establecimiento",
+  allEstablishments: "Todos los establecimientos",
+  needsFilter: "Elegí al menos un filtro.",
+  preview: "Ver qué se borra",
+  previewing: "Calculando…",
+  summary: (photos: string, size: string) =>
+    `Se van a borrar ${photos} fotos (${size}).`,
+  appliedFilters: {
+    uploadedBefore: (date: string) => `Subidas antes del ${date}`,
+    establishment: (name: string) => `De ${name}`,
+    all: "Todas las fotos, de todos los establecimientos",
+  },
+  keepsIntakes: "Los ingresos se conservan sin foto.",
+  irreversible: "El borrado es irreversible: las fotos no se pueden recuperar.",
+  nothingToDelete: "Ninguna foto coincide con estos filtros.",
+  typeToConfirm: (word: string) => `Escribí ${word} para confirmar.`,
+  confirm: "Borrar fotos",
+  confirming: "Borrando…",
+  back: "Volver",
+  cancel: "Cancelar",
+  close: "Cerrar",
+  result: (photos: string, size: string) =>
+    `Se borraron ${photos} fotos y se liberaron ${size}.`,
+  failed: (count: string) =>
+    `No se pudieron borrar ${count} fotos. Podés reintentar: se vuelve a intentar con las que quedaron.`,
+  retry: "Reintentar",
+  previewError: "No se pudo calcular qué fotos se borran. Volvé a intentar.",
+  cleanupError: "No se pudieron borrar las fotos. Volvé a intentar.",
+} as const;
+
+/** Errors of the storage endpoints with copy of their own, keyed by `type`. */
+export const STORAGE_ERROR_MESSAGES: Record<string, string> = {
+  [ERROR_TYPES.STORAGE_UNAVAILABLE]: SYSTEM_STORAGE.unavailable,
+};

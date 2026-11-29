@@ -36,12 +36,15 @@ describe("can", () => {
     }
   });
 
-  it("lets only a superadmin turn the platform-wide AI on or off", () => {
-    expect(can("superadmin", "system.ai.togglePlatform")).toBe(true);
-    for (const role of ["admin", "analyst", "field_worker"] as const) {
-      expect(can(role, "system.ai.togglePlatform")).toBe(false);
-    }
-  });
+  it.each(["system.ai.togglePlatform", "system.storage.cleanAll"] as const)(
+    "grants %s to a superadmin only",
+    (permission) => {
+      expect(can("superadmin", permission)).toBe(true);
+      for (const role of ["admin", "analyst", "field_worker"] as const) {
+        expect(can(role, permission)).toBe(false);
+      }
+    },
+  );
 
   it("lets analysts request establishment access, denying admins and field workers", () => {
     expect(can("analyst", "establishments.requestAccess")).toBe(true);

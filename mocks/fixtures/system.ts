@@ -1,4 +1,4 @@
-import { AiFeature, AiKeyStatus, AiStatus } from "@/types/system";
+import { AiFeature, AiKeyStatus, AiStatus, StorageUsage } from "@/types/system";
 import { MOCK_ESTABLISHMENTS } from "@/mocks/fixtures/establishment";
 
 /** Platform AI on, one establishment with its AI off. */
@@ -77,4 +77,34 @@ export const DEFAULT_AI_KEY_STATUS: AiKeyStatus = {
   limit: "100",
   limit_remaining: "74.5",
   limit_reset: "monthly",
+};
+
+const MB = 1024 * 1024;
+
+/** ~700 MB of a 10 GB plan; one deleted establishment and photos under none. */
+export const DEFAULT_STORAGE_USAGE: StorageUsage = {
+  photos: 1520,
+  bytes: 700 * MB,
+  limit_bytes: 10 * 1024 * MB,
+  by_establishment: [
+    {
+      establishment_id: MOCK_ESTABLISHMENTS[0].id,
+      name: MOCK_ESTABLISHMENTS[0].name,
+      photos: 820,
+      bytes: 380 * MB,
+    },
+    {
+      establishment_id: MOCK_ESTABLISHMENTS[1].id,
+      name: MOCK_ESTABLISHMENTS[1].name,
+      photos: 480,
+      bytes: 220 * MB,
+    },
+    {
+      establishment_id: "e1000000-0000-0000-0000-00000000dead",
+      name: null,
+      photos: 180,
+      bytes: 80 * MB,
+    },
+    { establishment_id: null, name: null, photos: 40, bytes: 20 * MB },
+  ],
 };

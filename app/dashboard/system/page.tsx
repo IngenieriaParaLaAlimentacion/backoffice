@@ -2,6 +2,7 @@
 
 import RequirePermission from "@/components/RequirePermission";
 import AiSection from "./AiSection";
+import StorageSection from "./StorageSection";
 import { Card } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { SYSTEM_PAGE, SYSTEM_SECTIONS } from "@/constants/system";
@@ -12,9 +13,10 @@ import {
 } from "@/constants/theme";
 
 /**
- * The "Sistema" screen (issue #133). The AI block is wired to the backend's
- * `/admin/ai` API; the other sections are still an outline that gets its data
- * once the rest of the `/admin` system API (backend#238) is published.
+ * The "Sistema" screen (issue #133). The AI and storage blocks are wired to
+ * the backend's `/admin/ai` and `/admin/storage` APIs; the other sections are
+ * still an outline that gets its data once the rest of the `/admin` system API
+ * (backend#238) is published.
  */
 function SystemPage() {
   return (
@@ -28,13 +30,15 @@ function SystemPage() {
 
       <AiSection />
 
+      <StorageSection />
+
       <div
         className={`rounded-md border px-4 py-3 text-sm ${TONE_BANNER_CLASS.neutral}`}
       >
         {SYSTEM_PAGE.pendingNotice}
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2">
         {SYSTEM_SECTIONS.map(({ key, title, description, icon: Icon }) => (
           <section
             key={key}

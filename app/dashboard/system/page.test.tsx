@@ -4,7 +4,12 @@ import userEvent from "@testing-library/user-event";
 import SystemPageRoute from "./page";
 import { renderWithProviders } from "@/test-utils";
 import { server } from "@/mocks/server";
-import { SYSTEM_AI, SYSTEM_PAGE, SYSTEM_SECTIONS } from "@/constants/system";
+import {
+  SYSTEM_AI,
+  SYSTEM_PAGE,
+  SYSTEM_SECTIONS,
+  SYSTEM_STORAGE,
+} from "@/constants/system";
 import { FORBIDDEN_SCREEN } from "@/constants/permissions";
 import { MOCK_ESTABLISHMENTS } from "@/mocks/fixtures/establishment";
 import { DEFAULT_AI_STATUS } from "@/mocks/fixtures/system";
@@ -31,6 +36,9 @@ describe("SystemPage", () => {
         screen.getByRole("heading", { level: 1, name: SYSTEM_PAGE.title }),
       ).toBeInTheDocument();
       expect(await aiSection()).toBeInTheDocument();
+      expect(
+        screen.getByRole("region", { name: SYSTEM_STORAGE.title }),
+      ).toBeInTheDocument();
       for (const section of SYSTEM_SECTIONS) {
         expect(
           screen.getByRole("region", { name: section.title }),

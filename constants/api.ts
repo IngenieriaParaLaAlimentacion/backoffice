@@ -59,6 +59,12 @@ export const ADMIN_AI_USAGE_ENDPOINT = "/api/v1/admin/ai/usage";
 export const ADMIN_AI_KEY_ENDPOINT = "/api/v1/admin/ai/key";
 export const ADMIN_ESTABLISHMENT_AI_ENDPOINT = (establishmentId: string) =>
   `/api/v1/admin/establishments/${establishmentId}/ai`;
+/** Receipt photos in the bucket: count and bytes, total and by establishment. */
+export const ADMIN_STORAGE_ENDPOINT = "/api/v1/admin/storage";
+/** What a cleanup with the same filters would delete; deletes nothing. */
+export const ADMIN_STORAGE_CLEANUP_PREVIEW_ENDPOINT =
+  "/api/v1/admin/storage/cleanup-preview";
+export const ADMIN_STORAGE_CLEANUP_ENDPOINT = "/api/v1/admin/storage/cleanup";
 
 // --- Establishments Endpoints ---
 

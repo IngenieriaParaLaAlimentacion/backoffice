@@ -5,6 +5,9 @@ import {
   ADMIN_AI_KEY_ENDPOINT,
   ADMIN_AI_USAGE_ENDPOINT,
   ADMIN_ESTABLISHMENT_AI_ENDPOINT,
+  ADMIN_STORAGE_CLEANUP_ENDPOINT,
+  ADMIN_STORAGE_CLEANUP_PREVIEW_ENDPOINT,
+  ADMIN_STORAGE_ENDPOINT,
 } from "@/constants/api";
 import {
   AiEstablishmentUsage,
@@ -14,6 +17,11 @@ import {
   AiUsageResponse,
   AiUsageTotals,
   EstablishmentAiResponse,
+  StorageCleanupFilters,
+  StorageCleanupPreview,
+  StorageCleanupResult,
+  StoragePhotos,
+  StorageUsage,
   UpdateAiRequest,
 } from "@/types/system";
 import {
@@ -21,6 +29,7 @@ import {
   AiUsageRecord,
   DEFAULT_AI_KEY_STATUS,
   DEFAULT_AI_STATUS,
+  DEFAULT_STORAGE_USAGE,
 } from "@/mocks/fixtures/system";
 import { argentineToday } from "@/lib/format";
 
@@ -155,4 +164,78 @@ export function makeGetAiKeyHandler(options?: HandlerOptions<AiKeyStatus>) {
     method: "get",
     data: { ...DEFAULT_AI_KEY_STATUS, ...options?.data },
   });
+}
+
+export function makeGetStorageUsageHandler(
+  options?: HandlerOptions<StorageUsage>,
+) {
+  return baseHandler(ADMIN_STORAGE_ENDPOINT, {
+    ...options,
+    method: "get",
+    data: { ...DEFAULT_STORAGE_USAGE, ...options?.data },
+  });
+}
+
+/**
+ * What the filters match in the fixture: an establishment's row, or every
+ * photo; `uploaded_before` keeps half of it (the fixture has no dates).
+ */
+function matchingPhotos(filters: StorageCleanupFilters): StoragePhotos {
+  const base = filters.establishment_id
+    ? (DEFAULT_STORAGE_USAGE.by_establishment.find(
+        (row) => row.establishment_id === filters.establishment_id,
+      ) ?? { photos: 0, bytes: 0 })
+    : DEFAULT_STORAGE_USAGE;
+  return filters.uploaded_before
+    ? { photos: Math.floor(base.photos / 2), bytes: Math.floor(base.bytes / 2) }
+    : { photos: base.photos, bytes: base.bytes };
+}
+
+export function makeStorageCleanupPreviewHandler(
+  options?: HandlerOptions<StorageCleanupPreview>,
+) {
+  if (options?.status && options.status !== 200)
+    return baseHandler(ADMIN_STORAGE_CLEANUP_PREVIEW_ENDPOINT, {
+      ...options,
+      method: "get",
+    });
+  return http.get(
+    ADMIN_STORAGE_CLEANUP_PREVIEW_ENDPOINT,
+    async ({ request }) => {
+      await options?.onRequest?.(request.clone());
+      const query = new URL(request.url).searchParams;
+      return HttpResponse.json<StorageCleanupPreview>({
+        ...matchingPhotos({
+          uploaded_before: query.get("uploaded_before") ?? undefined,
+          establishment_id: query.get("establishment_id") ?? undefined,
+        }),
+        ...options?.data,
+      });
+    },
+    { once: options?.once },
+  );
+}
+
+/** Deletes nothing: answers with what the filters match, `failed` 0 by default. */
+export function makeStorageCleanupHandler(
+  options?: HandlerOptions<StorageCleanupResult>,
+) {
+  if (options?.status && options.status !== 200)
+    return baseHandler(ADMIN_STORAGE_CLEANUP_ENDPOINT, {
+      ...options,
+      method: "post",
+    });
+  return http.post(
+    ADMIN_STORAGE_CLEANUP_ENDPOINT,
+    async ({ request }) => {
+      await options?.onRequest?.(request.clone());
+      const filters = (await request.json()) as StorageCleanupFilters;
+      return HttpResponse.json<StorageCleanupResult>({
+        ...matchingPhotos(filters),
+        failed: 0,
+        ...options?.data,
+      });
+    },
+    { once: options?.once },
+  );
 }

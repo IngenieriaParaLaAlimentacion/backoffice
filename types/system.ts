@@ -79,3 +79,44 @@ export type AiKeyStatus = {
   /** How often the limit resets ("daily", "weekly", "monthly"); null if never. */
   limit_reset: string | null;
 };
+
+/** Sizes are integers in bytes. */
+export type StoragePhotos = {
+  photos: number;
+  bytes: number;
+};
+
+/**
+ * One establishment's photos. `name` is null for a deleted establishment
+ * (its photos are still there); both are null for photos stored under none.
+ */
+export type StorageEstablishmentUsage = StoragePhotos & {
+  establishment_id: string | null;
+  name: string | null;
+};
+
+/** `GET /admin/storage`, read from the bucket itself. */
+export type StorageUsage = StoragePhotos & {
+  /** Size of the storage plan. */
+  limit_bytes: number;
+  /** Largest first. */
+  by_establishment: StorageEstablishmentUsage[];
+};
+
+/**
+ * Which photos a cleanup deletes: both filters must match. None at all means
+ * every photo, which only the superadmin may delete.
+ */
+export type StorageCleanupFilters = {
+  /** "YYYY-MM-DD": photos uploaded before this Argentine day, exclusive. */
+  uploaded_before?: string;
+  establishment_id?: string;
+};
+
+/** What a cleanup with the given filters would delete. */
+export type StorageCleanupPreview = StoragePhotos;
+
+/** What a cleanup deleted. `failed` photos stay; the same cleanup retries them. */
+export type StorageCleanupResult = StoragePhotos & {
+  failed: number;
+};

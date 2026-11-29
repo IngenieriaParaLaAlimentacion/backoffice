@@ -227,6 +227,25 @@ export function formatUsd(value: string) {
   }).format(amount);
 }
 
+const BYTE_UNITS = ["B", "KB", "MB", "GB", "TB"];
+
+/**
+ * A size in bytes -> "700 MB", in binary units (1 KB = 1024 B) so the storage
+ * plan's 10737418240 bytes reads as the "10 GB" it is sold as.
+ */
+export function formatBytes(bytes: number) {
+  let value = bytes;
+  let unit = 0;
+  while (Math.abs(value) >= 1024 && unit < BYTE_UNITS.length - 1) {
+    value /= 1024;
+    unit++;
+  }
+  const formatted = new Intl.NumberFormat("es-AR", {
+    maximumFractionDigits: unit === 0 ? 0 : 1,
+  }).format(value);
+  return `${formatted} ${BYTE_UNITS[unit]}`;
+}
+
 /** A count (calls, tokens) with thousands separators: 120000 -> "120.000". */
 export function formatCount(value: number) {
   return new Intl.NumberFormat("es-AR").format(value);
