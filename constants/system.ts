@@ -1,5 +1,5 @@
-import { Database, LucideIcon, Mail } from "lucide-react";
-import { AiFeature } from "@/types/system";
+import { Database, LucideIcon } from "lucide-react";
+import { AiFeature, MailErrorType } from "@/types/system";
 import { ERROR_TYPES } from "@/lib/apiError";
 
 export const SYSTEM_PAGE = {
@@ -7,7 +7,7 @@ export const SYSTEM_PAGE = {
   subtitle:
     "Consumo y controles de los servicios externos de la plataforma: IA, almacenamiento, mails y base de datos.",
   pendingNotice:
-    "Estas secciones todavía están en construcción. Sus datos van a aparecer acá cuando esté disponible la API de administración del sistema.",
+    "Esta sección todavía está en construcción. Sus datos van a aparecer acá cuando esté disponible la API de administración del sistema.",
   comingSoon: "Próximamente",
 } as const;
 
@@ -21,16 +21,10 @@ export type SystemSection = {
 
 /**
  * The blocks still waiting for their API (issue #133), in display order. The
- * AI and storage blocks are built: see `SYSTEM_AI` and `SYSTEM_STORAGE`.
+ * AI, storage and mail blocks are built: see `SYSTEM_AI`, `SYSTEM_STORAGE`
+ * and `SYSTEM_MAIL`.
  */
 export const SYSTEM_SECTIONS: readonly SystemSection[] = [
-  {
-    key: "mail",
-    title: "Mails",
-    description:
-      "Si el servidor de correo responde y si el último envío salió bien, con una alerta cuando los mails dejan de salir.",
-    icon: Mail,
-  },
   {
     key: "database",
     title: "Base de datos",
@@ -256,3 +250,37 @@ export const STORAGE_CLEANUP = {
 export const STORAGE_ERROR_MESSAGES: Record<string, string> = {
   [ERROR_TYPES.STORAGE_UNAVAILABLE]: SYSTEM_STORAGE.unavailable,
 };
+
+/** What each mail failure is called on screen. */
+export const MAIL_ERROR_LABELS: Record<MailErrorType, string> = {
+  authentication: "Credenciales rechazadas",
+  timeout: "El servidor no respondió a tiempo",
+  rejected: "El servidor rechazó el envío",
+  connection: "No se pudo conectar",
+  other: "Error desconocido",
+};
+
+/** The mail block: whether the platform can send email, and its last results. */
+export const SYSTEM_MAIL = {
+  title: "Correo",
+  description:
+    "Si la plataforma puede enviar correos: invitaciones, recuperación de contraseña, verificación de email y otros. Solo se guarda el último envío exitoso y el último fallo, no cuántos correos salieron ni a quién.",
+  status: {
+    disabled: "Envío de correo desactivado",
+    ok: "Servidor de correo OK",
+    down: "No se puede conectar al servidor de correo",
+  },
+  disabledNote:
+    "El envío de correo está apagado en la configuración del backend: no sale ningún correo. Se cambia en el despliegue, no desde este panel.",
+  checkedAt: (time: string) => `Verificado a las ${time}`,
+  lastSuccess: "Último envío exitoso",
+  lastFailure: "Último fallo",
+  failure: (at: string, reason: string) => `${at} (${reason})`,
+  failureIsLatest: "Posterior al último envío exitoso",
+  none: "—",
+  checking: "Conectando con el servidor de correo. Puede tardar unos segundos…",
+  recheck: "Verificar ahora",
+  rechecking: "Verificando…",
+  loadError: "No se pudo verificar el estado del correo.",
+  retry: "Reintentar",
+} as const;

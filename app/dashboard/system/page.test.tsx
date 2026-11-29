@@ -6,6 +6,7 @@ import { renderWithProviders } from "@/test-utils";
 import { server } from "@/mocks/server";
 import {
   SYSTEM_AI,
+  SYSTEM_MAIL,
   SYSTEM_PAGE,
   SYSTEM_SECTIONS,
   SYSTEM_STORAGE,
@@ -38,6 +39,9 @@ describe("SystemPage", () => {
       expect(await aiSection()).toBeInTheDocument();
       expect(
         screen.getByRole("region", { name: SYSTEM_STORAGE.title }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("region", { name: SYSTEM_MAIL.title }),
       ).toBeInTheDocument();
       for (const section of SYSTEM_SECTIONS) {
         expect(

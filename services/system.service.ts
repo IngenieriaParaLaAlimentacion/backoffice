@@ -4,6 +4,7 @@ import {
   ADMIN_AI_KEY_ENDPOINT,
   ADMIN_AI_USAGE_ENDPOINT,
   ADMIN_ESTABLISHMENT_AI_ENDPOINT,
+  ADMIN_MAIL_ENDPOINT,
   ADMIN_STORAGE_CLEANUP_ENDPOINT,
   ADMIN_STORAGE_CLEANUP_PREVIEW_ENDPOINT,
   ADMIN_STORAGE_ENDPOINT,
@@ -15,6 +16,7 @@ import {
   AiUsageParams,
   AiUsageResponse,
   EstablishmentAiResponse,
+  MailStatus,
   StorageCleanupFilters,
   StorageCleanupPreview,
   StorageCleanupResult,
@@ -152,4 +154,17 @@ export const cleanupStorageAction = async (
   if (!res.ok) throw toApiError(res.data, res.status);
 
   return res.data as StorageCleanupResult;
+};
+
+/**
+ * Email delivery status. When email is enabled the backend connects and logs
+ * in to the mail server on every call (sends nothing), so it can take up to
+ * ~10 s. An unreachable server is a 200 with `check.reachable` false.
+ */
+export const getMailStatusAction = async (dispatcher: AuthDispatcher) => {
+  const res = await dispatcher<undefined, MailStatus>(ADMIN_MAIL_ENDPOINT);
+
+  if (!res.ok) throw toApiError(res.data, res.status);
+
+  return res.data as MailStatus;
 };

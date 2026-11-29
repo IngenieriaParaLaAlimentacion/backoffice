@@ -5,6 +5,7 @@ import {
   ADMIN_AI_KEY_ENDPOINT,
   ADMIN_AI_USAGE_ENDPOINT,
   ADMIN_ESTABLISHMENT_AI_ENDPOINT,
+  ADMIN_MAIL_ENDPOINT,
   ADMIN_STORAGE_CLEANUP_ENDPOINT,
   ADMIN_STORAGE_CLEANUP_PREVIEW_ENDPOINT,
   ADMIN_STORAGE_ENDPOINT,
@@ -17,6 +18,7 @@ import {
   AiUsageResponse,
   AiUsageTotals,
   EstablishmentAiResponse,
+  MailStatus,
   StorageCleanupFilters,
   StorageCleanupPreview,
   StorageCleanupResult,
@@ -29,6 +31,7 @@ import {
   AiUsageRecord,
   DEFAULT_AI_KEY_STATUS,
   DEFAULT_AI_STATUS,
+  DEFAULT_MAIL_STATUS,
   DEFAULT_STORAGE_USAGE,
 } from "@/mocks/fixtures/system";
 import { argentineToday } from "@/lib/format";
@@ -238,4 +241,12 @@ export function makeStorageCleanupHandler(
     },
     { once: options?.once },
   );
+}
+
+export function makeGetMailStatusHandler(options?: HandlerOptions<MailStatus>) {
+  return baseHandler(ADMIN_MAIL_ENDPOINT, {
+    ...options,
+    method: "get",
+    data: { ...DEFAULT_MAIL_STATUS, ...options?.data },
+  });
 }

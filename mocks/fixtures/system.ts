@@ -1,4 +1,10 @@
-import { AiFeature, AiKeyStatus, AiStatus, StorageUsage } from "@/types/system";
+import {
+  AiFeature,
+  AiKeyStatus,
+  AiStatus,
+  MailStatus,
+  StorageUsage,
+} from "@/types/system";
 import { MOCK_ESTABLISHMENTS } from "@/mocks/fixtures/establishment";
 
 /** Platform AI on, one establishment with its AI off. */
@@ -107,4 +113,19 @@ export const DEFAULT_STORAGE_USAGE: StorageUsage = {
     },
     { establishment_id: null, name: null, photos: 40, bytes: 20 * MB },
   ],
+};
+
+/** Email on and the server reachable; an older timeout since recovered from. */
+export const DEFAULT_MAIL_STATUS: MailStatus = {
+  enabled: true,
+  check: {
+    reachable: true,
+    checked_at: "2026-11-29T23:05:12.345678Z",
+    error_type: null,
+  },
+  last_delivery: {
+    last_success_at: "2026-11-29T20:01:00Z",
+    last_failure_at: "2026-11-28T14:30:00Z",
+    last_failure_type: "timeout",
+  },
 };

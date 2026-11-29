@@ -15,6 +15,7 @@ import {
   formatTimestamp,
   formatTimestampDate,
   formatTimestampShortDate,
+  formatTimestampTime,
 } from "./format";
 
 describe("formatDate", () => {
@@ -50,6 +51,12 @@ describe("formatTimestamp", () => {
 
   it("renders local midnight as 00:00, never 24:00", () => {
     expect(formatTimestamp("2026-09-04T03:00:00Z")).toBe("04/09/2026 00:00");
+  });
+});
+
+describe("formatTimestampTime", () => {
+  it("renders HH:MM in Argentine local time", () => {
+    expect(formatTimestampTime("2026-11-29T23:05:12.345678Z")).toBe("20:05");
   });
 });
 

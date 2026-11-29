@@ -2,6 +2,7 @@
 
 import RequirePermission from "@/components/RequirePermission";
 import AiSection from "./AiSection";
+import MailSection from "./MailSection";
 import StorageSection from "./StorageSection";
 import { Card } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
@@ -13,10 +14,10 @@ import {
 } from "@/constants/theme";
 
 /**
- * The "Sistema" screen (issue #133). The AI and storage blocks are wired to
- * the backend's `/admin/ai` and `/admin/storage` APIs; the other sections are
- * still an outline that gets its data once the rest of the `/admin` system API
- * (backend#238) is published.
+ * The "Sistema" screen (issue #133). The AI, storage and mail blocks are wired
+ * to the backend's `/admin/ai`, `/admin/storage` and `/admin/mail` APIs; the
+ * database section is still an outline that gets its data once the rest of the
+ * `/admin` system API (backend#238) is published.
  */
 function SystemPage() {
   return (
@@ -31,6 +32,8 @@ function SystemPage() {
       <AiSection />
 
       <StorageSection />
+
+      <MailSection />
 
       <div
         className={`rounded-md border px-4 py-3 text-sm ${TONE_BANNER_CLASS.neutral}`}

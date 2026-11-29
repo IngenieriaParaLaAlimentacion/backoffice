@@ -65,6 +65,8 @@ export const ADMIN_STORAGE_ENDPOINT = "/api/v1/admin/storage";
 export const ADMIN_STORAGE_CLEANUP_PREVIEW_ENDPOINT =
   "/api/v1/admin/storage/cleanup-preview";
 export const ADMIN_STORAGE_CLEANUP_ENDPOINT = "/api/v1/admin/storage/cleanup";
+/** Email delivery: last success and failure, plus a live check of the server (slow, up to ~10 s). */
+export const ADMIN_MAIL_ENDPOINT = "/api/v1/admin/mail";
 
 // --- Establishments Endpoints ---
 

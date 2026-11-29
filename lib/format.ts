@@ -68,6 +68,13 @@ export function formatTimestamp(value: string) {
   return `${parts.day}/${parts.month}/${parts.year} ${parts.hour}:${parts.minute}`;
 }
 
+/** UTC instant -> "07:00" in Argentine local time, for a moment known to be today. */
+export function formatTimestampTime(value: string) {
+  const parts = timestampParts(value);
+  if (!parts) return value;
+  return `${parts.hour}:${parts.minute}`;
+}
+
 /** UTC instant -> "01/03/26", for axis ticks and other tight spots. */
 export function formatTimestampShortDate(value: string) {
   const parts = timestampParts(value);

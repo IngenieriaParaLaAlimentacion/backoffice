@@ -120,3 +120,41 @@ export type StorageCleanupPreview = StoragePhotos;
 export type StorageCleanupResult = StoragePhotos & {
   failed: number;
 };
+
+/** Why the mail server check or the last delivery failed. */
+export type MailErrorType =
+  | "authentication"
+  | "timeout"
+  | "rejected"
+  | "connection"
+  | "other";
+
+/** A live connect-and-login to the mail server; nothing is sent. */
+export type MailCheck = {
+  /** The server answered and accepted the login. */
+  reachable: boolean;
+  checked_at: string;
+  /** Null when `reachable` is true. */
+  error_type: MailErrorType | null;
+};
+
+/**
+ * The last email sent and the last one that failed. Independent: a success
+ * doesn't clear the failure, the more recent of the two is the current state.
+ */
+export type MailLastDelivery = {
+  last_success_at: string | null;
+  last_failure_at: string | null;
+  last_failure_type: MailErrorType | null;
+};
+
+/**
+ * `GET /admin/mail`. `enabled` false is the backend config turning email off
+ * (a deploy setting): nothing is sent and the server isn't contacted, so
+ * `check` is null. An unreachable server is still a 200.
+ */
+export type MailStatus = {
+  enabled: boolean;
+  check: MailCheck | null;
+  last_delivery: MailLastDelivery;
+};
