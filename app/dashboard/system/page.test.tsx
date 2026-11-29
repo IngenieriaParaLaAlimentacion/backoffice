@@ -219,7 +219,11 @@ describe("AI section", () => {
     await waitFor(() =>
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
     );
-    expect(within(section).getByText(target.name)).toBeInTheDocument();
+    expect(
+      within(section).getByRole("button", {
+        name: `${SYSTEM_AI.establishments.turnOn}: ${target.name}`,
+      }),
+    ).toBeInTheDocument();
     expect(calls).toEqual([`/api/v1/admin/establishments/${target.id}/ai`]);
   });
 

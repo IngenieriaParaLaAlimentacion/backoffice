@@ -209,6 +209,29 @@ export function formatQuantity(value: string) {
   );
 }
 
+/**
+ * A USD amount as the API sends it, a decimal string ("0.065000"), -> "US$ 0,065".
+ * A single AI call costs fractions of a cent, so an amount under one dollar
+ * keeps up to six decimals instead of rounding to "US$ 0,00". Display only:
+ * never do arithmetic on the parsed value.
+ */
+export function formatUsd(value: string) {
+  const amount = Number(value);
+  if (Number.isNaN(amount)) return value;
+  const small = amount !== 0 && Math.abs(amount) < 1;
+  return new Intl.NumberFormat("es-AR", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: small ? 6 : 2,
+  }).format(amount);
+}
+
+/** A count (calls, tokens) with thousands separators: 120000 -> "120.000". */
+export function formatCount(value: number) {
+  return new Intl.NumberFormat("es-AR").format(value);
+}
+
 type CalendarDate = { year: number; month: number; day: number };
 
 function parseCalendarDate(value: string): CalendarDate | null {

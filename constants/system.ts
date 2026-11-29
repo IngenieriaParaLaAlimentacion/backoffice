@@ -1,4 +1,5 @@
 import { Database, HardDrive, LucideIcon, Mail } from "lucide-react";
+import { AiFeature } from "@/types/system";
 
 export const SYSTEM_PAGE = {
   title: "Sistema",
@@ -106,4 +107,77 @@ export const SYSTEM_AI = {
     cancel: "Cancelar",
     error: "No se pudo apagar la IA en ese establecimiento. Volvé a intentar.",
   },
+} as const;
+
+/** What each billed AI feature is called on screen. */
+export const AI_FEATURE_LABELS: Record<AiFeature, string> = {
+  receipt: "Foto de remito",
+  recipe: "Propuestas de recetas",
+  report: "Resumen del informe mensual",
+};
+
+/** The AI usage panel: recorded calls, tokens and cost for a period. */
+export const SYSTEM_AI_USAGE = {
+  title: "Consumo",
+  description:
+    "Cuenta cada llamada cobrada, incluidos los reintentos, así que puede haber más llamadas que acciones de los usuarios. No se registra qué usuario hizo cada llamada.",
+  period: (from: string, to: string) => `Del ${from} al ${to}`,
+  filters: {
+    from: "Desde",
+    to: "Hasta",
+    feature: "Función",
+    allFeatures: "Todas",
+    establishment: "Establecimiento",
+    clearEstablishment: "Quitar el filtro de establecimiento",
+  },
+  fromAfterToError: "La fecha desde no puede ser posterior a la fecha hasta.",
+  totals: {
+    calls: "Llamadas",
+    tokens: "Tokens",
+    tokensDetail: (prompt: string, completion: string) =>
+      `${prompt} de entrada · ${completion} de salida`,
+    cost: "Costo",
+  },
+  byFeature: "Por función",
+  byEstablishment: "Por establecimiento",
+  columns: {
+    feature: "Función",
+    establishment: "Establecimiento",
+    calls: "Llamadas",
+    tokens: "Tokens",
+    cost: "Costo",
+  },
+  filterByEstablishment: (name: string) => `Ver solo ${name}`,
+  deletedEstablishment: "Establecimiento eliminado",
+  empty: "No hubo consumo de IA en este período.",
+  loadError: "No se pudo cargar el consumo de IA.",
+  retry: "Reintentar",
+} as const;
+
+/** Share of the key's limit spent from which its bar turns warning, then danger. */
+export const AI_KEY_LIMIT_WARNING_RATIO = 0.75;
+export const AI_KEY_LIMIT_DANGER_RATIO = 0.9;
+
+/** The OpenRouter key card: spending and limit, straight from the provider. */
+export const SYSTEM_AI_KEY = {
+  title: "Key de OpenRouter",
+  note: "Lo informa OpenRouter, en días UTC, e incluye todo lo gastado con la key, también desde otros entornos. Por eso puede no coincidir con el consumo de abajo.",
+  monthly: "Este mes",
+  daily: "Hoy",
+  total: "Total",
+  limit: (spent: string, limit: string) => `${spent} de ${limit}`,
+  limitLabel: "Uso del límite de la key",
+  remaining: (amount: string) => `Quedan ${amount}`,
+  noLimit: "La key no tiene límite de gasto.",
+  /** Unknown periods say nothing rather than guess. */
+  reset: {
+    daily: "El límite se reinicia cada día.",
+    weekly: "El límite se reinicia cada semana.",
+    monthly: "El límite se reinicia cada mes.",
+  } as Record<string, string>,
+  neverResets: "El límite no se reinicia.",
+  unavailable:
+    "No se pudo consultar a OpenRouter. Puede que no responda o que la key no esté configurada.",
+  loadError: "No se pudo cargar el estado de la key.",
+  retry: "Reintentar",
 } as const;

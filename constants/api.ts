@@ -53,6 +53,10 @@ export const REJECT_ESTABLISHMENT_REQUEST_ENDPOINT = (requestId: string) =>
 
 /** The AI switches: `GET` for both, `PUT` for the platform-wide one. */
 export const ADMIN_AI_ENDPOINT = "/api/v1/admin/ai";
+/** Recorded AI calls (tokens and cost) for a period, by feature and establishment. */
+export const ADMIN_AI_USAGE_ENDPOINT = "/api/v1/admin/ai/usage";
+/** Spending and limit of the OpenRouter key, asked live on every request. */
+export const ADMIN_AI_KEY_ENDPOINT = "/api/v1/admin/ai/key";
 export const ADMIN_ESTABLISHMENT_AI_ENDPOINT = (establishmentId: string) =>
   `/api/v1/admin/establishments/${establishmentId}/ai`;
 

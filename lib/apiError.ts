@@ -103,6 +103,8 @@ export const ERROR_TYPES = {
   AI_QUOTA_EXHAUSTED: "/errors/ai/quota-exhausted",
   /** An admin turned the AI off; `scope` says which switch (`AiDisabledScope`). */
   AI_DISABLED: "/errors/ai/disabled",
+  /** The AI provider didn't answer, or its key is not configured (503). */
+  AI_UNAVAILABLE: "/errors/ai/unavailable",
   RATE_LIMITED: "/errors/rate-limited",
   NUTRITION_REPORT_MONTH_NOT_OVER: "/errors/nutrition/report-month-not-over",
   NUTRITION_REPORT_NOT_FOUND: "/errors/nutrition/report-not-found",

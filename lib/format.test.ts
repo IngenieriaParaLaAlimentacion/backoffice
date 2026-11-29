@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  formatCount,
+  formatUsd,
   ageInMonths,
   argentineToday,
   formatTimeSinceMeasurement,
@@ -191,5 +193,30 @@ describe("formatTimeSinceMeasurement", () => {
       formatTimeSinceMeasurement("2026-10-28T12:00:00Z", new Date(NaN)),
     ).toBe("—");
     expect(argentineToday(new Date(NaN))).toBe("");
+  });
+});
+
+describe("formatUsd", () => {
+  // Intl separates the symbol with a non-breaking space.
+  const usd = (text: string) => text.replace(" ", "\u00a0");
+
+  it.each([
+    ["0.065000", usd("US$ 0,065")],
+    ["0.000123", usd("US$ 0,000123")],
+    ["25.50", usd("US$ 25,50")],
+    ["1234.5", usd("US$ 1.234,50")],
+    ["0", usd("US$ 0,00")],
+  ])("%s -> %s", (value, expected) => {
+    expect(formatUsd(value)).toBe(expected);
+  });
+
+  it("returns what it can't parse unchanged", () => {
+    expect(formatUsd("n/a")).toBe("n/a");
+  });
+});
+
+describe("formatCount", () => {
+  it("adds thousands separators", () => {
+    expect(formatCount(120000)).toBe("120.000");
   });
 });

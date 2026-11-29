@@ -7,10 +7,15 @@ import { useAiSwitches } from "@/hooks/useAiSwitches";
 import { SYSTEM_AI } from "@/constants/system";
 import PlatformAiSwitch from "./PlatformAiSwitch";
 import DisabledEstablishmentsAi from "./DisabledEstablishmentsAi";
+import AiKeyCard from "./AiKeyCard";
+import AiUsagePanel from "./AiUsagePanel";
 
 const HEADING_ID = "system-section-ai";
 
-/** The AI block of the Sistema screen (issue #133, CA 2): its two switches. */
+/**
+ * The AI block of the Sistema screen (issue #133, CA 2): its two switches, the
+ * OpenRouter key's spending and the recorded usage.
+ */
 export default function AiSection() {
   const { status, isLoading, error, refetch, setPlatform, setEstablishment } =
     useAiSwitches();
@@ -58,6 +63,10 @@ export default function AiSection() {
           </div>
         )
       )}
+
+      {/* Independent of the switches: each loads, and fails, on its own. */}
+      <AiKeyCard />
+      <AiUsagePanel />
     </section>
   );
 }
