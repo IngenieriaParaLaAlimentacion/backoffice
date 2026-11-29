@@ -12,7 +12,7 @@ export const DEFAULT_PROFILE: ProfileResponse = {
   email: "admin@example.com",
   name: "Admin",
   last_name: "User",
-  role: "superadmin",
+  role: "admin",
   locality: null,
   contact_phone: null,
   description: null,
