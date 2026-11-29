@@ -14,20 +14,24 @@ import { SYSTEM_PAGE } from "@/constants/system";
  */
 function SystemPage() {
   return (
-    <Card className="flex-1 p-4 md:p-8 flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-semibold">{SYSTEM_PAGE.title}</h1>
-        <p className="text-muted-foreground text-sm">{SYSTEM_PAGE.subtitle}</p>
-      </div>
+    <div className="flex flex-1 p-4">
+      <Card className="flex-1 p-4 md:p-8 flex flex-col gap-6">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-3xl font-semibold">{SYSTEM_PAGE.title}</h1>
+          <p className="text-muted-foreground text-sm">
+            {SYSTEM_PAGE.subtitle}
+          </p>
+        </div>
 
-      <Separator />
+        <Separator />
 
-      <AiSection />
+        <AiSection />
 
-      <StorageSection />
+        <StorageSection />
 
-      <MailSection />
-    </Card>
+        <MailSection />
+      </Card>
+    </div>
   );
 }
 
