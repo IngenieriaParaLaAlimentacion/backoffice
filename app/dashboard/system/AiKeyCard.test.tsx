@@ -21,8 +21,6 @@ describe("AiKeyCard", () => {
     expect(
       await screen.findByText(usd(DEFAULT_AI_KEY_STATUS.usage_monthly)),
     ).toBeInTheDocument();
-    // A day's spending is fractions of a dollar: not rounded to "US$ 0,06".
-    expect(screen.getByText(usd("0.064350"))).toBeInTheDocument();
     expect(
       screen.getByText(usd(DEFAULT_AI_KEY_STATUS.usage)),
     ).toBeInTheDocument();

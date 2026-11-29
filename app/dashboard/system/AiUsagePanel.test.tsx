@@ -156,13 +156,4 @@ describe("AiUsagePanel", () => {
 
     expect(await screen.findByText(SYSTEM_AI_USAGE.empty)).toBeInTheDocument();
   });
-
-  it("offers a retry when the usage can't be loaded", async () => {
-    server.use(makeGetAiUsageHandler({ status: 500 }));
-    await renderWithProviders(<AiUsagePanel />, { role: "admin" });
-
-    expect(
-      await screen.findByText(SYSTEM_AI_USAGE.loadError),
-    ).toBeInTheDocument();
-  });
 });

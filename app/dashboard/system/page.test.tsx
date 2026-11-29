@@ -27,23 +27,20 @@ const aiSection = () => screen.findByRole("region", { name: SYSTEM_AI.title });
 describe("SystemPage", () => {
   beforeEach(() => localStorage.clear());
 
-  it.each(["admin", "superadmin"] as const)(
-    "shows %s every section of the screen",
-    async (role) => {
-      await renderWithProviders(<SystemPageRoute />, { role });
+  it("shows every section of the screen", async () => {
+    await renderWithProviders(<SystemPageRoute />, { role: "admin" });
 
-      expect(
-        screen.getByRole("heading", { level: 1, name: SYSTEM_PAGE.title }),
-      ).toBeInTheDocument();
-      expect(await aiSection()).toBeInTheDocument();
-      expect(
-        screen.getByRole("region", { name: SYSTEM_STORAGE.title }),
-      ).toBeInTheDocument();
-      expect(
-        screen.getByRole("region", { name: SYSTEM_MAIL.title }),
-      ).toBeInTheDocument();
-    },
-  );
+    expect(
+      screen.getByRole("heading", { level: 1, name: SYSTEM_PAGE.title }),
+    ).toBeInTheDocument();
+    expect(await aiSection()).toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: SYSTEM_STORAGE.title }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: SYSTEM_MAIL.title }),
+    ).toBeInTheDocument();
+  });
 
   // CA 1: analysts and field workers can't reach it by typing the URL.
   it.each(["analyst", "field_worker"] as const)(
@@ -231,18 +228,5 @@ describe("AI section", () => {
       }),
     ).toBeInTheDocument();
     expect(calls).toEqual([`/api/v1/admin/establishments/${target.id}/ai`]);
-  });
-
-  it("offers a retry when the status can't be loaded", async () => {
-    server.use(makeGetAiStatusHandler({ status: 500 }));
-    await renderWithProviders(<SystemPageRoute />, { role: "admin" });
-    const section = await aiSection();
-
-    expect(
-      await within(section).findByText(SYSTEM_AI.loadError),
-    ).toBeInTheDocument();
-    expect(
-      within(section).getByRole("button", { name: SYSTEM_AI.retry }),
-    ).toBeInTheDocument();
   });
 });

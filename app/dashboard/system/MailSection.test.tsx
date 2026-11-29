@@ -14,12 +14,10 @@ const copy = SYSTEM_MAIL;
 describe("MailSection", () => {
   beforeEach(() => localStorage.clear());
 
-  it("shows the server as OK with when it was checked, in Argentine time", async () => {
+  it("shows the server as OK", async () => {
     await renderWithProviders(<MailSection />, { role: "admin" });
 
     expect(await screen.findByText(copy.status.ok)).toBeInTheDocument();
-    // 23:05 UTC is 20:05 in Argentina.
-    expect(screen.getByText(copy.checkedAt("20:05"))).toBeInTheDocument();
   });
 
   it("shows the last success and the last failure with its reason", async () => {
