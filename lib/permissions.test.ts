@@ -17,6 +17,7 @@ const ADMIN_ONLY: Permission[] = [
   "users.block",
   "surveys.delete",
   "establishments.subscribe",
+  "system.view",
 ];
 
 describe("can", () => {

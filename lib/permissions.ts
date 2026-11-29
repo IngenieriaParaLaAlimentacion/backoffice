@@ -38,7 +38,10 @@ export type Permission =
   /** Requesting or withdrawing own establishment access (analyst). */
   | "establishments.requestAccess"
   /** Subscribing or unsubscribing from establishments (admin/superadmin). */
-  | "establishments.subscribe";
+  | "establishments.subscribe"
+  /** The "Sistema" screen: usage and controls of the platform's external
+   * services */
+  | "system.view";
 
 const ALL_PERMISSIONS = [
   "requests.view",
@@ -52,6 +55,7 @@ const ALL_PERMISSIONS = [
   "users.block",
   "surveys.delete",
   "establishments.subscribe",
+  "system.view",
 ] as const satisfies readonly Permission[];
 
 /**

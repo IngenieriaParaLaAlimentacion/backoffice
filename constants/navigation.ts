@@ -5,6 +5,7 @@ import {
   ListChecks,
   LucideIcon,
   Ruler,
+  ServerCog,
   Users,
 } from "lucide-react";
 import { can, Permission } from "@/lib/permissions";
@@ -50,6 +51,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
     icon: Ruler,
   },
   { label: "Encuestas", href: "/dashboard/surveys", icon: ListChecks },
+  {
+    label: "Sistema",
+    href: "/dashboard/system",
+    icon: ServerCog,
+    permission: "system.view",
+  },
 ];
 
 export const PROFILE_NAV_ITEM = {
