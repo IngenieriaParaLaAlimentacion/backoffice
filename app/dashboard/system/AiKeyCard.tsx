@@ -32,7 +32,7 @@ function KeyLimit({ status }: { status: AiKeyStatus }) {
   if (limit === null || limit_remaining === null)
     return <p className="text-xs text-muted-foreground">{copy.noLimit}</p>;
 
-  // Display only: the bar's width needs a ratio, never shown as an amount.
+  // Only for the bar's width: amounts are shown as the API sends them.
   const limitAmount = Number(limit);
   const spent = Math.max(0, limitAmount - Number(limit_remaining));
   const ratio = limitAmount > 0 ? Math.min(1, spent / limitAmount) : 1;
@@ -42,14 +42,9 @@ function KeyLimit({ status }: { status: AiKeyStatus }) {
 
   return (
     <div className="flex flex-col gap-1.5">
-      <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
-        <span className={DATA_CLASS}>
-          {copy.limit(formatUsd(String(spent)), formatUsd(limit))}
-        </span>
-        <span className="text-xs text-muted-foreground">
-          {copy.remaining(formatUsd(limit_remaining))}
-        </span>
-      </div>
+      <span className={cn("text-sm", DATA_CLASS)}>
+        {copy.limit(formatUsd(limit_remaining), formatUsd(limit))}
+      </span>
       <div
         role="progressbar"
         aria-label={copy.limitLabel}

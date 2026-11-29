@@ -153,9 +153,9 @@ export const SYSTEM_AI_KEY = {
   monthly: "Este mes",
   daily: "Hoy",
   total: "Total",
-  limit: (spent: string, limit: string) => `${spent} de ${limit}`,
+  limit: (remaining: string, limit: string) =>
+    `Quedan ${remaining} de ${limit}`,
   limitLabel: "Uso del límite de la key",
-  remaining: (amount: string) => `Quedan ${amount}`,
   noLimit: "La key no tiene límite de gasto.",
   /** Unknown periods say nothing rather than guess. */
   reset: {

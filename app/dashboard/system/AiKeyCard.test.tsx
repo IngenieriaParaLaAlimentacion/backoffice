@@ -36,7 +36,7 @@ describe("AiKeyCard", () => {
     });
     expect(bar).toHaveAttribute("aria-valuenow", "26");
     expect(
-      screen.getByText(SYSTEM_AI_KEY.limit(usd("25.5"), usd("100"))),
+      screen.getByText(SYSTEM_AI_KEY.limit(usd("74.5"), usd("100"))),
     ).toBeInTheDocument();
     expect(screen.getByText(SYSTEM_AI_KEY.reset.monthly)).toBeInTheDocument();
   });
