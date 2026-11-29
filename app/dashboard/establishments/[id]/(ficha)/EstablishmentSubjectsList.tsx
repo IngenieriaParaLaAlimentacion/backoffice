@@ -37,6 +37,8 @@ import MeasurementAssessmentList from "@/components/MeasurementAssessmentList";
 import { useEstablishmentDashboardContext } from "./layout";
 import { SELECT_CLASS } from "@/constants/common";
 
+import MeasurementAssessmentFilters from "@/components/listings/MeasurementAssessmentFilters";
+
 export default function EstablishmentSubjectsList({
   establishmentId,
   establishmentName,
@@ -57,7 +59,11 @@ export default function EstablishmentSubjectsList({
     setPage,
     search,
     setSearch,
-    debouncedSearch,
+    assessment,
+    setAssessment,
+    assessmentOptions,
+    canExport,
+    exportFilters,
     sortOrder,
     setSortOrder,
   } = useEstablishmentSubjects(establishmentId);
@@ -75,8 +81,8 @@ export default function EstablishmentSubjectsList({
         exportEstablishmentSubjectsAction(
           makeAuthorizedDownload,
           establishmentId,
-          { search: debouncedSearch || undefined, sort_order: sortOrder },
-          dashboard?.assessment_summary != null,
+          exportFilters,
+          assessmentOptions != null || dashboard?.assessment_summary != null,
         ),
       EXPORT_FILENAMES.establishmentSubjects(establishmentName),
     );
@@ -103,9 +109,7 @@ export default function EstablishmentSubjectsList({
         <ExportButton
           isExporting={isExporting}
           onClick={handleExport}
-          disabled={
-            isLoading || !!error || total === 0 || search !== debouncedSearch
-          }
+          disabled={!canExport}
           emptyHint={total === 0 ? EXPORT.empty : undefined}
         />
       </div>
@@ -143,6 +147,13 @@ export default function EstablishmentSubjectsList({
             ))}
           </select>
         </div>
+        {assessmentOptions && (
+          <MeasurementAssessmentFilters
+            options={assessmentOptions}
+            value={assessment}
+            onChange={setAssessment}
+          />
+        )}
       </div>
 
       {error && (

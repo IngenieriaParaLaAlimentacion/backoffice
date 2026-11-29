@@ -3,7 +3,6 @@ import {
   ASSESSMENT_COPY,
   ASSESSMENT_INDICATOR_LABELS,
   assessmentClassificationLabel,
-  isKnownAssessmentClassification,
 } from "@/constants/measurements";
 import type { AssessmentFilter, AssessmentFilters } from "@/types/measurement";
 
@@ -33,8 +32,7 @@ export default function MeasurementAssessmentFilters({
   const selected = options.indicators.find(
     ({ indicator }) => indicator === value?.indicator,
   );
-  const classifications =
-    selected?.classifications.filter(isKnownAssessmentClassification) ?? [];
+  const classifications = selected?.classifications ?? [];
   return (
     <>
       <label className="flex flex-col gap-1 text-xs text-muted-foreground">
@@ -74,7 +72,10 @@ export default function MeasurementAssessmentFilters({
           <option value="">{ASSESSMENT_COPY.allClassifications}</option>
           {classifications.map((classification) => (
             <option key={classification} value={classification}>
-              {assessmentClassificationLabel(classification)}
+              {assessmentClassificationLabel(
+                classification,
+                selected?.classification_labels?.[classification],
+              )}
             </option>
           ))}
         </select>

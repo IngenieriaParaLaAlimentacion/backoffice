@@ -1,6 +1,7 @@
 import {
   AlertSeverity,
   AssessmentFields,
+  AssessmentFilters,
   AssessmentSummary,
   NutritionalStatus,
 } from "@/types/measurement";
@@ -346,6 +347,7 @@ export type EstablishmentSubjectListItem = {
 
 export type PaginatedEstablishmentSubjectsResponse = {
   items: EstablishmentSubjectListItem[];
+  assessment_filters?: AssessmentFilters | null;
   total: number;
   page: number;
   page_size: number;

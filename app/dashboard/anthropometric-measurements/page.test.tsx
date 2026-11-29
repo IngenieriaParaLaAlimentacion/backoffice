@@ -175,7 +175,7 @@ describe("AnthropometricMeasurementsPage assessments", () => {
       within(rows[2]).getByText("Sin datos suficientes"),
     ).toBeInTheDocument();
     expect(within(rows[2]).getByText("Z 0,00")).toBeInTheDocument();
-    expect(within(rows[2]).getByText("No aplica")).toBeInTheDocument();
+    expect(within(rows[2]).queryByText("No aplica")).not.toBeInTheDocument();
     await user.click(rows[1]);
     const dialog = await screen.findByRole("dialog");
     expect(
@@ -293,4 +293,32 @@ it("restores the legacy listing when the API withdraws assessment filters", asyn
   expect(
     within(await screen.findByRole("table")).getAllByText("Normal"),
   ).toHaveLength(2);
+});
+
+it("displays supported assessments alongside an indicator added by a newer API", async () => {
+  const first = MOCK_ASSESSED_MEASUREMENTS[0];
+  server.use(
+    http.get(MEASUREMENTS_ENDPOINT, () =>
+      HttpResponse.json({
+        items: [
+          {
+            ...first,
+            assessments: [
+              { indicator: "weight_for_height", status: "future_status" },
+              ...first.assessments,
+            ],
+          },
+        ],
+        total: 1,
+        page: 1,
+        page_size: 20,
+        total_pages: 1,
+      }),
+    ),
+  );
+
+  await renderWithProviders(<Page />);
+  const table = within(await screen.findByRole("table"));
+  expect(table.getByText("Talla para la edad")).toBeInTheDocument();
+  expect(table.getByText("Talla baja")).toBeInTheDocument();
 });

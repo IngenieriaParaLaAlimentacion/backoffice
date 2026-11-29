@@ -21,7 +21,10 @@ export default function MeasurementAssessmentList({
   if (assessments == null) {
     return <AlertBadgeList alerts={alerts} scopeLabel={scopeLabel} />;
   }
-  if (assessments.length === 0) {
+  const applicable = assessments.filter(
+    (row) => row.status !== "not_applicable",
+  );
+  if (!applicable.length) {
     return (
       <span className="text-sm text-muted-foreground">
         {ASSESSMENT_COPY.empty}
@@ -29,20 +32,26 @@ export default function MeasurementAssessmentList({
     );
   }
   return (
-    <span role="list" className="flex flex-col gap-1">
-      {assessments.map((row) => (
+    <span
+      role="list"
+      className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-x-4 gap-y-2"
+    >
+      {applicable.map((row) => (
         <span
           role="listitem"
           key={row.indicator}
-          className="flex flex-wrap items-center gap-1 text-xs"
+          className="flex flex-wrap items-center gap-x-1 gap-y-0.5 text-xs"
         >
-          <span className="font-medium">
+          <span className="basis-full font-semibold">
             {ASSESSMENT_INDICATOR_LABELS[row.indicator]}
           </span>
           {row.status === "evaluated" ? (
             <>
               <AlertBadge
-                label={assessmentClassificationLabel(row.classification)}
+                label={assessmentClassificationLabel(
+                  row.classification,
+                  row.classification_label,
+                )}
                 className={
                   row.alert
                     ? SEVERITY_BADGE_CLASS[row.alert.severity]
@@ -53,7 +62,9 @@ export default function MeasurementAssessmentList({
                 title={row.alert?.detail}
               />
               {row.alert && (
-                <span>{ASSESSMENT_COPY.severity[row.alert.severity]}</span>
+                <span className="sr-only">
+                  {ASSESSMENT_COPY.severity[row.alert.severity]}
+                </span>
               )}
               {row.z_score !== null && (
                 <span className="font-mono">

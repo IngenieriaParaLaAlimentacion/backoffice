@@ -61,12 +61,10 @@ import { OVERLAY_CLASS } from "@/constants/theme";
 import { cn } from "@/lib/utils";
 import { parseAgeFilter } from "@/lib/ageFilter";
 import { getErrorMessage } from "@/lib/errorMessages";
-import { ApiError, ERROR_TYPES } from "@/lib/apiError";
+import { useAssessmentListing } from "@/hooks/useAssessmentListing";
 import MeasurementAssessmentList from "@/components/MeasurementAssessmentList";
-import MeasurementAssessmentFilters, {
-  assessmentFilterSupported,
-} from "@/components/listings/MeasurementAssessmentFilters";
-import type { AssessmentFilter, AssessmentFilters } from "@/types/measurement";
+import MeasurementAssessmentFilters from "@/components/listings/MeasurementAssessmentFilters";
+import type { AssessmentFilter } from "@/types/measurement";
 import { SELECT_CLASS } from "@/constants/common";
 
 const PAGE_SIZE = 20;
@@ -149,13 +147,15 @@ export default function AnthropometricMeasurementsPage() {
   const [sortOrder, setSortOrder] = useState<MeasurementSortOrder>("date_desc");
 
   const [reloadKey, setReloadKey] = useState(0);
-  const [assessmentOptions, setAssessmentOptions] =
-    useState<AssessmentFilters | null>(null);
-  const [visibleQuery, setVisibleQuery] = useState<{
-    filters: Filters;
-    sortOrder: MeasurementSortOrder;
-  } | null>(null);
-  const listRequest = useRef(0);
+  const {
+    assessmentOptions,
+    startRequest,
+    invalidateRequest,
+    isCurrentRequest,
+    acceptResponse,
+    handleFilterError,
+    canExport,
+  } = useAssessmentListing<Filters, MeasurementSortOrder>(setFilters);
 
   const [selectedMeasurement, setSelectedMeasurement] =
     useState<MeasurementListItem | null>(null);
@@ -202,14 +202,7 @@ export default function AnthropometricMeasurementsPage() {
       currentFilters: Filters,
       currentSortOrder: MeasurementSortOrder,
     ) => {
-      const request = ++listRequest.current;
-      const clearStaleAssessment = () =>
-        setFilters((previous) =>
-          previous.assessment &&
-          previous.assessment === currentFilters.assessment
-            ? { ...previous, assessment: null }
-            : previous,
-        );
+      const request = startRequest();
 
       // Guard invalid and inconsistent ranges client-side: the backend answers
       // with a 422 and a 400 respectively, neither of which names a filter.
@@ -246,35 +239,21 @@ export default function AnthropometricMeasurementsPage() {
           page_size: PAGE_SIZE,
           ...toMeasurementFilters(currentFilters, currentSortOrder),
         });
-        if (request !== listRequest.current) return;
-        setAssessmentOptions(data.assessment_filters ?? null);
+        if (!isCurrentRequest(request)) return;
         if (
-          currentFilters.assessment &&
-          !assessmentFilterSupported(
-            currentFilters.assessment,
+          !acceptResponse(
+            currentFilters,
+            currentSortOrder,
             data.assessment_filters,
           )
-        ) {
-          clearStaleAssessment();
+        )
           return;
-        }
-        setVisibleQuery({
-          filters: currentFilters,
-          sortOrder: currentSortOrder,
-        });
         setMeasurements(data.items);
         setTotal(data.total);
         setTotalPages(data.total_pages);
       } catch (err) {
-        if (request !== listRequest.current) return;
-        if (
-          currentFilters.assessment &&
-          err instanceof ApiError &&
-          err.type === ERROR_TYPES.FILTER_NOT_APPLICABLE
-        ) {
-          clearStaleAssessment();
-          return;
-        }
+        if (!isCurrentRequest(request)) return;
+        if (handleFilterError(currentFilters.assessment, err)) return;
 
         setMeasurements([]);
         setTotal(0);
@@ -282,18 +261,31 @@ export default function AnthropometricMeasurementsPage() {
           getErrorMessage(err, { fallback: MEASUREMENTS_PAGE.loadError }),
         );
       } finally {
-        if (request === listRequest.current) setIsLoading(false);
+        if (isCurrentRequest(request)) setIsLoading(false);
       }
     },
-    [makeAuthorizedRequest],
+    [
+      makeAuthorizedRequest,
+      startRequest,
+      isCurrentRequest,
+      acceptResponse,
+      handleFilterError,
+    ],
   );
 
   useEffect(() => {
     fetchMeasurements(page, debouncedFilters, sortOrder);
     return () => {
-      listRequest.current += 1;
+      invalidateRequest();
     };
-  }, [fetchMeasurements, page, debouncedFilters, sortOrder, reloadKey]);
+  }, [
+    fetchMeasurements,
+    page,
+    debouncedFilters,
+    sortOrder,
+    reloadKey,
+    invalidateRequest,
+  ]);
 
   // Reflect changes made elsewhere when the user returns to the tab.
   useEffect(() => {
@@ -371,13 +363,7 @@ export default function AnthropometricMeasurementsPage() {
             <ExportButton
               isExporting={isExporting}
               onClick={handleExport}
-              disabled={
-                isLoading ||
-                !!error ||
-                total === 0 ||
-                visibleQuery?.filters !== filters ||
-                visibleQuery.sortOrder !== sortOrder
-              }
+              disabled={!canExport(filters, sortOrder, total, isLoading, error)}
               emptyHint={total === 0 ? EXPORT.empty : undefined}
             />
             <Button

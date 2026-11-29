@@ -1,5 +1,9 @@
-import { assessmentSummarySchema } from "@/schemas/measurement-assessment.schema";
 import {
+  assessmentFiltersSchema,
+  assessmentSummarySchema,
+} from "@/schemas/measurement-assessment.schema";
+import {
+  appendAssessmentFilter,
   parseAssessmentFields,
   type AssessmentWire,
 } from "@/services/measurement-assessment";
@@ -43,6 +47,7 @@ import {
   RelationStatus,
 } from "@/types/establishment";
 import { toApiError } from "@/lib/apiError";
+import type { AssessmentFilter } from "@/types/measurement";
 
 export type EstablishmentFilters = {
   search?: string;
@@ -84,6 +89,7 @@ export type CreateEstablishmentData = {
 export type EstablishmentSubjectFilters = {
   search?: string;
   sort_order?: EstablishmentSubjectSortOrder;
+  assessment?: AssessmentFilter | null;
 };
 
 type ListEstablishmentSubjectsParams = EstablishmentSubjectFilters & {
@@ -97,6 +103,7 @@ const establishmentSubjectFilterQuery = (
   const query = new URLSearchParams();
   if (filters?.search) query.set("search", filters.search);
   if (filters?.sort_order) query.set("sort_order", filters.sort_order);
+  appendAssessmentFilter(query, filters?.assessment ?? undefined);
   return query;
 };
 
@@ -285,6 +292,7 @@ export const listEstablishmentSubjectsAction = async (
     throw new Error("Missing establishment subjects response.");
   return {
     ...data,
+    assessment_filters: assessmentFiltersSchema.parse(data.assessment_filters),
     items: data.items.map((item) => ({
       ...item,
       latest_measurement: parseAssessmentFields(item.latest_measurement),

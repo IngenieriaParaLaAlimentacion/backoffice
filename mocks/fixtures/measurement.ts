@@ -68,7 +68,11 @@ export const MOCK_SUBJECT_EVOLUTION: SubjectEvolutionResponse = {
 export const MOCK_ASSESSMENT_FILTERS = {
   indicators: [
     { indicator: "length_for_age", classifications: ["normal"] },
-    { indicator: "weight_for_age", classifications: ["normal", "low_weight"] },
+    {
+      indicator: "weight_for_age",
+      classifications: ["normal", "low_weight"],
+      classification_labels: { low_weight: "Bajo peso" },
+    },
     { indicator: "bmi_for_age", classifications: ["normal", "overweight"] },
   ],
 } satisfies import("@/types/measurement").AssessmentFilters;
@@ -91,6 +95,7 @@ export const MOCK_ASSESSED_MEASUREMENTS = [
         indicator: "height_for_age",
         status: "evaluated",
         classification: "short_stature",
+        classification_label: "Talla baja",
         reference_version: "synthetic-test",
         z_score: -2.45,
         alert: { severity: "high", detail: "Synthetic height alert" },

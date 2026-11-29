@@ -35,64 +35,70 @@ export default function EstablishmentAlertBanner({
   alertStatus: EstablishmentAlertStatus;
   assessmentSummary?: AssessmentSummary | null;
 }) {
-  if (assessmentSummary != null) {
-    return (
-      <section
-        aria-label={COPY.assessmentsTitle}
-        className="space-y-3 rounded-lg border px-4 py-3"
-      >
-        <h2 className="text-sm font-medium">{COPY.assessmentsTitle}</h2>
-        <p className="text-sm">
-          {COPY.assessmentRisk(
-            assessmentSummary.at_risk_count,
-            assessmentSummary.at_risk_percentage === null
-              ? undefined
-              : formatPercentage(assessmentSummary.at_risk_percentage),
-          )}
-        </p>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {assessmentSummary.indicators.map(
-            ({ indicator, evaluated_count, distribution }) => (
-              <section key={indicator} className="space-y-1 text-sm">
-                <h3 className="font-medium">
-                  {ASSESSMENT_INDICATOR_LABELS[indicator]}
-                </h3>
-                {evaluated_count === 0 ? (
+  const summary = assessmentSummary && (
+    <section
+      aria-label={COPY.assessmentsTitle}
+      className="space-y-3 rounded-lg border px-4 py-3"
+    >
+      <h2 className="text-sm font-medium">{COPY.assessmentsTitle}</h2>
+      <p className="text-sm">
+        {COPY.assessmentRisk(
+          assessmentSummary.at_risk_count,
+          assessmentSummary.at_risk_percentage === null
+            ? undefined
+            : formatPercentage(assessmentSummary.at_risk_percentage),
+        )}
+      </p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {assessmentSummary.indicators.map(
+          ({ indicator, evaluated_count, distribution }) => (
+            <section key={indicator} className="space-y-1 text-sm">
+              <h3 className="font-medium">
+                {ASSESSMENT_INDICATOR_LABELS[indicator]}
+              </h3>
+              {evaluated_count === 0 ? (
+                <p className="text-muted-foreground">
+                  {COPY.noEvaluableResults}
+                </p>
+              ) : (
+                <>
                   <p className="text-muted-foreground">
-                    {COPY.noEvaluableResults}
+                    {COPY.assessmentEvaluated(evaluated_count)}
                   </p>
-                ) : (
-                  <>
-                    <p className="text-muted-foreground">
-                      {COPY.assessmentEvaluated(evaluated_count)}
-                    </p>
-                    <ul>
-                      {distribution.map(
-                        ({ classification, count, percentage }) => (
-                          <li key={classification}>
-                            {COPY.assessmentBucket(
-                              assessmentClassificationLabel(classification),
-                              count,
-                              formatPercentage(percentage),
-                            )}
-                          </li>
-                        ),
-                      )}
-                    </ul>
-                  </>
-                )}
-              </section>
-            ),
-          )}
-        </div>
-      </section>
-    );
-  }
+                  <ul>
+                    {distribution.map(
+                      ({
+                        classification,
+                        classification_label,
+                        count,
+                        percentage,
+                      }) => (
+                        <li key={classification}>
+                          {COPY.assessmentBucket(
+                            assessmentClassificationLabel(
+                              classification,
+                              classification_label,
+                            ),
+                            count,
+                            formatPercentage(percentage),
+                          )}
+                        </li>
+                      ),
+                    )}
+                  </ul>
+                </>
+              )}
+            </section>
+          ),
+        )}
+      </div>
+    </section>
+  );
 
   const { severity, total_evaluated, at_risk_count, at_risk_percentage } =
     alertStatus;
 
-  if (total_evaluated === 0) return null;
+  if (total_evaluated === 0) return summary;
 
   // Sort a copy: most severe first, normal last.
   const distribution = [...alertStatus.distribution].sort(
@@ -101,9 +107,10 @@ export default function EstablishmentAlertBanner({
       (a.severity ? SEVERITY_RANK[a.severity] : 0),
   );
 
-  // `severity: null` means every subject is normal -> neutral/OK banner.
-  if (severity === null) {
-    return (
+  const worst = distribution.find((d) => d.severity === severity);
+
+  const legacyBanner =
+    severity === null ? (
       <div
         className={`flex items-start gap-3 rounded-lg border px-4 py-3 ${TONE_BANNER_CLASS.success}`}
       >
@@ -113,46 +120,49 @@ export default function EstablishmentAlertBanner({
           <span className="text-xs">{COPY.allNormal(total_evaluated)}</span>
         </div>
       </div>
-    );
-  }
+    ) : (
+      <div
+        className={`flex items-start gap-3 rounded-lg border px-4 py-3 ${TONE_BANNER_CLASS[SEVERITY_TONE[severity]]}`}
+      >
+        <TriangleAlert size={18} className="mt-0.5 shrink-0" />
+        <div className="flex flex-col gap-2">
+          <span className="text-sm font-medium">
+            {COPY.severityTitles[severity]}
+            {worst &&
+              ` — ${worst.count} de ${total_evaluated} ${
+                worst.count === 1 ? "sujeto" : "sujetos"
+              } en ${NUTRITIONAL_STATUS_LABELS[worst.status].toLowerCase()}`}
+          </span>
 
-  // The worst-severity bucket is what the headline names.
-  const worst = distribution.find((d) => d.severity === severity);
+          <span className="text-xs">
+            {COPY.atRisk(at_risk_count, total_evaluated)}
+            {at_risk_percentage !== null &&
+              ` (${formatPercentage(at_risk_percentage)})`}
+          </span>
 
-  return (
-    <div
-      className={`flex items-start gap-3 rounded-lg border px-4 py-3 ${TONE_BANNER_CLASS[SEVERITY_TONE[severity]]}`}
-    >
-      <TriangleAlert size={18} className="mt-0.5 shrink-0" />
-      <div className="flex flex-col gap-2">
-        <span className="text-sm font-medium">
-          {COPY.severityTitles[severity]}
-          {worst &&
-            ` — ${worst.count} de ${total_evaluated} ${
-              worst.count === 1 ? "sujeto" : "sujetos"
-            } en ${NUTRITIONAL_STATUS_LABELS[worst.status].toLowerCase()}`}
-        </span>
-
-        <span className="text-xs">
-          {COPY.atRisk(at_risk_count, total_evaluated)}
-          {at_risk_percentage !== null &&
-            ` (${formatPercentage(at_risk_percentage)})`}
-        </span>
-
-        <div className="flex flex-wrap gap-1">
-          {distribution.map((item) => (
-            <AlertBadge
-              key={item.status}
-              label={`${NUTRITIONAL_STATUS_LABELS[item.status]} ${item.count} · ${formatPercentage(item.percentage)}`}
-              className={
-                item.severity
-                  ? SEVERITY_BADGE_CLASS[item.severity]
-                  : NORMAL_BADGE_CLASS
-              }
-            />
-          ))}
+          <div className="flex flex-wrap gap-1">
+            {distribution.map((item) => (
+              <AlertBadge
+                key={item.status}
+                label={`${NUTRITIONAL_STATUS_LABELS[item.status]} ${item.count} · ${formatPercentage(item.percentage)}`}
+                className={
+                  item.severity
+                    ? SEVERITY_BADGE_CLASS[item.severity]
+                    : NORMAL_BADGE_CLASS
+                }
+              />
+            ))}
+          </div>
         </div>
       </div>
+    );
+  return (
+    <div className="space-y-3">
+      {summary && (
+        <h2 className="text-sm font-medium">Alertas de IMC del mapa</h2>
+      )}
+      {legacyBanner}
+      {summary}
     </div>
   );
 }

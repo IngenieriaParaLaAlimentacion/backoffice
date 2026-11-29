@@ -23,7 +23,12 @@ it("shows the unique risk count and uses the server distribution for each indica
             indicator: "weight_for_age",
             evaluated_count: 1,
             distribution: [
-              { classification: "low_weight", count: 1, percentage: 100 },
+              {
+                classification: "low_weight",
+                classification_label: "Bajo peso",
+                count: 1,
+                percentage: 100,
+              },
             ],
           },
           { indicator: "length_for_age", evaluated_count: 0, distribution: [] },
@@ -31,7 +36,12 @@ it("shows the unique risk count and uses the server distribution for each indica
             indicator: "height_for_age",
             evaluated_count: 2,
             distribution: [
-              { classification: "short_stature", count: 1, percentage: 50 },
+              {
+                classification: "short_stature",
+                classification_label: "Talla baja",
+                count: 1,
+                percentage: 50,
+              },
               { classification: "normal", count: 1, percentage: 50 },
             ],
           },
@@ -39,6 +49,8 @@ it("shows the unique risk count and uses the server distribution for each indica
       }}
     />,
   );
+  expect(screen.getByText("Alertas de IMC del mapa")).toBeInTheDocument();
+  expect(screen.getByText("Sin alertas")).toBeInTheDocument();
   const summary = within(
     screen.getByRole("region", { name: "Evaluación por indicador" }),
   );

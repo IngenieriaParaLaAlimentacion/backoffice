@@ -1,9 +1,5 @@
-import {
-  AlertSeverity,
-  AssessmentFields,
-  AlertType,
-  NutritionalStatus,
-} from "@/types/measurement";
+import { ALERT_TYPE_LABELS } from "@/constants/measurements";
+import { AlertSeverity, AssessmentFields } from "@/types/measurement";
 import {
   PILL_CLASS,
   Tone,
@@ -11,25 +7,13 @@ import {
   TONE_ROW_CLASS,
 } from "@/constants/theme";
 
+export { NUTRITIONAL_STATUS_LABELS } from "@/constants/measurements";
+
 // Risk styling keyed off the highest-priority alert severity in a row.
 export const SEVERITY_RANK: Record<AlertSeverity, number> = {
   critical: 3,
   high: 2,
   medium: 1,
-};
-
-export const ALERT_TYPE_LABELS: Record<AlertType, string> = {
-  severely_wasted: "Emaciación severa",
-  wasted: "Emaciación",
-  overweight: "Sobrepeso",
-  obese: "Obesidad",
-  severe_underweight: "Bajo peso severo",
-  underweight: "Bajo peso",
-};
-
-export const NUTRITIONAL_STATUS_LABELS: Record<NutritionalStatus, string> = {
-  ...ALERT_TYPE_LABELS,
-  normal: "Normal",
 };
 
 /**

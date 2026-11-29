@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import {
   exportSubjectsAction,
@@ -53,12 +53,10 @@ import {
   SUBJECTS_PAGE,
 } from "@/constants/subjects";
 import { getErrorMessage } from "@/lib/errorMessages";
-import { ApiError, ERROR_TYPES } from "@/lib/apiError";
+import { useAssessmentListing } from "@/hooks/useAssessmentListing";
 import MeasurementAssessmentList from "@/components/MeasurementAssessmentList";
-import MeasurementAssessmentFilters, {
-  assessmentFilterSupported,
-} from "@/components/listings/MeasurementAssessmentFilters";
-import type { AssessmentFilter, AssessmentFilters } from "@/types/measurement";
+import MeasurementAssessmentFilters from "@/components/listings/MeasurementAssessmentFilters";
+import type { AssessmentFilter } from "@/types/measurement";
 import { SELECT_CLASS } from "@/constants/common";
 
 const PAGE_SIZE = 20;
@@ -181,13 +179,15 @@ export default function SubjectsPage() {
   );
 
   const [reloadKey, setReloadKey] = useState(0);
-  const [assessmentOptions, setAssessmentOptions] =
-    useState<AssessmentFilters | null>(null);
-  const [visibleQuery, setVisibleQuery] = useState<{
-    filters: Filters;
-    sortOrder: SubjectSortOrder;
-  } | null>(null);
-  const listRequest = useRef(0);
+  const {
+    assessmentOptions,
+    startRequest,
+    invalidateRequest,
+    isCurrentRequest,
+    acceptResponse,
+    handleFilterError,
+    canExport,
+  } = useAssessmentListing<Filters, SubjectSortOrder>(setFilters);
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -237,14 +237,7 @@ export default function SubjectsPage() {
       currentFilters: Filters,
       currentSortOrder: SubjectSortOrder,
     ) => {
-      const request = ++listRequest.current;
-      const clearStaleAssessment = () =>
-        setFilters((previous) =>
-          previous.assessment &&
-          previous.assessment === currentFilters.assessment
-            ? { ...previous, assessment: null }
-            : previous,
-        );
+      const request = startRequest();
 
       // Guard an inconsistent range client-side (backend returns 400 otherwise).
       if (
@@ -266,50 +259,49 @@ export default function SubjectsPage() {
           page_size: PAGE_SIZE,
           ...toSubjectFilters(currentFilters, currentSortOrder),
         });
-        if (request !== listRequest.current) return;
-        setAssessmentOptions(data.assessment_filters ?? null);
+        if (!isCurrentRequest(request)) return;
         if (
-          currentFilters.assessment &&
-          !assessmentFilterSupported(
-            currentFilters.assessment,
+          !acceptResponse(
+            currentFilters,
+            currentSortOrder,
             data.assessment_filters,
           )
-        ) {
-          clearStaleAssessment();
+        )
           return;
-        }
-        setVisibleQuery({
-          filters: currentFilters,
-          sortOrder: currentSortOrder,
-        });
         setSubjects(data.items);
         setTotal(data.total);
         setTotalPages(data.total_pages);
       } catch (err) {
-        if (request !== listRequest.current) return;
-        if (
-          currentFilters.assessment &&
-          err instanceof ApiError &&
-          err.type === ERROR_TYPES.FILTER_NOT_APPLICABLE
-        ) {
-          clearStaleAssessment();
-          return;
-        }
+        if (!isCurrentRequest(request)) return;
+        if (handleFilterError(currentFilters.assessment, err)) return;
 
         setError(getErrorMessage(err, { fallback: SUBJECTS_PAGE.loadError }));
       } finally {
-        if (request === listRequest.current) setIsLoading(false);
+        if (isCurrentRequest(request)) setIsLoading(false);
       }
     },
-    [makeAuthorizedRequest],
+    [
+      makeAuthorizedRequest,
+      startRequest,
+      isCurrentRequest,
+      acceptResponse,
+      handleFilterError,
+    ],
   );
 
   useEffect(() => {
     fetchSubjects(page, debouncedFilters, sortOrder);
     return () => {
-      listRequest.current += 1;
+      invalidateRequest();
     };
-  }, [fetchSubjects, page, debouncedFilters, sortOrder, reloadKey]);
+  }, [
+    fetchSubjects,
+    page,
+    debouncedFilters,
+    sortOrder,
+    reloadKey,
+    invalidateRequest,
+  ]);
 
   // Reflect changes made elsewhere when the user returns to the tab.
   useEffect(() => {
@@ -358,13 +350,7 @@ export default function SubjectsPage() {
             <ExportButton
               isExporting={isExporting}
               onClick={handleExport}
-              disabled={
-                isLoading ||
-                !!error ||
-                total === 0 ||
-                visibleQuery?.filters !== filters ||
-                visibleQuery.sortOrder !== sortOrder
-              }
+              disabled={!canExport(filters, sortOrder, total, isLoading, error)}
               emptyHint={total === 0 ? EXPORT.empty : undefined}
             />
             <Button

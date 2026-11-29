@@ -55,6 +55,7 @@ const scopedMeasurement = {
       indicator: "height_for_age",
       status: "evaluated",
       classification: "short_stature",
+      classification_label: "Talla baja",
       z_score: -2.5,
       reference_version: "synthetic-test",
       alert: { severity: "high", detail: "Scoped reading" },

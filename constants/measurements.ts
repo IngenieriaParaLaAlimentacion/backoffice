@@ -1,6 +1,8 @@
 import { NOT_AVAILABLE } from "@/constants/common";
 import type {
+  AlertType,
   AssessmentIndicator,
+  NutritionalStatus,
   MeasurementSortOrder,
 } from "@/types/measurement";
 
@@ -77,36 +79,33 @@ export const ASSESSMENT_INDICATOR_LABELS: Record<AssessmentIndicator, string> =
     adult_bmi: "IMC adulto",
   };
 
-const CLASSIFICATION_LABELS = new Map([
-  ["normal", "Normal"],
-  ["severely_wasted", "Emaciación severa"],
-  ["wasted", "Emaciación"],
-  ["overweight", "Sobrepeso"],
-  ["obese", "Obesidad"],
-  ["obesity", "Obesidad"],
-  ["severe_underweight", "Bajo peso severo"],
-  ["underweight", "Bajo peso"],
-  ["low_weight", "Bajo peso"],
-  ["severely_low_weight", "Bajo peso severo"],
-  ["short_stature", "Talla baja"],
-  ["severe_short_stature", "Talla baja severa"],
-  ["stunted", "Talla baja"],
-  ["severely_stunted", "Talla baja severa"],
-  ["low_height", "Talla baja"],
-  ["low_length", "Longitud baja"],
-  ["high_weight", "Peso alto"],
-  ["high_height", "Talla alta"],
-  ["high_length", "Longitud alta"],
-  ["tall_stature", "Talla alta"],
-  ["risk_of_overweight", "Riesgo de sobrepeso"],
-]);
+export const ALERT_TYPE_LABELS: Record<AlertType, string> = {
+  severely_wasted: "Emaciación severa",
+  wasted: "Emaciación",
+  overweight: "Sobrepeso",
+  obese: "Obesidad",
+  severe_underweight: "Bajo peso severo",
+  underweight: "Bajo peso",
+};
 
-export function isKnownAssessmentClassification(code: string) {
-  return CLASSIFICATION_LABELS.has(code);
-}
+export const NUTRITIONAL_STATUS_LABELS: Record<NutritionalStatus, string> = {
+  ...ALERT_TYPE_LABELS,
+  normal: "Normal",
+};
 
-export function assessmentClassificationLabel(code: string) {
-  return CLASSIFICATION_LABELS.get(code) ?? "Clasificación no disponible";
+const CLASSIFICATION_LABELS = new Map(
+  Object.entries({
+    ...NUTRITIONAL_STATUS_LABELS,
+    low: "Bajo",
+    high: "Alto",
+  }),
+);
+
+export function assessmentClassificationLabel(
+  code: string,
+  label?: string | null,
+) {
+  return label ?? CLASSIFICATION_LABELS.get(code) ?? code.replaceAll("_", " ");
 }
 
 export const ASSESSMENT_COPY = {
