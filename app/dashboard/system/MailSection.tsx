@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useMailStatus } from "@/hooks/useMailStatus";
 import { MailErrorType, MailLastDelivery, MailStatus } from "@/types/system";
 import { MAIL_ERROR_LABELS, SYSTEM_MAIL } from "@/constants/system";
+import { NOT_AVAILABLE } from "@/constants/common";
 import {
   DATA_CLASS,
   PILL_CLASS,
@@ -63,7 +64,7 @@ function LastDelivery({ delivery }: { delivery: MailLastDelivery }) {
       <div className="flex flex-col gap-0.5 rounded-md border border-border px-3 py-2">
         <dt className="text-xs text-muted-foreground">{copy.lastSuccess}</dt>
         <dd className={cn("text-sm font-semibold", DATA_CLASS)}>
-          {last_success_at ? formatTimestamp(last_success_at) : copy.none}
+          {last_success_at ? formatTimestamp(last_success_at) : NOT_AVAILABLE}
         </dd>
       </div>
       <div
@@ -87,7 +88,7 @@ function LastDelivery({ delivery }: { delivery: MailLastDelivery }) {
                   formatTimestamp(last_failure_at),
                   errorLabel(last_failure_type),
                 )
-              : copy.none}
+              : NOT_AVAILABLE}
           </span>
           {failureLatest && (
             <span className="text-xs">{copy.failureIsLatest}</span>

@@ -277,7 +277,6 @@ export const SYSTEM_MAIL = {
   lastFailure: "Último fallo",
   failure: (at: string, reason: string) => `${at} (${reason})`,
   failureIsLatest: "Posterior al último envío exitoso",
-  none: "—",
   checking: "Conectando con el servidor de correo. Puede tardar unos segundos…",
   recheck: "Verificar ahora",
   rechecking: "Verificando…",

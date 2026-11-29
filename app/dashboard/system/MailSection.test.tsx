@@ -7,6 +7,7 @@ import { server } from "@/mocks/server";
 import { makeGetMailStatusHandler } from "@/mocks/handlers/system";
 import { MAIL_ERROR_LABELS, SYSTEM_MAIL } from "@/constants/system";
 import { MailErrorType } from "@/types/system";
+import { NOT_AVAILABLE } from "@/constants/common";
 
 const copy = SYSTEM_MAIL;
 
@@ -86,7 +87,7 @@ describe("MailSection", () => {
     );
     await renderWithProviders(<MailSection />, { role: "admin" });
 
-    expect(await screen.findAllByText(copy.none)).toHaveLength(2);
+    expect(await screen.findAllByText(NOT_AVAILABLE)).toHaveLength(2);
     expect(screen.queryByText(copy.failureIsLatest)).not.toBeInTheDocument();
   });
 
