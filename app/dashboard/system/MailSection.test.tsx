@@ -6,6 +6,7 @@ import { renderWithProviders } from "@/test-utils";
 import { server } from "@/mocks/server";
 import { makeGetMailStatusHandler } from "@/mocks/handlers/system";
 import { MAIL_ERROR_LABELS, SYSTEM_MAIL } from "@/constants/system";
+import { MailErrorType } from "@/types/system";
 
 const copy = SYSTEM_MAIL;
 
@@ -48,6 +49,27 @@ describe("MailSection", () => {
     await renderWithProviders(<MailSection />, { role: "admin" });
 
     expect(await screen.findByText(copy.failureIsLatest)).toBeInTheDocument();
+  });
+
+  it("names a failure type it doesn't know as other", async () => {
+    server.use(
+      makeGetMailStatusHandler({
+        data: {
+          last_delivery: {
+            last_success_at: null,
+            last_failure_at: "2026-11-28T14:30:00Z",
+            last_failure_type: "tls" as MailErrorType,
+          },
+        },
+      }),
+    );
+    await renderWithProviders(<MailSection />, { role: "admin" });
+
+    expect(
+      await screen.findByText(
+        copy.failure("28/11/2026 11:30", MAIL_ERROR_LABELS.other),
+      ),
+    ).toBeInTheDocument();
   });
 
   it("shows a dash for deliveries that never happened", async () => {

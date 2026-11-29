@@ -3,7 +3,7 @@
 import { Loader2, Mail, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useMailStatus } from "@/hooks/useMailStatus";
-import { MailLastDelivery, MailStatus } from "@/types/system";
+import { MailErrorType, MailLastDelivery, MailStatus } from "@/types/system";
 import { MAIL_ERROR_LABELS, SYSTEM_MAIL } from "@/constants/system";
 import {
   DATA_CLASS,
@@ -17,6 +17,10 @@ import { cn } from "@/lib/utils";
 
 const copy = SYSTEM_MAIL;
 const HEADING_ID = "system-section-mail";
+
+/** A type the backend adds later reads as "other", never as blank. */
+const errorLabel = (type: MailErrorType | null) =>
+  MAIL_ERROR_LABELS[type ?? "other"] ?? MAIL_ERROR_LABELS.other;
 
 /** The overall badge: off by config, server reachable, or not. */
 function overall({ enabled, check }: MailStatus): {
@@ -36,7 +40,7 @@ function overall({ enabled, check }: MailStatus): {
   return {
     tone: "danger",
     label: copy.status.down,
-    detail: MAIL_ERROR_LABELS[check.error_type ?? "other"],
+    detail: errorLabel(check.error_type),
   };
 }
 
@@ -81,7 +85,7 @@ function LastDelivery({ delivery }: { delivery: MailLastDelivery }) {
             {last_failure_at
               ? copy.failure(
                   formatTimestamp(last_failure_at),
-                  MAIL_ERROR_LABELS[last_failure_type ?? "other"],
+                  errorLabel(last_failure_type),
                 )
               : copy.none}
           </span>
