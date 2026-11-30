@@ -92,19 +92,6 @@ describe("StorageSection", () => {
     ).toBeInTheDocument();
   });
 
-  it("shows an admin 'Vaciar todo' disabled, saying it is superadmin only", async () => {
-    await renderWithProviders(<StorageSection />, { role: "admin" });
-
-    const button = await screen.findByRole("button", {
-      name: SYSTEM_STORAGE.emptyAll,
-    });
-    expect(button).toBeDisabled();
-    expect(screen.getByText(SYSTEM_STORAGE.superadminOnly)).toBeInTheDocument();
-    expect(button).toHaveAccessibleDescription(
-      SYSTEM_STORAGE.superadminOnlyHint,
-    );
-  });
-
   it("frees an establishment's space after previewing and confirming", async () => {
     const { previews, cleanups } = captureCleanup();
     const target = DEFAULT_STORAGE_USAGE.by_establishment[1];
@@ -144,7 +131,7 @@ describe("StorageSection", () => {
 
   it("needs a filter before previewing, and sends the chosen date", async () => {
     const { previews, cleanups } = captureCleanup();
-    await renderWithProviders(<StorageSection />, { role: "superadmin" });
+    await renderWithProviders(<StorageSection />, { role: "admin" });
 
     await userEvent.click(
       await screen.findByRole("button", { name: SYSTEM_STORAGE.cleanup }),
@@ -153,7 +140,7 @@ describe("StorageSection", () => {
     const preview = within(dialog).getByRole("button", {
       name: STORAGE_CLEANUP.preview,
     });
-    // Even for a superadmin: deleting everything has its own path.
+    // Deleting everything has its own path, never an empty filter.
     expect(preview).toBeDisabled();
 
     fireEvent.change(
@@ -213,9 +200,9 @@ describe("StorageSection", () => {
     expect(cleanups[1]).toEqual(cleanups[0]);
   });
 
-  it("makes a superadmin type a word before deleting every photo", async () => {
+  it("makes an admin type a word before deleting every photo", async () => {
     const { previews, cleanups } = captureCleanup();
-    await renderWithProviders(<StorageSection />, { role: "superadmin" });
+    await renderWithProviders(<StorageSection />, { role: "admin" });
 
     await userEvent.click(
       await screen.findByRole("button", { name: SYSTEM_STORAGE.emptyAll }),

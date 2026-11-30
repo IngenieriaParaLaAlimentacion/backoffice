@@ -66,18 +66,13 @@ export type AiUsageParams = {
 
 /**
  * `GET /admin/ai/key`, straight from OpenRouter: everything spent with the key
- * (other environments too), bucketed by UTC days. USD decimal strings; the
- * limit fields are null when the key has no limit.
+ * (other environments too), bucketed by UTC days. USD decimal strings.
  */
 export type AiKeyStatus = {
   usage: string;
   usage_daily: string;
   usage_weekly: string;
   usage_monthly: string;
-  limit: string | null;
-  limit_remaining: string | null;
-  /** How often the limit resets ("daily", "weekly", "monthly"); null if never. */
-  limit_reset: string | null;
 };
 
 /** Sizes are integers in bytes. */

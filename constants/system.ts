@@ -81,8 +81,7 @@ export const AI_FEATURE_LABELS: Record<AiFeature, string> = {
 /** The AI usage panel: recorded calls, tokens and cost for a period. */
 export const SYSTEM_AI_USAGE = {
   title: "Consumo",
-  description:
-    "Cuenta cada llamada cobrada, incluidos los reintentos, así que puede haber más llamadas que acciones de los usuarios. No se registra qué usuario hizo cada llamada.",
+  description: "Cuenta cada llamada cobrada, incluidos los reintentos.",
   period: (from: string, to: string) => `Del ${from} al ${to}`,
   filters: {
     from: "Desde",
@@ -116,28 +115,13 @@ export const SYSTEM_AI_USAGE = {
   retry: "Reintentar",
 } as const;
 
-/** Share of the key's limit spent from which its bar turns warning, then danger. */
-export const AI_KEY_LIMIT_WARNING_RATIO = 0.75;
-export const AI_KEY_LIMIT_DANGER_RATIO = 0.9;
-
-/** The OpenRouter key card: spending and limit, straight from the provider. */
+/** The OpenRouter key card: spending, straight from the provider. */
 export const SYSTEM_AI_KEY = {
   title: "Key de OpenRouter",
-  note: "Lo informa OpenRouter, en días UTC, e incluye todo lo gastado con la key, también desde otros entornos. Por eso puede no coincidir con el consumo de abajo.",
+  note: "Los créditos disponibles se consultan en OpenRouter.",
   monthly: "Este mes",
   daily: "Hoy",
   total: "Total",
-  limit: (remaining: string, limit: string) =>
-    `Quedan ${remaining} de ${limit}`,
-  limitLabel: "Uso del límite de la key",
-  noLimit: "La key no tiene límite de gasto.",
-  /** Unknown periods say nothing rather than guess. */
-  reset: {
-    daily: "El límite se reinicia cada día.",
-    weekly: "El límite se reinicia cada semana.",
-    monthly: "El límite se reinicia cada mes.",
-  } as Record<string, string>,
-  neverResets: "El límite no se reinicia.",
   unavailable:
     "No se pudo consultar a OpenRouter. Puede que no responda o que la key no esté configurada.",
   loadError: "No se pudo cargar el estado de la key.",
@@ -148,7 +132,7 @@ export const SYSTEM_AI_KEY = {
 export const STORAGE_WARNING_RATIO = 0.8;
 export const STORAGE_DANGER_RATIO = 0.95;
 
-/** The word a superadmin types to delete every photo. */
+/** The word an admin types to delete every photo. */
 export const STORAGE_EMPTY_CONFIRM_WORD = "VACIAR";
 
 /** The storage block: receipt photos in the bucket and their cleanup. */
@@ -178,9 +162,6 @@ export const SYSTEM_STORAGE = {
   freeSpaceFor: (name: string) => `Liberar espacio: ${name}`,
   cleanup: "Limpiar fotos",
   emptyAll: "Vaciar todo",
-  superadminOnly: "Solo superadmin",
-  superadminOnlyHint:
-    "Solo un superadmin puede borrar todas las fotos de una vez. Para liberar espacio, usá Limpiar fotos con un filtro.",
 } as const;
 
 /** The cleanup dialog: filters, preview and confirmation, result. */

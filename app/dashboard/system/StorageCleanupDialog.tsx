@@ -40,8 +40,8 @@ type Step = "filters" | "confirm" | "result";
 /** Mounted only while open, so every opening starts from scratch. */
 type StorageCleanupDialogProps = {
   /**
-   * `filtered` always needs a filter; `all` deletes every photo (superadmin
-   * only) and asks to type a word first. Keeping them apart means no path
+   * `filtered` always needs a filter; `all` deletes every photo and asks to
+   * type a word first. Keeping them apart means no path
    * deletes everything by leaving the filters empty.
    */
   mode: "filtered" | "all";

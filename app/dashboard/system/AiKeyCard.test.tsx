@@ -26,31 +26,6 @@ describe("AiKeyCard", () => {
     ).toBeInTheDocument();
   });
 
-  it("shows how much of the limit is spent and when it resets", async () => {
-    await renderWithProviders(<AiKeyCard />, { role: "admin" });
-
-    const bar = await screen.findByRole("progressbar", {
-      name: SYSTEM_AI_KEY.limitLabel,
-    });
-    expect(bar).toHaveAttribute("aria-valuenow", "26");
-    expect(
-      screen.getByText(SYSTEM_AI_KEY.limit(usd("74.5"), usd("100"))),
-    ).toBeInTheDocument();
-    expect(screen.getByText(SYSTEM_AI_KEY.reset.monthly)).toBeInTheDocument();
-  });
-
-  it("says the key has no limit instead of drawing a bar", async () => {
-    server.use(
-      makeGetAiKeyHandler({
-        data: { limit: null, limit_remaining: null, limit_reset: null },
-      }),
-    );
-    await renderWithProviders(<AiKeyCard />, { role: "admin" });
-
-    expect(await screen.findByText(SYSTEM_AI_KEY.noLimit)).toBeInTheDocument();
-    expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
-  });
-
   it("shows the provider as unreachable on a 503, with a retry", async () => {
     server.use(
       makeGetAiKeyHandler({

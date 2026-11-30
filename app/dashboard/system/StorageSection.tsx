@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { HardDrive, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useSession } from "@/context/SessionContext";
 import { useStorageUsage } from "@/hooks/useStorageUsage";
 import { StorageEstablishmentUsage, StorageUsage } from "@/types/system";
 import {
@@ -13,10 +12,8 @@ import {
 } from "@/constants/system";
 import {
   DATA_CLASS,
-  PILL_CLASS,
   TONE_BANNER_CLASS,
   TONE_FILL_CLASS,
-  TONE_PILL_CLASS,
   Tone,
 } from "@/constants/theme";
 import { formatBytes, formatCount } from "@/lib/format";
@@ -27,7 +24,6 @@ import StorageCleanupDialog, {
 
 const copy = SYSTEM_STORAGE;
 const HEADING_ID = "system-section-storage";
-const HINT_ID = "storage-empty-superadmin-only";
 
 type OpenCleanup =
   | { mode: "filtered"; establishmentId?: string }
@@ -94,12 +90,9 @@ function UsageBar({ usage }: { usage: StorageUsage }) {
 
 /**
  * The storage block of the Sistema screen (issue #133, CA 3): receipt photos
- * in the bucket and their cleanup. Any admin can clean with a filter; deleting
- * every photo is superadmin only, shown disabled to everyone else.
+ * in the bucket and their cleanup, with a filter or of every photo at once.
  */
 export default function StorageSection() {
-  const { can } = useSession();
-  const canEmpty = can("system.storage.cleanAll");
   const { usage, isLoading, unavailable, error, refetch } = useStorageUsage();
   const [cleanup, setCleanup] = useState<OpenCleanup>(null);
 
@@ -136,16 +129,9 @@ export default function StorageSection() {
             >
               {copy.cleanup}
             </Button>
-            {!canEmpty && (
-              <span className={cn(PILL_CLASS, TONE_PILL_CLASS.neutral)}>
-                {copy.superadminOnly}
-              </span>
-            )}
             <Button
               type="button"
               variant="destructive"
-              disabled={!canEmpty}
-              aria-describedby={canEmpty ? undefined : HINT_ID}
               onClick={() => setCleanup({ mode: "all" })}
             >
               {copy.emptyAll}
@@ -153,12 +139,6 @@ export default function StorageSection() {
           </div>
         )}
       </div>
-
-      {usage && !canEmpty && (
-        <p id={HINT_ID} className="-mt-2 text-xs text-muted-foreground">
-          {copy.superadminOnlyHint}
-        </p>
-      )}
 
       {usage ? (
         <>

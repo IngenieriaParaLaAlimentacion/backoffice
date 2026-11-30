@@ -80,9 +80,6 @@ export const DEFAULT_AI_KEY_STATUS: AiKeyStatus = {
   usage_daily: "0.064350",
   usage_weekly: "1.25",
   usage_monthly: "6.80",
-  limit: "100",
-  limit_remaining: "74.5",
-  limit_reset: "monthly",
 };
 
 const MB = 1024 * 1024;

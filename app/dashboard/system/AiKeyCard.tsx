@@ -3,70 +3,14 @@
 import { KeyRound, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAiKey } from "@/hooks/useAiKey";
-import { AiKeyStatus } from "@/types/system";
-import {
-  AI_KEY_LIMIT_DANGER_RATIO,
-  AI_KEY_LIMIT_WARNING_RATIO,
-  SYSTEM_AI_KEY,
-} from "@/constants/system";
-import {
-  DATA_CLASS,
-  TONE_BANNER_CLASS,
-  TONE_FILL_CLASS,
-  Tone,
-} from "@/constants/theme";
+import { SYSTEM_AI_KEY } from "@/constants/system";
+import { DATA_CLASS, TONE_BANNER_CLASS } from "@/constants/theme";
 import { formatUsd } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const copy = SYSTEM_AI_KEY;
 
-function limitTone(ratio: number): Tone {
-  if (ratio >= AI_KEY_LIMIT_DANGER_RATIO) return "danger";
-  if (ratio >= AI_KEY_LIMIT_WARNING_RATIO) return "warning";
-  return "success";
-}
-
-/** How much of the key's limit is spent, with when it resets. */
-function KeyLimit({ status }: { status: AiKeyStatus }) {
-  const { limit, limit_remaining, limit_reset } = status;
-  if (limit === null || limit_remaining === null)
-    return <p className="text-xs text-muted-foreground">{copy.noLimit}</p>;
-
-  // Only for the bar's width: amounts are shown as the API sends them.
-  const limitAmount = Number(limit);
-  const spent = Math.max(0, limitAmount - Number(limit_remaining));
-  const ratio = limitAmount > 0 ? Math.min(1, spent / limitAmount) : 1;
-  const percent = Math.round(ratio * 100);
-  const reset =
-    limit_reset === null ? copy.neverResets : copy.reset[limit_reset];
-
-  return (
-    <div className="flex flex-col gap-1.5">
-      <span className={cn("text-sm", DATA_CLASS)}>
-        {copy.limit(formatUsd(limit_remaining), formatUsd(limit))}
-      </span>
-      <div
-        role="progressbar"
-        aria-label={copy.limitLabel}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={percent}
-        className="h-2 w-full overflow-hidden rounded-full bg-muted"
-      >
-        <div
-          className={cn(
-            "h-full rounded-full",
-            TONE_FILL_CLASS[limitTone(ratio)],
-          )}
-          style={{ width: `${percent}%` }}
-        />
-      </div>
-      {reset && <p className="text-xs text-muted-foreground">{reset}</p>}
-    </div>
-  );
-}
-
-/** Spending and limit of the OpenRouter key (issue #133, CA 2). */
+/** Spending of the OpenRouter key (issue #133, CA 2). */
 export default function AiKeyCard() {
   const { key, isLoading, unavailable, error, refetch } = useAiKey();
 
@@ -95,7 +39,6 @@ export default function AiKeyCard() {
               </div>
             ))}
           </dl>
-          <KeyLimit status={key} />
           <p className="text-xs text-muted-foreground">{copy.note}</p>
         </>
       ) : unavailable || error ? (
