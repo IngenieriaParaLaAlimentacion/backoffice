@@ -93,9 +93,9 @@ backoffice only displays them.
   `MeasureReading.tsx` places each result under the measure it reads.
 - Labels come from the API when it sends them. A code the API names differently across
   ages arrives as "A / B", and `assessmentClassificationLabel` replaces it with one name.
-- The establishment summary reports counts per classification without a severity, so
-  `CLASSIFICATION_SEVERITY` (`constants/measurements.ts`) mirrors the backend's. Update it
-  when the backend changes a severity or adds a classification.
+- Colors come from the severity the API reports, through `assessmentBadgeClass`
+  (`AlertBadge.tsx`). Green is reserved for `normal`; a classification without a known
+  severity is neutral.
 
 ## Tabs inside a resource's detail page
 

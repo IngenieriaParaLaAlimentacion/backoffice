@@ -2,9 +2,8 @@ import {
   AlertBadge,
   AlertBadgeList,
   NO_DATA_BADGE_CLASS,
-  NORMAL_BADGE_CLASS,
-  SEVERITY_BADGE_CLASS,
 } from "@/components/AlertBadge";
+import AssessmentBadge from "@/components/AssessmentBadge";
 import {
   ASSESSMENT_COPY,
   ASSESSMENT_INDICATOR_LABELS,
@@ -47,25 +46,15 @@ export default function MeasurementAssessmentList({
           </span>
           {row.status === "evaluated" ? (
             <>
-              <AlertBadge
+              <AssessmentBadge
                 label={assessmentClassificationLabel(
                   row.classification,
                   row.classification_label,
                 )}
-                className={
-                  row.alert
-                    ? SEVERITY_BADGE_CLASS[row.alert.severity]
-                    : row.classification === "normal"
-                      ? NORMAL_BADGE_CLASS
-                      : NO_DATA_BADGE_CLASS
-                }
+                classification={row.classification}
+                severity={row.alert?.severity ?? null}
                 title={row.alert?.detail}
               />
-              {row.alert && (
-                <span className="sr-only">
-                  {ASSESSMENT_COPY.severity[row.alert.severity]}
-                </span>
-              )}
               {row.z_score !== null && (
                 <span className="font-mono">
                   {ASSESSMENT_COPY.score(formatZScore(row.z_score))}

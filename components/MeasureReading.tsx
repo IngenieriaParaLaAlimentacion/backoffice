@@ -1,27 +1,10 @@
-import {
-  AlertBadge,
-  AlertBadgeList,
-  NORMAL_BADGE_CLASS,
-  SEVERITY_BADGE_CLASS,
-} from "@/components/AlertBadge";
+import { AlertBadgeList } from "@/components/AlertBadge";
+import AssessmentBadge from "@/components/AssessmentBadge";
 import {
   ASSESSMENT_COPY,
   assessmentClassificationLabel,
 } from "@/constants/measurements";
-import { cn } from "@/lib/utils";
-import type {
-  AssessmentFields,
-  AssessmentIndicator,
-} from "@/types/measurement";
-
-type Reading = AssessmentFields & {
-  weight_kg: number;
-  height_cm: number;
-  bmi: number;
-};
-
-// Long labels wrap inside a narrow phone column instead of overflowing it.
-const WRAP_CLASS = "max-w-full !whitespace-normal !rounded-md text-left";
+import type { AssessmentIndicator, MeasuredReading } from "@/types/measurement";
 
 export const MEASURES = ["weight", "height", "bmi"] as const;
 export type Measure = (typeof MEASURES)[number];
@@ -38,7 +21,7 @@ export default function MeasureReading({
   measurement,
   measure,
 }: {
-  measurement: Reading;
+  measurement: MeasuredReading;
   measure: Measure;
 }) {
   const value = {
@@ -60,12 +43,12 @@ function Result({
   measurement: { assessments, alerts },
   measure,
 }: {
-  measurement: Reading;
+  measurement: MeasuredReading;
   measure: Measure;
 }) {
   // An API without assessments only reports BMI alerts.
   if (assessments == null) {
-    return measure === "bmi" ? <AlertBadgeList alerts={alerts} /> : null;
+    return measure === "bmi" ? <AlertBadgeList alerts={alerts} wrap /> : null;
   }
   const row = assessments.find(
     ({ indicator, status }) =>
@@ -75,23 +58,16 @@ function Result({
   if (row.status !== "evaluated") {
     return <Quiet>{ASSESSMENT_COPY.status[row.status]}</Quiet>;
   }
-  const label = assessmentClassificationLabel(
-    row.classification,
-    row.classification_label,
-  );
-  if (!row.alert) {
-    return <AlertBadge label={label} className={NORMAL_BADGE_CLASS} />;
-  }
   return (
-    <>
-      <AlertBadge
-        label={label}
-        className={cn(SEVERITY_BADGE_CLASS[row.alert.severity], WRAP_CLASS)}
-      />
-      <span className="sr-only">
-        {ASSESSMENT_COPY.severity[row.alert.severity]}
-      </span>
-    </>
+    <AssessmentBadge
+      label={assessmentClassificationLabel(
+        row.classification,
+        row.classification_label,
+      )}
+      classification={row.classification}
+      severity={row.alert?.severity ?? null}
+      wrap
+    />
   );
 }
 

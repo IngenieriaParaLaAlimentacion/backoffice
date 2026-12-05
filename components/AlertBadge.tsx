@@ -45,6 +45,23 @@ export const NORMAL_BADGE_CLASS = TONE_PILL_CLASS.success;
 /** "Not measured" — visually distinct from `normal` on purpose. */
 export const NO_DATA_BADGE_CLASS = TONE_PILL_CLASS.neutral;
 
+export type BadgeResult = {
+  classification: string;
+  severity: AlertSeverity | null;
+};
+
+/** Green is reserved for `normal`: a result without a known severity is neutral. */
+export function assessmentBadgeClass({
+  classification,
+  severity,
+}: BadgeResult) {
+  if (severity) return SEVERITY_BADGE_CLASS[severity];
+  return classification === "normal" ? NORMAL_BADGE_CLASS : NO_DATA_BADGE_CLASS;
+}
+
+// Overrides the pill's single line, for labels that must fit a narrow column.
+const WRAP_CLASS = "max-w-full !whitespace-normal !rounded-md !text-left";
+
 function highestSeverity(alerts: readonly { severity: AlertSeverity }[]) {
   return alerts.reduce<AlertSeverity | null>(
     (highest, { severity }) =>
@@ -70,13 +87,18 @@ export function AlertBadge({
   label,
   className,
   title,
+  wrap = false,
 }: {
   label: string;
   className: string;
   title?: string;
+  wrap?: boolean;
 }) {
   return (
-    <span className={`${PILL_CLASS} ${className}`} title={title}>
+    <span
+      className={`${PILL_CLASS} ${className} ${wrap ? WRAP_CLASS : ""}`}
+      title={title}
+    >
       {label}
     </span>
   );
@@ -97,12 +119,14 @@ type AlertBadgeListProps = {
    * gets reported as a bug.
    */
   scopeLabel?: string;
+  wrap?: boolean;
 };
 
 export function AlertBadgeList({
   alerts,
   hasMeasurement = true,
   scopeLabel,
+  wrap,
 }: AlertBadgeListProps) {
   if (!hasMeasurement) {
     return (
@@ -123,6 +147,7 @@ export function AlertBadgeList({
           label="Normal"
           className={NORMAL_BADGE_CLASS}
           title={scopeLabel}
+          wrap={wrap}
         />
       </span>
     );
@@ -135,6 +160,7 @@ export function AlertBadgeList({
           key={`${alert.alert_type}-${index}`}
           label={ALERT_TYPE_LABELS[alert.alert_type] ?? alert.alert_type}
           className={SEVERITY_BADGE_CLASS[alert.severity]}
+          wrap={wrap}
           title={scopeLabel ? `${scopeLabel} — ${alert.detail}` : alert.detail}
         />
       ))}

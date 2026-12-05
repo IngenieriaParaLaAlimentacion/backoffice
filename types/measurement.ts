@@ -47,6 +47,13 @@ export type AssessmentFilter = {
   classification?: string;
 };
 
+/** Measured values with their results. */
+export type MeasuredReading = AssessmentFields & {
+  weight_kg: number;
+  height_cm: number;
+  bmi: number;
+};
+
 /** A subject's most recent measurement, in whatever scope the endpoint defines. */
 export type LatestMeasurement = AssessmentFields & {
   id: string;

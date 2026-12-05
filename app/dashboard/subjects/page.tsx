@@ -43,12 +43,12 @@ import {
 } from "@/components/listings/FiltersToggle";
 import { Loader2, RefreshCw, Search } from "lucide-react";
 import {
-  SUBJECT_DETAIL_PANEL,
   SUBJECT_INDIGENOUS_FILTER_LABELS,
   SUBJECT_RURAL_FILTER_LABELS,
   SUBJECT_SEX_FILTER_LABELS,
   SUBJECT_SORT_LABELS,
   SUBJECTS_PAGE,
+  SEX_LABELS,
 } from "@/constants/subjects";
 import { getErrorMessage } from "@/lib/errorMessages";
 import { useAssessmentListing } from "@/hooks/useAssessmentListing";
@@ -140,12 +140,6 @@ function LatestMeasurementDate({
       )}
     </span>
   );
-}
-
-function sexLabel(sex: SubjectSummary["sex"]) {
-  return sex === "male"
-    ? SUBJECT_DETAIL_PANEL.fields.male
-    : SUBJECT_DETAIL_PANEL.fields.female;
 }
 
 function LatestMeasurementPlace({
@@ -666,7 +660,7 @@ export default function SubjectsPage() {
                           {SUBJECTS_PAGE.born} {formatDate(subject.birth_date)}
                         </span>
                       </td>
-                      <td>{sexLabel(subject.sex)}</td>
+                      <td>{SEX_LABELS[subject.sex]}</td>
                       <td>
                         <LatestMeasurementDate
                           value={subject.latest_measurement?.measured_at}
@@ -715,7 +709,7 @@ export default function SubjectsPage() {
                           ageInMonths(subject.birth_date, today),
                         )}
                       </span>
-                      {` · ${sexLabel(subject.sex)} · ${SUBJECTS_PAGE.dni} ${subject.dni}`}
+                      {` · ${SEX_LABELS[subject.sex]} · ${SUBJECTS_PAGE.dni} ${subject.dni}`}
                     </span>
                   </div>
                   <SubjectStatus measurement={subject.latest_measurement} />

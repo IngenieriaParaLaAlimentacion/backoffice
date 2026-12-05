@@ -7,7 +7,8 @@ import {
 } from "@/components/listings/RowAffordance";
 import { MEASUREMENTS_PAGE } from "@/constants/measurements";
 import { formatAgeMonths } from "@/lib/format";
-import type { AssessmentFields } from "@/types/measurement";
+import { SEX_LABELS } from "@/constants/subjects";
+import type { MeasuredReading } from "@/types/measurement";
 import type { Sex } from "@/types/subject";
 
 export type MeasurementRow = {
@@ -15,11 +16,7 @@ export type MeasurementRow = {
   name: string;
   /** Second line under the name: who was measured. */
   summary: string;
-  reading: AssessmentFields & {
-    weight_kg: number;
-    height_cm: number;
-    bmi: number;
-  };
+  reading: MeasuredReading;
   date: string;
   /** Second line under the date, such as where it was taken. */
   dateDetail?: string;
@@ -28,11 +25,7 @@ export type MeasurementRow = {
 };
 
 export function subjectSummary(ageMonths: number | null, sex: Sex) {
-  const label =
-    sex === "male"
-      ? MEASUREMENTS_PAGE.detail.sexMale
-      : MEASUREMENTS_PAGE.detail.sexFemale;
-  return `${formatAgeMonths(ageMonths)} · ${label}`;
+  return `${formatAgeMonths(ageMonths)} · ${SEX_LABELS[sex]}`;
 }
 
 /** Measurements with each result under its measure: a table, or cards on phones. */
@@ -91,6 +84,7 @@ export default function MeasurementTable({
                   )}
                 </td>
                 <td className="w-px !align-middle">
+                  {/* The keyboard way in: the row itself only takes clicks. */}
                   <ViewDetailButton onClick={row.onOpen} />
                 </td>
               </tr>

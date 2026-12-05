@@ -1,6 +1,5 @@
 import { NOT_AVAILABLE } from "@/constants/common";
 import type {
-  AlertSeverity,
   AlertType,
   AssessmentIndicator,
   NutritionalStatus,
@@ -62,8 +61,6 @@ export const MEASUREMENTS_PAGE = {
   detail: {
     dni: "Documento de identidad",
     sex: "Sexo",
-    sexMale: "Masculino",
-    sexFemale: "Femenino",
     birthDate: "Fecha de nacimiento",
     age: "Edad",
     measurementsCount: "Mediciones",
@@ -109,30 +106,18 @@ const CLASSIFICATION_LABELS = new Map(
   }),
 );
 
+// The API joins the names a code takes at different ages with this.
+const ALTERNATIVE_LABELS_SEPARATOR = " / ";
+
 export function assessmentClassificationLabel(
   code: string,
   label?: string | null,
 ) {
   const known = CLASSIFICATION_LABELS.get(code);
-  // A code named differently across ages arrives as "A / B"; one name is enough.
-  if (label?.includes(" / ") && known) return known;
+  // One name is enough where the code has one of our own.
+  if (label?.includes(ALTERNATIVE_LABELS_SEPARATOR) && known) return known;
   return label ?? known ?? code.replaceAll("_", " ");
 }
-
-// The summary distribution carries no severity; this mirrors the backend's.
-export const CLASSIFICATION_SEVERITY: Partial<Record<string, AlertSeverity>> = {
-  severely_wasted: "critical",
-  severely_stunted: "critical",
-  severely_low_weight_for_age: "critical",
-  severe_underweight: "critical",
-  wasted: "high",
-  stunted: "high",
-  low_weight_for_age: "high",
-  underweight: "high",
-  obese: "high",
-  overweight: "medium",
-  overweight_risk: "medium",
-};
 
 export const ASSESSMENT_COPY = {
   indicatorFilter: "Indicador",

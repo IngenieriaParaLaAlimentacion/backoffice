@@ -1,5 +1,6 @@
 "use client";
 
+import { SEX_LABELS } from "@/constants/subjects";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import MeasurementObservation from "@/components/MeasurementObservation";
@@ -103,6 +104,24 @@ function toMeasurementFilters(
   };
 }
 
+// Guards invalid and inconsistent ranges client-side: the backend answers with a
+// 422 and a 400 respectively, neither of which names a filter.
+function rangeError(filters: Filters) {
+  const minAge = parseAgeFilter(filters.minAge);
+  const maxAge = parseAgeFilter(filters.maxAge);
+  if (minAge === null || maxAge === null) {
+    return MEASUREMENTS_PAGE.invalidAgeError;
+  }
+  if (minAge !== undefined && maxAge !== undefined && minAge > maxAge) {
+    return MEASUREMENTS_PAGE.minAgeGreaterThanMaxError;
+  }
+  const { measuredFrom, measuredTo } = filters;
+  if (measuredFrom && measuredTo && measuredFrom > measuredTo) {
+    return MEASUREMENTS_PAGE.measuredFromAfterToError;
+  }
+  return null;
+}
+
 function DetailField({
   label,
   value,
@@ -192,29 +211,10 @@ export default function AnthropometricMeasurementsPage() {
     ) => {
       const request = startRequest();
 
-      // Guard invalid and inconsistent ranges client-side: the backend answers
-      // with a 422 and a 400 respectively, neither of which names a filter.
-      const minAge = parseAgeFilter(currentFilters.minAge);
-      const maxAge = parseAgeFilter(currentFilters.maxAge);
-      if (minAge === null || maxAge === null) {
+      const invalidRange = rangeError(currentFilters);
+      if (invalidRange) {
         setMeasurements([]);
-        setError(MEASUREMENTS_PAGE.invalidAgeError);
-        setIsLoading(false);
-        return;
-      }
-      if (minAge !== undefined && maxAge !== undefined && minAge > maxAge) {
-        setMeasurements([]);
-        setError(MEASUREMENTS_PAGE.minAgeGreaterThanMaxError);
-        setIsLoading(false);
-        return;
-      }
-      if (
-        currentFilters.measuredFrom &&
-        currentFilters.measuredTo &&
-        currentFilters.measuredFrom > currentFilters.measuredTo
-      ) {
-        setMeasurements([]);
-        setError(MEASUREMENTS_PAGE.measuredFromAfterToError);
+        setError(invalidRange);
         setIsLoading(false);
         return;
       }
@@ -621,11 +621,7 @@ export default function AnthropometricMeasurementsPage() {
                 />
                 <DetailField
                   label={MEASUREMENTS_PAGE.detail.sex}
-                  value={
-                    detailSubject?.sex === "male"
-                      ? MEASUREMENTS_PAGE.detail.sexMale
-                      : MEASUREMENTS_PAGE.detail.sexFemale
-                  }
+                  value={detailSubject && SEX_LABELS[detailSubject.sex]}
                 />
                 <DetailField
                   label={MEASUREMENTS_PAGE.detail.birthDate}

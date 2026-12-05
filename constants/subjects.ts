@@ -1,3 +1,4 @@
+import type { Sex } from "@/types/subject";
 import { SubjectSortOrder } from "@/types/subject";
 
 export const SUBJECT_SORT_LABELS: Record<SubjectSortOrder, string> = {
@@ -92,3 +93,8 @@ export const SUBJECT_DETAIL_PANEL = {
     bmi: "IMC",
   },
 } as const;
+
+export const SEX_LABELS: Record<Sex, string> = {
+  male: SUBJECT_DETAIL_PANEL.fields.male,
+  female: SUBJECT_DETAIL_PANEL.fields.female,
+};

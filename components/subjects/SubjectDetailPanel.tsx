@@ -18,7 +18,7 @@ import {
   formatTimestampDate,
 } from "@/lib/format";
 import { useRenderClock } from "@/hooks/useRenderClock";
-import { SUBJECT_DETAIL_PANEL } from "@/constants/subjects";
+import { SUBJECT_DETAIL_PANEL, SEX_LABELS } from "@/constants/subjects";
 import { Loader2, X } from "lucide-react";
 import { OVERLAY_CLASS } from "@/constants/theme";
 import { cn } from "@/lib/utils";
@@ -148,11 +148,7 @@ export default function SubjectDetailPanel({
                 />
                 <DetailField
                   label={SUBJECT_DETAIL_PANEL.fields.sex}
-                  value={
-                    detail.sex === "male"
-                      ? SUBJECT_DETAIL_PANEL.fields.male
-                      : SUBJECT_DETAIL_PANEL.fields.female
-                  }
+                  value={SEX_LABELS[detail.sex]}
                 />
                 <DetailField
                   label={SUBJECT_DETAIL_PANEL.fields.birthDate}

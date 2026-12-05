@@ -25,8 +25,10 @@ function knownIndicators<T extends z.ZodType>(schema: T) {
     .pipe(z.array(schema));
 }
 
+const severitySchema = z.enum(["critical", "high", "medium"]);
+
 const assessmentAlertSchema = z.object({
-  severity: z.enum(["critical", "high", "medium"]),
+  severity: severitySchema,
   detail: z.string(),
 });
 
@@ -91,6 +93,7 @@ export const assessmentSummarySchema = z
           z.object({
             classification: z.string().min(1),
             classification_label: z.string().min(1).nullish(),
+            severity: severitySchema.nullish(),
             count: z.number().int().nonnegative(),
             percentage: z.number().min(0).max(100),
           }),

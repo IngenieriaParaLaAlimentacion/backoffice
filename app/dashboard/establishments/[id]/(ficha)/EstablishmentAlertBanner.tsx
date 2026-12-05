@@ -1,7 +1,6 @@
 import type { AssessmentSummary } from "@/types/measurement";
 import {
   ASSESSMENT_INDICATOR_LABELS,
-  CLASSIFICATION_SEVERITY,
   assessmentClassificationLabel,
 } from "@/constants/measurements";
 import { EstablishmentAlertStatus } from "@/types/establishment";
@@ -13,34 +12,26 @@ import {
   SEVERITY_RANK,
   SEVERITY_TONE,
 } from "@/components/AlertBadge";
+import AssessmentBadge from "@/components/AssessmentBadge";
+import { assessmentIndicatorSchema } from "@/schemas/measurement-assessment.schema";
 import { TONE_BANNER_CLASS } from "@/constants/theme";
 import { ESTABLISHMENT_DASHBOARD_PAGE as COPY } from "@/constants/establishments";
 import { EMPTY_VALUE, formatPercentage } from "@/lib/format";
 import { CircleCheck, TriangleAlert } from "lucide-react";
 
-const INDICATOR_ORDER = Object.keys(ASSESSMENT_INDICATOR_LABELS);
+const INDICATOR_ORDER = assessmentIndicatorSchema.options;
 const COLUMNS_CLASS = "sm:grid sm:grid-cols-[14rem_7rem_8rem_1fr] sm:gap-3";
 
 type Indicator = AssessmentSummary["indicators"][number];
 type Bucket = Indicator["distribution"][number];
 
-const severityOf = ({ classification }: Bucket) =>
-  CLASSIFICATION_SEVERITY[classification] ?? null;
-
-const amount = ({ count, percentage }: Bucket) =>
-  `${count} · ${formatPercentage(percentage)}`;
+const rank = ({ severity }: Bucket) => (severity ? SEVERITY_RANK[severity] : 0);
 
 function IndicatorRow({ indicator, evaluated_count, distribution }: Indicator) {
   const normal = distribution.find((item) => item.classification === "normal");
   const alerting = distribution
     .filter((item) => item !== normal)
-    .sort((a, b) => {
-      const rank = (item: Bucket) => {
-        const severity = severityOf(item);
-        return severity ? SEVERITY_RANK[severity] : 0;
-      };
-      return rank(b) - rank(a);
-    });
+    .sort((a, b) => rank(b) - rank(a));
   const cell = "flex gap-2 sm:block";
   const phoneLabel = "text-muted-foreground sm:hidden";
   return (
@@ -54,24 +45,32 @@ function IndicatorRow({ indicator, evaluated_count, distribution }: Indicator) {
       </span>
       <span className={cell}>
         <span className={phoneLabel}>{COPY.summaryColumns.normal}</span>
-        <span>{normal ? amount(normal) : EMPTY_VALUE}</span>
+        <span>
+          {normal
+            ? COPY.share(normal.count, formatPercentage(normal.percentage))
+            : EMPTY_VALUE}
+        </span>
       </span>
       <span className="flex flex-wrap items-start gap-1">
         {alerting.length === 0 && (
           <span className="text-muted-foreground">{EMPTY_VALUE}</span>
         )}
-        {alerting.map((item) => {
-          const severity = severityOf(item);
-          return (
-            <AlertBadge
-              key={item.classification}
-              label={`${assessmentClassificationLabel(item.classification, item.classification_label)} ${amount(item)}`}
-              className={
-                severity ? SEVERITY_BADGE_CLASS[severity] : NORMAL_BADGE_CLASS
-              }
-            />
-          );
-        })}
+        {alerting.map((item) => (
+          <AssessmentBadge
+            key={item.classification}
+            label={COPY.bucket(
+              assessmentClassificationLabel(
+                item.classification,
+                item.classification_label,
+              ),
+              item.count,
+              formatPercentage(item.percentage),
+            )}
+            classification={item.classification}
+            severity={item.severity ?? null}
+            wrap
+          />
+        ))}
       </span>
     </li>
   );
@@ -105,11 +104,13 @@ export default function EstablishmentAlertBanner({
         INDICATOR_ORDER.indexOf(b.indicator),
     );
   const Icon = severity ? TriangleAlert : CircleCheck;
-  const risk =
-    COPY.atRisk(at_risk_count, total_evaluated) +
-    (at_risk_percentage === null
-      ? ""
-      : ` (${formatPercentage(at_risk_percentage)})`);
+  const risk = COPY.atRisk(
+    at_risk_count,
+    total_evaluated,
+    at_risk_percentage === null
+      ? undefined
+      : formatPercentage(at_risk_percentage),
+  );
 
   return (
     <section
@@ -120,11 +121,14 @@ export default function EstablishmentAlertBanner({
         className={`flex items-start gap-3 border-b px-4 py-3 ${TONE_BANNER_CLASS[severity ? SEVERITY_TONE[severity] : "success"]}`}
       >
         <Icon size={18} className="mt-0.5 shrink-0" />
-        <h2 className="text-sm font-medium">
-          {severity ? COPY.severityTitles[severity] : COPY.noAlerts}
-          {" · "}
-          {severity ? risk : COPY.allNormal(total_evaluated)}
-        </h2>
+        <div className="flex flex-col gap-1">
+          <h2 className="text-sm font-medium">
+            {severity ? COPY.severityTitles[severity] : COPY.noAlerts}
+          </h2>
+          <p className="text-xs">
+            {severity ? risk : COPY.allNormal(total_evaluated)}
+          </p>
+        </div>
       </div>
 
       {indicators.length > 0 ? (
@@ -150,7 +154,11 @@ export default function EstablishmentAlertBanner({
           {alertStatus.distribution.map((item) => (
             <AlertBadge
               key={item.status}
-              label={`${NUTRITIONAL_STATUS_LABELS[item.status]} ${item.count} · ${formatPercentage(item.percentage)}`}
+              label={COPY.bucket(
+                NUTRITIONAL_STATUS_LABELS[item.status],
+                item.count,
+                formatPercentage(item.percentage),
+              )}
               className={
                 item.severity
                   ? SEVERITY_BADGE_CLASS[item.severity]

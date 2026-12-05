@@ -305,3 +305,32 @@ it("drops a classification the API rejects and lists the subjects again", async 
     screen.queryByText("Error al cargar los sujetos"),
   ).not.toBeInTheDocument();
 });
+
+it("ignores a response that arrives after a newer request", async () => {
+  let releaseFirst = () => {};
+  const firstReady = new Promise<void>((resolve) => (releaseFirst = resolve));
+  let firstAnswered = false;
+  server.use(
+    http.get(SUBJECTS_ENDPOINT, async ({ request }) => {
+      const sort = new URL(request.url).searchParams.get("sort_order");
+      const isFirst = sort === "name_asc";
+      if (isFirst) await firstReady;
+      firstAnswered ||= isFirst;
+      return HttpResponse.json({
+        items: [{ ...subject, name: isFirst ? "Vieja" : "Nueva" }],
+        total: 1,
+        page: 1,
+        page_size: 20,
+        total_pages: 1,
+      });
+    }),
+  );
+  const user = userEvent.setup();
+  await renderWithProviders(<Page />);
+  await user.selectOptions(screen.getByLabelText("Ordenar por"), "name_desc");
+  expect(await screen.findAllByText("Nueva García")).not.toHaveLength(0);
+  releaseFirst();
+  await waitFor(() => expect(firstAnswered).toBe(true));
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  expect(screen.queryByText("Vieja García")).not.toBeInTheDocument();
+});
