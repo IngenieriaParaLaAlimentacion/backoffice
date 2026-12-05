@@ -1,5 +1,6 @@
 import { NOT_AVAILABLE } from "@/constants/common";
 import type {
+  AlertSeverity,
   AlertType,
   AssessmentIndicator,
   NutritionalStatus,
@@ -114,6 +115,21 @@ export function assessmentClassificationLabel(
 ) {
   return label ?? CLASSIFICATION_LABELS.get(code) ?? code.replaceAll("_", " ");
 }
+
+// The summary distribution carries no severity; this mirrors the backend's.
+export const CLASSIFICATION_SEVERITY: Partial<Record<string, AlertSeverity>> = {
+  severely_wasted: "critical",
+  severely_stunted: "critical",
+  severely_low_weight_for_age: "critical",
+  severe_underweight: "critical",
+  wasted: "high",
+  stunted: "high",
+  low_weight_for_age: "high",
+  underweight: "high",
+  obese: "high",
+  overweight: "medium",
+  overweight_risk: "medium",
+};
 
 export const ASSESSMENT_COPY = {
   indicatorFilter: "Indicador",

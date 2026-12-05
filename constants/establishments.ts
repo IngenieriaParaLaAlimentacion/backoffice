@@ -102,13 +102,12 @@ export const ESTABLISHMENT_DASHBOARD_PAGE = {
 
   alertTitle: "Estado de alerta",
   assessmentsTitle: "Evaluación por indicador",
-  noEvaluableResults: "Sin resultados evaluables",
-  assessmentRisk: (count: number, percentage?: string) =>
-    `${count} ${count === 1 ? "sujeto en riesgo" : "sujetos en riesgo"}${percentage ? ` (${percentage})` : ""}`,
-  assessmentEvaluated: (count: number) =>
-    `${count} ${count === 1 ? "sujeto evaluable" : "sujetos evaluables"}`,
-  assessmentBucket: (label: string, count: number, percentage: string) =>
-    `${label} · ${count} (${percentage})`,
+  summaryColumns: {
+    indicator: "Indicador",
+    evaluated: "Evaluados",
+    normal: "Normal",
+    alerting: "Con alerta",
+  },
   noAlerts: "Sin alertas",
   atRisk: (atRisk: number, total: number) =>
     `${atRisk} de ${total} ${total === 1 ? "sujeto" : "sujetos"} en riesgo`,
@@ -128,16 +127,9 @@ export const ESTABLISHMENT_DASHBOARD_PAGE = {
   subjectsSearchPlaceholder: "Nombre, apellido o documento",
   subjectScopeLabel: "Último relevamiento en este comedor",
   subjectColumns: {
-    name: "Nombre",
-    dni: "Documento",
-    age: "Edad",
     measuredAt: "Último relevamiento",
-    weight: "Peso",
-    height: "Talla",
-    bmi: "IMC",
-    measurements: "Mediciones",
-    status: "Estado",
   },
+  measurementCount: (count: number) => `${count} mediciones`,
 
   fieldWorkersTitle: "Relevadores",
   fieldWorkersSubtitle: "Relevadores inscriptos en este comedor",

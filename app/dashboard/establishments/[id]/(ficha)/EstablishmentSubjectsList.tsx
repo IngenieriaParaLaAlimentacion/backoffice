@@ -16,24 +16,14 @@ import { Input } from "@/components/ui/input";
 import Pagination from "@/components/Pagination";
 import SubjectDetailPanel from "@/components/subjects/SubjectDetailPanel";
 import {
-  SEVERITY_ROW_CLASS,
-  topMeasurementSeverity,
-} from "@/components/AlertBadge";
-import {
   ESTABLISHMENT_DASHBOARD_PAGE as COPY,
   SUBJECT_SORT_OPTIONS,
 } from "@/constants/establishments";
-import { formatAgeMonths, formatTimestampDate } from "@/lib/format";
-import {
-  CARD_HOVER_CLASS,
-  ChevronCell,
-  ChevronHeaderCell,
-  RowChevron,
-  ROW_HOVER_CLASS,
-  rowStateClass,
-} from "@/components/listings/RowAffordance";
+import { ageInMonths, argentineToday, formatTimestampDate } from "@/lib/format";
+import MeasurementTable, {
+  subjectSummary,
+} from "@/components/MeasurementTable";
 import { Loader2, Search } from "lucide-react";
-import MeasurementAssessmentList from "@/components/MeasurementAssessmentList";
 import { useEstablishmentDashboardContext } from "./layout";
 import { SELECT_CLASS } from "@/constants/common";
 
@@ -94,8 +84,6 @@ export default function EstablishmentSubjectsList({
   const selectedSubjectId = selectedSubject?.id ?? null;
   const selected =
     subjects.find((s) => s.id === selectedSubjectId) ?? selectedSubject;
-
-  const columns = COPY.subjectColumns;
 
   return (
     <div className="flex flex-col gap-4">
@@ -176,141 +164,32 @@ export default function EstablishmentSubjectsList({
         </div>
       ) : (
         <>
-          <div className="hidden overflow-x-auto rounded-lg border border-border md:block">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="bg-muted/50 text-muted-foreground text-left">
-                  <th className="px-4 py-3 font-medium">{columns.name}</th>
-                  <th className="px-4 py-3 font-medium">{columns.dni}</th>
-                  <th className="px-4 py-3 font-medium">{columns.age}</th>
-                  <th className="px-4 py-3 font-medium">
-                    {columns.measuredAt}
-                  </th>
-                  <th className="px-4 py-3 font-medium">{columns.weight}</th>
-                  <th className="px-4 py-3 font-medium">{columns.height}</th>
-                  <th className="px-4 py-3 font-medium">{columns.bmi}</th>
-                  <th className="px-4 py-3 font-medium">{columns.status}</th>
-                  <ChevronHeaderCell />
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {subjects.map((subject) => {
-                  const severity = topMeasurementSeverity(
-                    subject.latest_measurement,
-                  );
-                  const isSelected = selectedSubjectId === subject.id;
-                  return (
-                    <tr
-                      key={subject.id}
-                      onClick={() => setSelectedSubject(subject)}
-                      className={`${ROW_HOVER_CLASS} ${rowStateClass(isSelected, severity ? SEVERITY_ROW_CLASS[severity] : undefined)}`}
-                    >
-                      <td className="px-4 py-3 font-medium">
-                        {subject.name} {subject.last_name}
-                      </td>
-                      <td className="px-4 py-3 text-muted-foreground">
-                        {subject.dni}
-                      </td>
-                      <td className="px-4 py-3">
-                        {formatAgeMonths(subject.age_months)}
-                      </td>
-                      <td className="px-4 py-3">
-                        {formatTimestampDate(
-                          subject.latest_measurement.measured_at,
-                        )}
-                        {subject.measurement_count > 1 && (
-                          <span className="text-muted-foreground">
-                            {" "}
-                            ({subject.measurement_count})
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-4 py-3">
-                        {subject.latest_measurement.weight_kg} kg
-                      </td>
-                      <td className="px-4 py-3">
-                        {subject.latest_measurement.height_cm} cm
-                      </td>
-                      <td className="px-4 py-3 text-muted-foreground">
-                        {subject.latest_measurement.bmi}
-                      </td>
-                      <td className="px-4 py-3">
-                        <MeasurementAssessmentList
-                          alerts={subject.latest_measurement.alerts}
-                          assessments={subject.latest_measurement.assessments}
-                          scopeLabel={COPY.subjectScopeLabel}
-                        />
-                      </td>
-                      <ChevronCell />
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-
-          <div className="flex flex-col gap-2 md:hidden">
-            {subjects.map((subject) => {
-              const severity = topMeasurementSeverity(
-                subject.latest_measurement,
-              );
-              const isSelected = selectedSubjectId === subject.id;
-              return (
-                <button
-                  key={subject.id}
-                  type="button"
-                  onClick={() => setSelectedSubject(subject)}
-                  className={`flex flex-col gap-2 rounded-lg border border-border p-3 text-left ${CARD_HOVER_CLASS} ${rowStateClass(isSelected, severity ? SEVERITY_ROW_CLASS[severity] : undefined)}`}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="text-sm font-medium">
-                      {subject.name} {subject.last_name}
-                      <span className="text-muted-foreground">
-                        {" "}
-                        ({subject.dni})
-                      </span>
-                    </span>
-                    <span className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs text-muted-foreground">
-                      {formatTimestampDate(
-                        subject.latest_measurement.measured_at,
-                      )}
-                      <RowChevron />
-                    </span>
-                  </div>
-
-                  <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
-                    <span>{formatAgeMonths(subject.age_months)}</span>
-                    <span>
-                      <span className="font-medium text-foreground">
-                        {subject.latest_measurement.weight_kg}
-                      </span>{" "}
-                      kg
-                    </span>
-                    <span>
-                      <span className="font-medium text-foreground">
-                        {subject.latest_measurement.height_cm}
-                      </span>{" "}
-                      cm
-                    </span>
-                    <span>
-                      IMC{" "}
-                      <span className="font-medium text-foreground">
-                        {subject.latest_measurement.bmi}
-                      </span>
-                    </span>
-                  </div>
-
-                  <div className="w-fit">
-                    <MeasurementAssessmentList
-                      alerts={subject.latest_measurement.alerts}
-                      assessments={subject.latest_measurement.assessments}
-                      scopeLabel={COPY.subjectScopeLabel}
-                    />
-                  </div>
-                </button>
-              );
-            })}
-          </div>
+          <MeasurementTable
+            label={COPY.subjectsTitle}
+            dateColumn={COPY.subjectColumns.measuredAt}
+            rows={subjects.map((subject) => ({
+              key: subject.id,
+              name: `${subject.name} ${subject.last_name}`,
+              // Age when measured, which is what decided the indicators.
+              summary: subjectSummary(
+                ageInMonths(
+                  subject.birth_date,
+                  argentineToday(
+                    new Date(subject.latest_measurement.measured_at),
+                  ),
+                ),
+                subject.sex,
+              ),
+              reading: subject.latest_measurement,
+              date: formatTimestampDate(subject.latest_measurement.measured_at),
+              dateDetail:
+                subject.measurement_count > 1
+                  ? COPY.measurementCount(subject.measurement_count)
+                  : undefined,
+              isSelected: selectedSubjectId === subject.id,
+              onOpen: () => setSelectedSubject(subject),
+            }))}
+          />
 
           <Pagination
             page={page}

@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import MeasurementObservation from "@/components/MeasurementObservation";
-import MeasureReading, { MEASURES } from "@/components/MeasureReading";
-import ViewDetailButton from "@/components/ViewDetailButton";
+import MeasurementTable, {
+  subjectSummary,
+} from "@/components/MeasurementTable";
 import MeasurementHistory from "./MeasurementHistory";
 import { useAuth } from "@/context/AuthContext";
 import {
@@ -37,11 +38,6 @@ import {
 } from "@/lib/format";
 import { useRenderClock } from "@/hooks/useRenderClock";
 import {
-  CARD_HOVER_CLASS,
-  ROW_HOVER_CLASS,
-  rowStateClass,
-} from "@/components/listings/RowAffordance";
-import {
   FilterPanel,
   FiltersToggle,
 } from "@/components/listings/FiltersToggle";
@@ -65,17 +61,6 @@ import { SELECT_CLASS } from "@/constants/common";
 const PAGE_SIZE = 20;
 
 const FILTER_DEBOUNCE_MS = 300;
-
-function subjectSummary({ subject, measured_at }: MeasurementListItem) {
-  const age = formatAgeMonths(
-    ageInMonths(subject.birth_date, argentineToday(new Date(measured_at))),
-  );
-  const sex =
-    subject.sex === "male"
-      ? MEASUREMENTS_PAGE.detail.sexMale
-      : MEASUREMENTS_PAGE.detail.sexFemale;
-  return `${age} · ${sex}`;
-}
 
 const SORT_OPTIONS: { value: MeasurementSortOrder; label: string }[] = (
   Object.keys(MEASUREMENT_SORT_LABELS) as MeasurementSortOrder[]
@@ -544,115 +529,26 @@ export default function AnthropometricMeasurementsPage() {
           </div>
         ) : (
           <>
-            <div className="hidden overflow-auto max-h-[70vh] rounded-lg border border-border md:block">
-              <table className="w-full text-sm">
-                <thead className="sticky top-0 z-10">
-                  <tr className="bg-muted text-muted-foreground text-left [&>th]:sticky [&>th]:top-0 [&>th]:whitespace-nowrap [&>th]:px-3 [&>th]:py-3 [&>th]:font-medium">
-                    <th>{MEASUREMENTS_PAGE.columns.subject}</th>
-                    {MEASURES.map((measure) => (
-                      <th key={measure}>
-                        {MEASUREMENTS_PAGE.shortColumns[measure]}
-                      </th>
-                    ))}
-                    <th>{MEASUREMENTS_PAGE.columns.dateAndEstablishment}</th>
-                    <th>
-                      <span className="sr-only">
-                        {MEASUREMENTS_PAGE.viewDetail}
-                      </span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {measurements.map((m) => {
-                    const isSelected = selectedMeasurement?.id === m.id;
-                    return (
-                      <tr
-                        key={m.id}
-                        onClick={() => openEvolution(m)}
-                        className={`${ROW_HOVER_CLASS} ${rowStateClass(isSelected)} [&>td]:px-3 [&>td]:py-3 [&>td]:align-top`}
-                      >
-                        <td>
-                          <span className="block font-medium">
-                            {m.subject.name} {m.subject.last_name}
-                          </span>
-                          <span className="block whitespace-nowrap text-xs text-muted-foreground">
-                            {subjectSummary(m)}
-                          </span>
-                        </td>
-                        {MEASURES.map((measure) => (
-                          <td key={measure}>
-                            <MeasureReading measurement={m} measure={measure} />
-                          </td>
-                        ))}
-                        <td>
-                          <span className="block">
-                            {formatTimestampDate(m.measured_at)}
-                          </span>
-                          <span className="block text-xs text-muted-foreground">
-                            {m.establishment.name}
-                          </span>
-                        </td>
-                        <td className="w-px !align-middle">
-                          <ViewDetailButton onClick={() => openEvolution(m)} />
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-
-            <div
-              role="list"
-              aria-label={MEASUREMENTS_PAGE.listLabel}
-              className="flex flex-col gap-2 md:hidden"
-            >
-              {measurements.map((m) => {
-                const isSelected = selectedMeasurement?.id === m.id;
-                return (
-                  <div
-                    key={m.id}
-                    role="listitem"
-                    onClick={() => openEvolution(m)}
-                    className={`flex flex-col gap-3 rounded-lg border border-border p-3 ${CARD_HOVER_CLASS} ${rowStateClass(isSelected)}`}
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <span className="block text-sm font-medium">
-                          {m.subject.name} {m.subject.last_name}
-                        </span>
-                        <span className="block text-xs text-muted-foreground">
-                          {subjectSummary(m)}
-                        </span>
-                      </div>
-                      <span className="shrink-0 text-xs text-muted-foreground">
-                        {formatTimestampDate(m.measured_at)}
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-3 gap-2">
-                      {MEASURES.map((measure) => (
-                        <div key={measure} className="min-w-0">
-                          <span className="block text-[11px] text-muted-foreground">
-                            {MEASUREMENTS_PAGE.shortColumns[measure]}
-                          </span>
-                          <MeasureReading measurement={m} measure={measure} />
-                        </div>
-                      ))}
-                    </div>
-
-                    <div className="text-xs text-muted-foreground">
-                      {m.establishment.name}
-                    </div>
-
-                    <ViewDetailButton
-                      onClick={() => openEvolution(m)}
-                      className="w-full"
-                    />
-                  </div>
-                );
-              })}
-            </div>
+            <MeasurementTable
+              label={MEASUREMENTS_PAGE.listLabel}
+              dateColumn={MEASUREMENTS_PAGE.columns.dateAndEstablishment}
+              rows={measurements.map((m) => ({
+                key: m.id,
+                name: `${m.subject.name} ${m.subject.last_name}`,
+                summary: subjectSummary(
+                  ageInMonths(
+                    m.subject.birth_date,
+                    argentineToday(new Date(m.measured_at)),
+                  ),
+                  m.subject.sex,
+                ),
+                reading: m,
+                date: formatTimestampDate(m.measured_at),
+                dateDetail: m.establishment.name,
+                isSelected: selectedMeasurement?.id === m.id,
+                onOpen: () => openEvolution(m),
+              }))}
+            />
 
             <Pagination
               page={page}
