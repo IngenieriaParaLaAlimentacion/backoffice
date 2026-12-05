@@ -396,7 +396,10 @@ export default function SubjectsPage() {
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-end gap-3">
             <div className="flex w-full flex-col gap-1 sm:w-auto">
-              <label className="text-xs text-muted-foreground">
+              <label
+                htmlFor="subjects-search"
+                className="text-xs text-muted-foreground"
+              >
                 {SUBJECTS_PAGE.search}
               </label>
               <div className="relative w-full sm:w-64">
@@ -405,6 +408,7 @@ export default function SubjectsPage() {
                   size={16}
                 />
                 <Input
+                  id="subjects-search"
                   value={filters.search}
                   onChange={(e) => updateFilter("search", e.target.value)}
                   placeholder={SUBJECTS_PAGE.searchPlaceholder}
@@ -414,10 +418,14 @@ export default function SubjectsPage() {
             </div>
 
             <div className="flex w-full flex-col gap-1 sm:w-auto">
-              <label className="text-xs text-muted-foreground">
+              <label
+                htmlFor="subjects-sortLabel"
+                className="text-xs text-muted-foreground"
+              >
                 {SUBJECTS_PAGE.sortLabel}
               </label>
               <select
+                id="subjects-sortLabel"
                 value={sortOrder}
                 onChange={(e) => {
                   setSortOrder(e.target.value as SubjectSortOrder);
@@ -444,11 +452,18 @@ export default function SubjectsPage() {
 
           <FilterPanel open={filtersOpen}>
             <div className="flex w-full flex-col gap-1 sm:w-auto">
-              <label className="text-xs text-muted-foreground">
+              <span
+                id="subjects-birthDate"
+                className="text-xs text-muted-foreground"
+              >
                 {SUBJECTS_PAGE.filters.birthDate}
-              </label>
-              <div className="flex items-center gap-2">
-                <div className="flex flex-col gap-0.5">
+              </span>
+              <div
+                role="group"
+                aria-labelledby="subjects-birthDate"
+                className="flex items-center gap-2"
+              >
+                <label className="flex flex-col gap-0.5">
                   <span className="text-[10px] text-muted-foreground">
                     {SUBJECTS_PAGE.filters.from}
                   </span>
@@ -460,9 +475,9 @@ export default function SubjectsPage() {
                     }
                     className="w-full sm:w-36"
                   />
-                </div>
+                </label>
                 <span className="mt-3 text-muted-foreground">–</span>
-                <div className="flex flex-col gap-0.5">
+                <label className="flex flex-col gap-0.5">
                   <span className="text-[10px] text-muted-foreground">
                     {SUBJECTS_PAGE.filters.to}
                   </span>
@@ -474,15 +489,19 @@ export default function SubjectsPage() {
                     }
                     className="w-full sm:w-36"
                   />
-                </div>
+                </label>
               </div>
             </div>
 
             <div className="flex w-full flex-col gap-1 sm:w-auto">
-              <label className="text-xs text-muted-foreground">
+              <label
+                htmlFor="subjects-establishment"
+                className="text-xs text-muted-foreground"
+              >
                 {SUBJECTS_PAGE.filters.establishment}
               </label>
               <select
+                id="subjects-establishment"
                 value={filters.establishmentId}
                 onChange={(e) =>
                   updateFilter("establishmentId", e.target.value)
@@ -501,10 +520,14 @@ export default function SubjectsPage() {
             </div>
 
             <div className="flex w-full flex-col gap-1 sm:w-auto">
-              <label className="text-xs text-muted-foreground">
+              <label
+                htmlFor="subjects-rural"
+                className="text-xs text-muted-foreground"
+              >
                 {SUBJECTS_PAGE.filters.rural}
               </label>
               <select
+                id="subjects-rural"
                 value={filters.isRural}
                 onChange={(e) =>
                   updateFilter("isRural", e.target.value as Filters["isRural"])
@@ -520,10 +543,14 @@ export default function SubjectsPage() {
             </div>
 
             <div className="flex w-full flex-col gap-1 sm:w-auto">
-              <label className="text-xs text-muted-foreground">
+              <label
+                htmlFor="subjects-indigenous"
+                className="text-xs text-muted-foreground"
+              >
                 {SUBJECTS_PAGE.filters.indigenous}
               </label>
               <select
+                id="subjects-indigenous"
                 value={filters.isIndigenous}
                 onChange={(e) =>
                   updateFilter(
@@ -542,10 +569,14 @@ export default function SubjectsPage() {
             </div>
 
             <div className="flex w-full flex-col gap-1 sm:w-auto">
-              <label className="text-xs text-muted-foreground">
+              <label
+                htmlFor="subjects-sex"
+                className="text-xs text-muted-foreground"
+              >
                 {SUBJECTS_PAGE.filters.sex}
               </label>
               <select
+                id="subjects-sex"
                 value={filters.sex}
                 onChange={(e) =>
                   updateFilter("sex", e.target.value as Filters["sex"])

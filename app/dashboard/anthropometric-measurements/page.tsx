@@ -373,10 +373,14 @@ export default function AnthropometricMeasurementsPage() {
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-end gap-3">
             <div className="flex w-full flex-col gap-1 sm:w-auto">
-              <label className="text-xs text-muted-foreground">
+              <label
+                htmlFor="measurements-sortLabel"
+                className="text-xs text-muted-foreground"
+              >
                 {MEASUREMENTS_PAGE.sortLabel}
               </label>
               <select
+                id="measurements-sortLabel"
                 value={sortOrder}
                 onChange={(e) => {
                   setSortOrder(e.target.value as MeasurementSortOrder);
@@ -403,10 +407,14 @@ export default function AnthropometricMeasurementsPage() {
 
           <FilterPanel open={filtersOpen}>
             <div className="flex w-full flex-col gap-1 sm:w-auto">
-              <label className="text-xs text-muted-foreground">
+              <label
+                htmlFor="measurements-city"
+                className="text-xs text-muted-foreground"
+              >
                 {MEASUREMENTS_PAGE.filters.city}
               </label>
               <Input
+                id="measurements-city"
                 value={filters.city}
                 onChange={(e) => updateFilter("city", e.target.value)}
                 placeholder={MEASUREMENTS_PAGE.filters.city}
@@ -415,10 +423,14 @@ export default function AnthropometricMeasurementsPage() {
             </div>
 
             <div className="flex w-full flex-col gap-1 sm:w-auto">
-              <label className="text-xs text-muted-foreground">
+              <label
+                htmlFor="measurements-province"
+                className="text-xs text-muted-foreground"
+              >
                 {MEASUREMENTS_PAGE.filters.province}
               </label>
               <Input
+                id="measurements-province"
                 value={filters.province}
                 onChange={(e) => updateFilter("province", e.target.value)}
                 placeholder={MEASUREMENTS_PAGE.filters.province}
@@ -427,11 +439,18 @@ export default function AnthropometricMeasurementsPage() {
             </div>
 
             <div className="flex w-full flex-col gap-1 sm:w-auto">
-              <label className="text-xs text-muted-foreground">
+              <span
+                id="measurements-measuredDate"
+                className="text-xs text-muted-foreground"
+              >
                 {MEASUREMENTS_PAGE.filters.measuredDate}
-              </label>
-              <div className="flex items-center gap-2">
-                <div className="flex flex-col gap-0.5">
+              </span>
+              <div
+                role="group"
+                aria-labelledby="measurements-measuredDate"
+                className="flex items-center gap-2"
+              >
+                <label className="flex flex-col gap-0.5">
                   <span className="text-[10px] text-muted-foreground">
                     {MEASUREMENTS_PAGE.filters.from}
                   </span>
@@ -443,9 +462,9 @@ export default function AnthropometricMeasurementsPage() {
                     }
                     className="w-full sm:w-36"
                   />
-                </div>
+                </label>
                 <span className="mt-3 text-muted-foreground">–</span>
-                <div className="flex flex-col gap-0.5">
+                <label className="flex flex-col gap-0.5">
                   <span className="text-[10px] text-muted-foreground">
                     {MEASUREMENTS_PAGE.filters.to}
                   </span>
@@ -455,16 +474,23 @@ export default function AnthropometricMeasurementsPage() {
                     onChange={(e) => updateFilter("measuredTo", e.target.value)}
                     className="w-full sm:w-36"
                   />
-                </div>
+                </label>
               </div>
             </div>
 
             <div className="flex w-full flex-col gap-1 sm:w-auto">
-              <label className="text-xs text-muted-foreground">
+              <span
+                id="measurements-age"
+                className="text-xs text-muted-foreground"
+              >
                 {MEASUREMENTS_PAGE.filters.age}
-              </label>
-              <div className="flex items-center gap-2">
-                <div className="flex flex-col gap-0.5">
+              </span>
+              <div
+                role="group"
+                aria-labelledby="measurements-age"
+                className="flex items-center gap-2"
+              >
+                <label className="flex flex-col gap-0.5">
                   <span className="text-[10px] text-muted-foreground">
                     {MEASUREMENTS_PAGE.filters.min}
                   </span>
@@ -478,9 +504,9 @@ export default function AnthropometricMeasurementsPage() {
                     placeholder={String(MIN_AGE)}
                     className="w-full sm:w-20"
                   />
-                </div>
+                </label>
                 <span className="mt-3 text-muted-foreground">–</span>
-                <div className="flex flex-col gap-0.5">
+                <label className="flex flex-col gap-0.5">
                   <span className="text-[10px] text-muted-foreground">
                     {MEASUREMENTS_PAGE.filters.max}
                   </span>
@@ -494,7 +520,7 @@ export default function AnthropometricMeasurementsPage() {
                     placeholder={String(MAX_AGE)}
                     className="w-full sm:w-20"
                   />
-                </div>
+                </label>
               </div>
             </div>
             {assessmentOptions && (

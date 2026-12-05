@@ -104,13 +104,19 @@ export default function EstablishmentSubjectsList({
 
       <div className="flex flex-wrap items-end gap-3">
         <div className="flex w-full flex-col gap-1 sm:w-auto">
-          <label className="text-xs text-muted-foreground">{COPY.search}</label>
+          <label
+            htmlFor="roster-search"
+            className="text-xs text-muted-foreground"
+          >
+            {COPY.search}
+          </label>
           <div className="relative w-full sm:w-64">
             <Search
               className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
               size={16}
             />
             <Input
+              id="roster-search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={COPY.subjectsSearchPlaceholder}
@@ -120,8 +126,14 @@ export default function EstablishmentSubjectsList({
         </div>
 
         <div className="flex w-full flex-col gap-1 sm:w-auto">
-          <label className="text-xs text-muted-foreground">{COPY.sortBy}</label>
+          <label
+            htmlFor="roster-sortBy"
+            className="text-xs text-muted-foreground"
+          >
+            {COPY.sortBy}
+          </label>
           <select
+            id="roster-sortBy"
             value={sortOrder}
             onChange={(e) =>
               setSortOrder(e.target.value as EstablishmentSubjectSortOrder)
