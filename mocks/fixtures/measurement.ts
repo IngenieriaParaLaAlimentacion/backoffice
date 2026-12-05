@@ -70,8 +70,8 @@ export const MOCK_ASSESSMENT_FILTERS = {
     { indicator: "length_for_age", classifications: ["normal"] },
     {
       indicator: "weight_for_age",
-      classifications: ["normal", "low_weight"],
-      classification_labels: { low_weight: "Bajo peso" },
+      classifications: ["normal", "low_weight_for_age"],
+      classification_labels: { low_weight_for_age: "Bajo peso" },
     },
     { indicator: "bmi_for_age", classifications: ["normal", "overweight"] },
   ],
@@ -94,8 +94,8 @@ export const MOCK_ASSESSED_MEASUREMENTS = [
       {
         indicator: "height_for_age",
         status: "evaluated",
-        classification: "short_stature",
-        classification_label: "Talla baja",
+        classification: "stunted",
+        classification_label: "Baja talla",
         reference_version: "synthetic-test",
         z_score: -2.45,
         alert: { severity: "high", detail: "Synthetic height alert" },

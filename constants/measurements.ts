@@ -113,7 +113,10 @@ export function assessmentClassificationLabel(
   code: string,
   label?: string | null,
 ) {
-  return label ?? CLASSIFICATION_LABELS.get(code) ?? code.replaceAll("_", " ");
+  const known = CLASSIFICATION_LABELS.get(code);
+  // A code named differently across ages arrives as "A / B"; one name is enough.
+  if (label?.includes(" / ") && known) return known;
+  return label ?? known ?? code.replaceAll("_", " ");
 }
 
 // The summary distribution carries no severity; this mirrors the backend's.

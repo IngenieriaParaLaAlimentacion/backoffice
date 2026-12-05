@@ -236,7 +236,7 @@ describe("AnthropometricMeasurementsPage assessments", () => {
     const indicator = screen.getByLabelText("Indicador");
     const classification = screen.getByLabelText("Clasificación");
     await user.selectOptions(indicator, "weight_for_age");
-    await user.selectOptions(classification, "low_weight");
+    await user.selectOptions(classification, "low_weight_for_age");
     const download = screen.getByRole("button", { name: EXPORT.label });
     expect(download).toBeDisabled();
     await waitFor(() => expect(download).toBeEnabled());
@@ -247,7 +247,7 @@ describe("AnthropometricMeasurementsPage assessments", () => {
     for (const key of ["indicator", "classification", "sort_order"]) {
       expect(csv.get(key)).toBe(list?.get(key));
     }
-    expect(csv.get("classification")).toBe("low_weight");
+    expect(csv.get("classification")).toBe("low_weight_for_age");
     expect(csv.get("assessment_fields")).toBe("true");
     await user.selectOptions(indicator, "length_for_age");
     expect(classification).toHaveValue("");
@@ -326,5 +326,5 @@ it("displays supported assessments alongside an indicator added by a newer API",
 
   await renderWithProviders(<Page />);
   const table = within(await screen.findByRole("table"));
-  expect(table.getByText("Talla baja")).toBeInTheDocument();
+  expect(table.getByText("Baja talla")).toBeInTheDocument();
 });

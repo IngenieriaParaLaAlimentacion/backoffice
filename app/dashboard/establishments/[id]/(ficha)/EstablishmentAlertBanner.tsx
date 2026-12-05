@@ -1,6 +1,5 @@
 import type { AssessmentSummary } from "@/types/measurement";
 import {
-  ALERT_TYPE_LABELS,
   ASSESSMENT_INDICATOR_LABELS,
   CLASSIFICATION_SEVERITY,
   assessmentClassificationLabel,
@@ -27,14 +26,6 @@ type Bucket = Indicator["distribution"][number];
 
 const severityOf = ({ classification }: Bucket) =>
   CLASSIFICATION_SEVERITY[classification] ?? null;
-
-function bucketLabel({ classification, classification_label }: Bucket) {
-  // A code named differently across ages arrives as "A / B"; one name is enough.
-  const label = classification_label?.includes(" / ")
-    ? ALERT_TYPE_LABELS[classification as keyof typeof ALERT_TYPE_LABELS]
-    : classification_label;
-  return assessmentClassificationLabel(classification, label);
-}
 
 const amount = ({ count, percentage }: Bucket) =>
   `${count} · ${formatPercentage(percentage)}`;
@@ -74,7 +65,7 @@ function IndicatorRow({ indicator, evaluated_count, distribution }: Indicator) {
           return (
             <AlertBadge
               key={item.classification}
-              label={`${bucketLabel(item)} ${amount(item)}`}
+              label={`${assessmentClassificationLabel(item.classification, item.classification_label)} ${amount(item)}`}
               className={
                 severity ? SEVERITY_BADGE_CLASS[severity] : NORMAL_BADGE_CLASS
               }

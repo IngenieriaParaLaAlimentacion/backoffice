@@ -54,8 +54,8 @@ const scopedMeasurement = {
     {
       indicator: "height_for_age",
       status: "evaluated",
-      classification: "short_stature",
-      classification_label: "Talla baja",
+      classification: "stunted",
+      classification_label: "Baja talla",
       z_score: -2.5,
       reference_version: "synthetic-test",
       alert: { severity: "high", detail: "Scoped reading" },
@@ -99,7 +99,7 @@ it("keeps current age and scoped assessments when opened from an establishment",
   expect(
     within(dialog).getByText("Último relevamiento en este comedor"),
   ).toBeInTheDocument();
-  expect(within(dialog).getByText("Talla baja")).toBeInTheDocument();
+  expect(within(dialog).getByText("Baja talla")).toBeInTheDocument();
   expect(within(dialog).getByText("25/09/2026")).toBeInTheDocument();
   expect(within(dialog).getByText("32 kg")).toBeInTheDocument();
   expect(within(dialog).queryByText("52 kg")).not.toBeInTheDocument();
