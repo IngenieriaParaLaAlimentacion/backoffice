@@ -320,6 +320,7 @@ export type EstablishmentDashboardResponse = {
  * field, unlike the global `LatestMeasurement`, since it's already scoped by context. */
 export type EstablishmentLatestMeasurement = AssessmentFields & {
   id: string;
+  observation?: string | null;
   measured_at: string;
   weight_kg: number;
   height_cm: number;

@@ -15,18 +15,16 @@ export type AlertType =
   | "overweight"
   | "obese"
   | "severe_underweight"
-  | "underweight";
-
-// `underweight` / `severe_underweight` only occur for subjects over 19 (adult BMI
-// cutoffs); `wasted` / `severely_wasted` only for under-19s (WHO BMI-for-age z-score).
-export type NutritionalStatus =
-  | "normal"
-  | "overweight"
-  | "obese"
-  | "wasted"
-  | "severely_wasted"
   | "underweight"
-  | "severe_underweight";
+  | "overweight_risk"
+  | "severely_stunted"
+  | "stunted"
+  | "severely_low_weight_for_age"
+  | "low_weight_for_age";
+
+// `underweight` / `severe_underweight` only occur for adults; the rest come from
+// the WHO pediatric indicators.
+export type NutritionalStatus = "normal" | AlertType;
 
 export type MeasurementAlert = {
   alert_type: AlertType;
@@ -52,6 +50,7 @@ export type AssessmentFilter = {
 /** A subject's most recent measurement, in whatever scope the endpoint defines. */
 export type LatestMeasurement = AssessmentFields & {
   id: string;
+  observation?: string | null;
   measured_at: string;
   weight_kg: number;
   height_cm: number;

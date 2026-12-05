@@ -31,12 +31,9 @@ import {
   EMPTY_VALUE,
 } from "@/lib/format";
 import { useRenderClock } from "@/hooks/useRenderClock";
+import { RELATIVE_MEASUREMENT_TIME } from "@/constants/format";
 import {
   CARD_HOVER_CLASS,
-  ChevronCell,
-  ChevronHeaderCell,
-  RowChevron,
-  RowLink,
   ROW_HOVER_CLASS,
   rowStateClass,
 } from "@/components/listings/RowAffordance";
@@ -46,6 +43,7 @@ import {
 } from "@/components/listings/FiltersToggle";
 import { Loader2, RefreshCw, Search } from "lucide-react";
 import {
+  SUBJECT_DETAIL_PANEL,
   SUBJECT_INDIGENOUS_FILTER_LABELS,
   SUBJECT_RURAL_FILTER_LABELS,
   SUBJECT_SEX_FILTER_LABELS,
@@ -54,7 +52,8 @@ import {
 } from "@/constants/subjects";
 import { getErrorMessage } from "@/lib/errorMessages";
 import { useAssessmentListing } from "@/hooks/useAssessmentListing";
-import MeasurementAssessmentList from "@/components/MeasurementAssessmentList";
+import ViewDetailButton from "@/components/ViewDetailButton";
+import { ASSESSMENT_COPY, MEASUREMENTS_PAGE } from "@/constants/measurements";
 import MeasurementAssessmentFilters from "@/components/listings/MeasurementAssessmentFilters";
 import type { AssessmentFilter } from "@/types/measurement";
 import { SELECT_CLASS } from "@/constants/common";
@@ -135,25 +134,52 @@ function LatestMeasurementDate({
   return (
     <span className="flex flex-col gap-0.5">
       <span>{formatTimestampDate(value)}</span>
-      <span className="text-xs text-muted-foreground">{elapsed}</span>
+      {/* The date already says "today"; elapsed time only adds to older ones. */}
+      {elapsed !== RELATIVE_MEASUREMENT_TIME.today && (
+        <span className="text-xs text-muted-foreground">{elapsed}</span>
+      )}
     </span>
   );
 }
 
-function LatestMeasurementAssessment({
+function sexLabel(sex: SubjectSummary["sex"]) {
+  return sex === "male"
+    ? SUBJECT_DETAIL_PANEL.fields.male
+    : SUBJECT_DETAIL_PANEL.fields.female;
+}
+
+function LatestMeasurementPlace({
   measurement,
 }: {
   measurement: SubjectSummary["latest_measurement"];
 }) {
-  if (measurement === undefined) return null;
-  if (measurement === null)
-    return <AlertBadgeList alerts={[]} hasMeasurement={false} />;
+  if (!measurement?.establishment) return null;
   return (
-    <MeasurementAssessmentList
-      alerts={measurement.alerts}
-      assessments={measurement.assessments}
-    />
+    <span className="block text-xs text-muted-foreground">
+      {measurement.establishment.name}
+    </span>
   );
+}
+
+/** Only the outcome of the latest measurement; its values live in the detail. */
+function SubjectStatus({
+  measurement,
+}: {
+  measurement: SubjectSummary["latest_measurement"];
+}) {
+  if (!measurement) {
+    return <AlertBadgeList alerts={[]} hasMeasurement={false} />;
+  }
+  const { alerts, assessments } = measurement;
+  // Without any evaluated indicator, no alerts does not mean healthy.
+  if (assessments?.every(({ status }) => status !== "evaluated")) {
+    return (
+      <span className="text-xs text-muted-foreground">
+        {ASSESSMENT_COPY.status.insufficient_data}
+      </span>
+    );
+  }
+  return <AlertBadgeList alerts={alerts} />;
 }
 
 export default function SubjectsPage() {
@@ -568,26 +594,20 @@ export default function SubjectsPage() {
             <div className="hidden overflow-x-auto rounded-lg border border-border md:block">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="bg-muted/50 text-muted-foreground text-left">
-                    <th className="px-4 py-3 font-medium">
-                      {SUBJECTS_PAGE.columns.name}
-                    </th>
-                    <th className="px-4 py-3 font-medium">
-                      {SUBJECTS_PAGE.columns.document}
-                    </th>
-                    <th className="px-4 py-3 font-medium">
-                      {SUBJECTS_PAGE.columns.birthDate}
-                    </th>
-                    <th className="px-4 py-3 font-medium">
-                      {SUBJECTS_PAGE.columns.age}
-                    </th>
-                    <th className="px-4 py-3 font-medium">
+                  <tr className="bg-muted/50 text-muted-foreground text-left [&>th]:whitespace-nowrap [&>th]:px-2 xl:[&>th]:px-3 [&>th]:py-3 [&>th]:font-medium">
+                    <th className="w-[24%]">{SUBJECTS_PAGE.columns.subject}</th>
+                    <th className="w-[17%]">{SUBJECTS_PAGE.columns.age}</th>
+                    <th className="w-[13%]">{SUBJECTS_PAGE.columns.sex}</th>
+                    <th className="w-[23%]">
                       {SUBJECTS_PAGE.columns.lastMeasurement}
                     </th>
-                    <th scope="col" className="px-4 py-3 text-left">
-                      {SUBJECTS_PAGE.columns.assessment}
+                    <th className="w-[23%]">{SUBJECTS_PAGE.columns.status}</th>
+                    {/* `w-px` leaves this column only what its button needs. */}
+                    <th className="w-px">
+                      <span className="sr-only">
+                        {MEASUREMENTS_PAGE.viewDetail}
+                      </span>
                     </th>
-                    <ChevronHeaderCell />
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
@@ -595,76 +615,96 @@ export default function SubjectsPage() {
                     <tr
                       key={subject.id}
                       onClick={() => setSelectedId(subject.id)}
-                      className={`${ROW_HOVER_CLASS} ${rowStateClass(selectedId === subject.id)}`}
+                      className={`${ROW_HOVER_CLASS} ${rowStateClass(selectedId === subject.id)} [&>td]:px-2 xl:[&>td]:px-3 [&>td]:py-3 [&>td]:align-top`}
                     >
-                      <td className="px-4 py-3 font-medium">
-                        <RowLink>
+                      <td>
+                        <span className="block font-medium">
                           {subject.name} {subject.last_name}
-                        </RowLink>
+                        </span>
+                        <span className="block whitespace-nowrap text-xs text-muted-foreground">
+                          {SUBJECTS_PAGE.dni} {subject.dni}
+                        </span>
                       </td>
-                      <td className="px-4 py-3 text-muted-foreground">
-                        {subject.dni}
+                      <td className="whitespace-nowrap">
+                        <span className="block">
+                          {formatAgeMonths(
+                            ageInMonths(subject.birth_date, today),
+                          )}
+                        </span>
+                        <span className="block text-xs text-muted-foreground">
+                          {SUBJECTS_PAGE.born} {formatDate(subject.birth_date)}
+                        </span>
                       </td>
-                      <td className="px-4 py-3">
-                        {formatDate(subject.birth_date)}
-                      </td>
-                      <td className="px-4 py-3">
-                        {formatAgeMonths(
-                          ageInMonths(subject.birth_date, today),
-                        )}
-                      </td>
-                      <td className="px-4 py-3">
+                      <td>{sexLabel(subject.sex)}</td>
+                      <td>
                         <LatestMeasurementDate
                           value={subject.latest_measurement?.measured_at}
                           now={now}
                         />
-                      </td>
-                      <td className="px-4 py-3">
-                        <LatestMeasurementAssessment
+                        <LatestMeasurementPlace
                           measurement={subject.latest_measurement}
                         />
                       </td>
-                      <ChevronCell />
+                      {/* Long labels wrap rather than push the table sideways. */}
+                      <td className="[&_span]:!justify-start [&_span]:!whitespace-normal [&_span]:!rounded-md [&_span]:!text-left">
+                        <SubjectStatus
+                          measurement={subject.latest_measurement}
+                        />
+                      </td>
+                      <td className="w-px !align-middle">
+                        <ViewDetailButton
+                          onClick={() => setSelectedId(subject.id)}
+                        />
+                      </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
 
-            <div className="flex flex-col gap-2 md:hidden">
+            <div
+              role="list"
+              aria-label={SUBJECTS_PAGE.title}
+              className="flex flex-col gap-2 md:hidden"
+            >
               {subjects.map((subject) => (
-                <button
+                <div
                   key={subject.id}
-                  type="button"
+                  role="listitem"
                   onClick={() => setSelectedId(subject.id)}
-                  className={`flex items-center justify-between gap-2 rounded-lg border border-border p-3 text-left ${CARD_HOVER_CLASS} ${rowStateClass(selectedId === subject.id)}`}
+                  className={`flex flex-col gap-3 rounded-lg border border-border p-3 ${CARD_HOVER_CLASS} ${rowStateClass(selectedId === subject.id)}`}
                 >
-                  <span className="flex flex-col gap-1">
-                    <RowLink>
-                      <span className="text-sm font-medium">
-                        {subject.name} {subject.last_name}
+                  <div>
+                    <span className="block text-sm font-medium">
+                      {subject.name} {subject.last_name}
+                    </span>
+                    <span className="block text-xs text-muted-foreground">
+                      <span>
+                        {formatAgeMonths(
+                          ageInMonths(subject.birth_date, today),
+                        )}
                       </span>
-                    </RowLink>
-                    <span className="text-xs text-muted-foreground">
-                      {subject.dni}
+                      {` · ${sexLabel(subject.sex)} · ${SUBJECTS_PAGE.dni} ${subject.dni}`}
                     </span>
-                    <span className="text-xs text-muted-foreground">
-                      {SUBJECTS_PAGE.columns.age}:{" "}
-                      {formatAgeMonths(ageInMonths(subject.birth_date, today))}
-                    </span>
-                    <span className="text-xs text-muted-foreground">
+                  </div>
+                  <SubjectStatus measurement={subject.latest_measurement} />
+                  <div className="text-sm">
+                    <span className="block text-xs text-muted-foreground">
                       {SUBJECTS_PAGE.columns.lastMeasurement}
                     </span>
                     <LatestMeasurementDate
                       value={subject.latest_measurement?.measured_at}
                       now={now}
                     />
-                    <LatestMeasurementAssessment
+                    <LatestMeasurementPlace
                       measurement={subject.latest_measurement}
                     />
-                  </span>
-                  <RowChevron className="shrink-0" />
-                </button>
+                  </div>
+                  <ViewDetailButton
+                    onClick={() => setSelectedId(subject.id)}
+                    className="w-full"
+                  />
+                </div>
               ))}
             </div>
 

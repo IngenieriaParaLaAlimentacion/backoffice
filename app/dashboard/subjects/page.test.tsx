@@ -54,15 +54,20 @@ afterEach(() => {
 it("shows current age and elapsed latest measurement in the table and cards", async () => {
   await renderWithProviders(<Page />);
   const table = await screen.findByRole("table");
-  expect(
-    within(table).getByRole("columnheader", { name: "Edad" }),
-  ).toBeInTheDocument();
   const row = within(table).getAllByRole("row")[1];
   expect(within(row).getByText("18a 6m")).toBeInTheDocument();
   expect(within(row).getByText("28/07/2026")).toBeInTheDocument();
   expect(within(row).getByText("hace 3 meses")).toBeInTheDocument();
-  const card = screen.getByRole("button", { name: /Ana García/ });
-  expect(within(card).getByText("Edad: 18a 6m")).toBeInTheDocument();
+  expect(within(row).getByText("nac. 28/04/2008")).toBeInTheDocument();
+  expect(
+    within(row).getByText(MOCK_MEASUREMENTS[0].establishment.name),
+  ).toBeInTheDocument();
+  // The listing is about the person: the measured values stay in the detail.
+  expect(within(row).queryByText("32 kg")).not.toBeInTheDocument();
+  const card = within(
+    screen.getByRole("list", { name: "Sujetos" }),
+  ).getAllByRole("listitem")[0];
+  expect(within(card).getByText("18a 6m")).toBeInTheDocument();
   expect(within(card).getByText("28/07/2026")).toBeInTheDocument();
   expect(within(card).getByText("hace 3 meses")).toBeInTheDocument();
   expect(
@@ -70,7 +75,7 @@ it("shows current age and elapsed latest measurement in the table and cards", as
   ).toBeInTheDocument();
 });
 
-it("shows later readings on today's Argentina calendar day as hoy", async () => {
+it("shows only the date for a reading of today in Argentina", async () => {
   server.use(
     listHandler([
       {
@@ -86,7 +91,7 @@ it("shows later readings on today's Argentina calendar day as hoy", async () => 
   const table = await screen.findByRole("table");
   const row = within(table).getAllByRole("row")[1];
   expect(within(row).getByText("28/10/2026")).toBeInTheDocument();
-  expect(within(row).getByText("hoy")).toBeInTheDocument();
+  expect(within(row).queryByText("hoy")).not.toBeInTheDocument();
 });
 
 it("shows placeholders for invalid demographics and readings on future days", async () => {
@@ -219,7 +224,7 @@ it("filters by the latest measurement assessment returned by the API", async () 
   await renderWithProviders(<Page />);
   let table = within(await screen.findByRole("table"));
   expect(table.getByText("Beto García")).toBeInTheDocument();
-  expect(table.getByText("IMC adulto")).toBeInTheDocument();
+  expect(table.getByText("Normal")).toBeInTheDocument();
   expect(table.queryByText(/^Z /)).not.toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: "Filtros" }));
   await user.selectOptions(screen.getByLabelText("Indicador"), "adult_bmi");

@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
-import MeasurementObservation from "./MeasurementObservation";
-import MeasureReading from "./MeasureReading";
+import MeasurementObservation from "@/components/MeasurementObservation";
+import MeasureReading, { MEASURES } from "@/components/MeasureReading";
+import ViewDetailButton from "@/components/ViewDetailButton";
 import MeasurementHistory from "./MeasurementHistory";
 import { useAuth } from "@/context/AuthContext";
 import {
@@ -44,7 +45,7 @@ import {
   FilterPanel,
   FiltersToggle,
 } from "@/components/listings/FiltersToggle";
-import { ChevronRight, Loader2, RefreshCw, X } from "lucide-react";
+import { Loader2, RefreshCw, X } from "lucide-react";
 import {
   MAX_AGE,
   MEASUREMENT_SORT_LABELS,
@@ -64,8 +65,6 @@ import { SELECT_CLASS } from "@/constants/common";
 const PAGE_SIZE = 20;
 
 const FILTER_DEBOUNCE_MS = 300;
-
-const MEASURES = ["weight", "height", "bmi"] as const;
 
 function subjectSummary({ subject, measured_at }: MeasurementListItem) {
   const age = formatAgeMonths(
@@ -594,18 +593,7 @@ export default function AnthropometricMeasurementsPage() {
                           </span>
                         </td>
                         <td className="w-px !align-middle">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="whitespace-nowrap"
-                            onClick={(event) => {
-                              event.stopPropagation();
-                              openEvolution(m);
-                            }}
-                          >
-                            {MEASUREMENTS_PAGE.viewDetail}
-                            <ChevronRight size={14} aria-hidden />
-                          </Button>
+                          <ViewDetailButton onClick={() => openEvolution(m)} />
                         </td>
                       </tr>
                     );
@@ -657,18 +645,10 @@ export default function AnthropometricMeasurementsPage() {
                       {m.establishment.name}
                     </div>
 
-                    <Button
-                      variant="outline"
-                      size="sm"
+                    <ViewDetailButton
+                      onClick={() => openEvolution(m)}
                       className="w-full"
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        openEvolution(m);
-                      }}
-                    >
-                      {MEASUREMENTS_PAGE.viewDetail}
-                      <ChevronRight size={14} aria-hidden />
-                    </Button>
+                    />
                   </div>
                 );
               })}

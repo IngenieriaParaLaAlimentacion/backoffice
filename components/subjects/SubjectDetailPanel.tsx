@@ -7,13 +7,13 @@ import { getSubjectAction } from "@/services/subject.service";
 import { SubjectDetail } from "@/types/subject";
 import type { EstablishmentLatestMeasurement } from "@/types/establishment";
 import MeasurementAssessmentList from "@/components/MeasurementAssessmentList";
+import MeasurementObservation from "@/components/MeasurementObservation";
 import { AlertBadgeList } from "@/components/AlertBadge";
 import { Separator } from "@/components/ui/separator";
 import {
   ageInMonths,
   argentineToday,
   formatAgeMonths,
-  EMPTY_VALUE,
   formatDate,
   formatTimestampDate,
 } from "@/lib/format";
@@ -117,24 +117,6 @@ export default function SubjectDetailPanel({
                   ? `${detail.name} ${detail.last_name}`
                   : SUBJECT_DETAIL_PANEL.title}
               </Dialog.Title>
-              {measurement !== undefined && (
-                <div className="flex flex-col gap-1">
-                  {measurement ? (
-                    <MeasurementAssessmentList
-                      alerts={measurement.alerts}
-                      assessments={measurement.assessments}
-                      scopeLabel={badgeLabel}
-                    />
-                  ) : (
-                    <AlertBadgeList alerts={[]} hasMeasurement={false} />
-                  )}
-                  {badgeLabel && (
-                    <span className="text-xs text-muted-foreground">
-                      {badgeLabel}
-                    </span>
-                  )}
-                </div>
-              )}
             </div>
             <Dialog.Close
               render={<button type="button" />}
@@ -159,111 +141,121 @@ export default function SubjectDetailPanel({
             </div>
           ) : detail ? (
             <div className="flex flex-col gap-4">
-              <DetailField
-                label={SUBJECT_DETAIL_PANEL.fields.dni}
-                value={detail.dni}
-              />
-              <DetailField
-                label={SUBJECT_DETAIL_PANEL.fields.sex}
-                value={
-                  detail.sex === "male"
-                    ? SUBJECT_DETAIL_PANEL.fields.male
-                    : SUBJECT_DETAIL_PANEL.fields.female
-                }
-              />
-              <DetailField
-                label={SUBJECT_DETAIL_PANEL.fields.birthDate}
-                value={formatDate(detail.birth_date)}
-              />
-              <DetailField
-                label={SUBJECT_DETAIL_PANEL.fields.age}
-                value={formatAgeMonths(
-                  ageInMonths(detail.birth_date, argentineToday(now)),
-                )}
-              />
-              <DetailField
-                label={SUBJECT_DETAIL_PANEL.fields.isRural}
-                value={
-                  detail.is_rural
-                    ? SUBJECT_DETAIL_PANEL.fields.yes
-                    : SUBJECT_DETAIL_PANEL.fields.no
-                }
-              />
-              <DetailField
-                label={SUBJECT_DETAIL_PANEL.fields.isIndigenous}
-                value={
-                  detail.is_indigenous
-                    ? SUBJECT_DETAIL_PANEL.fields.yes
-                    : SUBJECT_DETAIL_PANEL.fields.no
-                }
-              />
-              <div className="flex flex-col gap-1">
-                <span className="text-xs text-muted-foreground">
-                  {SUBJECT_DETAIL_PANEL.latestMeasurement.label}
-                </span>
-                {measurement ? (
-                  <div className="overflow-hidden rounded-lg border border-border">
-                    <table className="w-full text-sm">
-                      <tbody className="divide-y divide-border">
-                        <tr>
-                          <td className="px-3 py-2 text-muted-foreground">
-                            {SUBJECT_DETAIL_PANEL.latestMeasurement.date}
-                          </td>
-                          <td className="px-3 py-2 text-right font-medium">
-                            {formatTimestampDate(measurement.measured_at)}
-                          </td>
-                        </tr>
-                        {establishment && (
-                          <tr>
-                            <td className="px-3 py-2 text-muted-foreground">
-                              {
-                                SUBJECT_DETAIL_PANEL.latestMeasurement
-                                  .establishment
-                              }
-                            </td>
-                            <td className="px-3 py-2 text-right">
-                              <span className="font-medium">
-                                {establishment.name}
-                              </span>
-                              <span className="block text-xs text-muted-foreground">
-                                {establishment.city}, {establishment.province}
-                              </span>
-                            </td>
-                          </tr>
-                        )}
-                        <tr>
-                          <td className="px-3 py-2 text-muted-foreground">
-                            {SUBJECT_DETAIL_PANEL.latestMeasurement.weight}
-                          </td>
-                          <td className="px-3 py-2 text-right font-medium">
-                            {measurement.weight_kg} kg
-                          </td>
-                        </tr>
-                        <tr>
-                          <td className="px-3 py-2 text-muted-foreground">
-                            {SUBJECT_DETAIL_PANEL.latestMeasurement.height}
-                          </td>
-                          <td className="px-3 py-2 text-right font-medium">
-                            {measurement.height_cm} cm
-                          </td>
-                        </tr>
-                        <tr>
-                          <td className="px-3 py-2 text-muted-foreground">
-                            {SUBJECT_DETAIL_PANEL.latestMeasurement.bmi}
-                          </td>
-                          <td className="px-3 py-2 text-right font-medium">
-                            {measurement.bmi}
-                          </td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                ) : (
-                  <span className="text-sm text-muted-foreground">
-                    {EMPTY_VALUE}
-                  </span>
-                )}
+              <div className="grid grid-cols-2 gap-4">
+                <DetailField
+                  label={SUBJECT_DETAIL_PANEL.fields.dni}
+                  value={detail.dni}
+                />
+                <DetailField
+                  label={SUBJECT_DETAIL_PANEL.fields.sex}
+                  value={
+                    detail.sex === "male"
+                      ? SUBJECT_DETAIL_PANEL.fields.male
+                      : SUBJECT_DETAIL_PANEL.fields.female
+                  }
+                />
+                <DetailField
+                  label={SUBJECT_DETAIL_PANEL.fields.birthDate}
+                  value={formatDate(detail.birth_date)}
+                />
+                <DetailField
+                  label={SUBJECT_DETAIL_PANEL.fields.age}
+                  value={formatAgeMonths(
+                    ageInMonths(detail.birth_date, argentineToday(now)),
+                  )}
+                />
+                <DetailField
+                  label={SUBJECT_DETAIL_PANEL.fields.isRural}
+                  value={
+                    detail.is_rural
+                      ? SUBJECT_DETAIL_PANEL.fields.yes
+                      : SUBJECT_DETAIL_PANEL.fields.no
+                  }
+                />
+                <DetailField
+                  label={SUBJECT_DETAIL_PANEL.fields.isIndigenous}
+                  value={
+                    detail.is_indigenous
+                      ? SUBJECT_DETAIL_PANEL.fields.yes
+                      : SUBJECT_DETAIL_PANEL.fields.no
+                  }
+                />
               </div>
+
+              <Separator />
+
+              <section
+                aria-label={SUBJECT_DETAIL_PANEL.latestMeasurement.label}
+                className="flex flex-col gap-3"
+              >
+                <div>
+                  <h2 className="text-sm font-medium">
+                    {SUBJECT_DETAIL_PANEL.latestMeasurement.label}
+                  </h2>
+                  {badgeLabel && (
+                    <span className="text-xs text-muted-foreground">
+                      {badgeLabel}
+                    </span>
+                  )}
+                </div>
+                {measurement ? (
+                  <>
+                    <span className="text-sm">
+                      {formatTimestampDate(measurement.measured_at)}
+                    </span>
+                    <div className="grid grid-cols-3 gap-2">
+                      <DetailField
+                        label={SUBJECT_DETAIL_PANEL.latestMeasurement.weight}
+                        value={`${measurement.weight_kg} kg`}
+                      />
+                      <DetailField
+                        label={SUBJECT_DETAIL_PANEL.latestMeasurement.height}
+                        value={`${measurement.height_cm} cm`}
+                      />
+                      <DetailField
+                        label={SUBJECT_DETAIL_PANEL.latestMeasurement.bmi}
+                        value={measurement.bmi}
+                      />
+                    </div>
+                    <MeasurementAssessmentList
+                      alerts={measurement.alerts}
+                      assessments={measurement.assessments}
+                    />
+                    {establishment && (
+                      <DetailField
+                        label={
+                          SUBJECT_DETAIL_PANEL.latestMeasurement.establishment
+                        }
+                        value={
+                          <>
+                            {establishment.name}
+                            <span className="block text-xs text-muted-foreground">
+                              {establishment.city}, {establishment.province}
+                            </span>
+                          </>
+                        }
+                      />
+                    )}
+                    {measurement.observation?.trim() && (
+                      <DetailField
+                        label={
+                          SUBJECT_DETAIL_PANEL.latestMeasurement.observation
+                        }
+                        value={
+                          <MeasurementObservation
+                            observation={measurement.observation}
+                            compact={false}
+                          />
+                        }
+                      />
+                    )}
+                  </>
+                ) : (
+                  <div>
+                    <AlertBadgeList alerts={[]} hasMeasurement={false} />
+                  </div>
+                )}
+              </section>
             </div>
           ) : null}
         </Dialog.Popup>

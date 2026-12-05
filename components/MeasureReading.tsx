@@ -8,12 +8,23 @@ import {
   ASSESSMENT_COPY,
   assessmentClassificationLabel,
 } from "@/constants/measurements";
+import { cn } from "@/lib/utils";
 import type {
+  AssessmentFields,
   AssessmentIndicator,
-  MeasurementListItem,
 } from "@/types/measurement";
 
-export type Measure = "weight" | "height" | "bmi";
+type Reading = AssessmentFields & {
+  weight_kg: number;
+  height_cm: number;
+  bmi: number;
+};
+
+// Long labels wrap inside a narrow phone column instead of overflowing it.
+const WRAP_CLASS = "max-w-full !whitespace-normal !rounded-md text-left";
+
+export const MEASURES = ["weight", "height", "bmi"] as const;
+export type Measure = (typeof MEASURES)[number];
 
 // The indicators that read each measured value; age decides which one applies.
 const INDICATORS: Record<Measure, AssessmentIndicator[]> = {
@@ -27,7 +38,7 @@ export default function MeasureReading({
   measurement,
   measure,
 }: {
-  measurement: MeasurementListItem;
+  measurement: Reading;
   measure: Measure;
 }) {
   const value = {
@@ -49,7 +60,7 @@ function Result({
   measurement: { assessments, alerts },
   measure,
 }: {
-  measurement: MeasurementListItem;
+  measurement: Reading;
   measure: Measure;
 }) {
   // An API without assessments only reports BMI alerts.
@@ -75,7 +86,7 @@ function Result({
     <>
       <AlertBadge
         label={label}
-        className={SEVERITY_BADGE_CLASS[row.alert.severity]}
+        className={cn(SEVERITY_BADGE_CLASS[row.alert.severity], WRAP_CLASS)}
       />
       <span className="sr-only">
         {ASSESSMENT_COPY.severity[row.alert.severity]}

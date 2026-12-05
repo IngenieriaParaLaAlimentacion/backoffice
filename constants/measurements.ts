@@ -88,6 +88,11 @@ export const ALERT_TYPE_LABELS: Record<AlertType, string> = {
   obese: "Obesidad",
   severe_underweight: "Bajo peso severo",
   underweight: "Bajo peso",
+  overweight_risk: "Posible riesgo de sobrepeso",
+  severely_stunted: "Baja talla severa",
+  stunted: "Baja talla",
+  severely_low_weight_for_age: "Bajo peso severo para la edad",
+  low_weight_for_age: "Bajo peso para la edad",
 };
 
 export const NUTRITIONAL_STATUS_LABELS: Record<NutritionalStatus, string> = {

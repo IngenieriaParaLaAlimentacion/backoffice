@@ -3,7 +3,7 @@ import MeasurementEvolutionChart from "@/components/MeasurementEvolutionChart";
 import { MEASUREMENTS_PAGE } from "@/constants/measurements";
 import { formatTimestamp } from "@/lib/format";
 import type { SubjectEvolutionResponse } from "@/types/measurement";
-import MeasurementObservation from "./MeasurementObservation";
+import MeasurementObservation from "@/components/MeasurementObservation";
 
 /** The evolution chart and, with several measurements, each one, newest first. */
 export default function MeasurementHistory({
