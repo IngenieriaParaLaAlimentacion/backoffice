@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import MeasurementObservation from "./MeasurementObservation";
+import MeasureReading from "./MeasureReading";
+import MeasurementHistory from "./MeasurementHistory";
 import { useAuth } from "@/context/AuthContext";
 import {
   exportMeasurementsAction,
@@ -19,16 +21,11 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
-import MeasurementEvolutionChart from "@/components/MeasurementEvolutionChart";
 import Pagination from "@/components/Pagination";
 import ExportButton from "@/components/listings/ExportButton";
 import ExportError from "@/components/listings/ExportError";
 import { useCsvExport } from "@/hooks/useCsvExport";
 import { EXPORT, EXPORT_FILENAMES } from "@/constants/exports";
-import {
-  SEVERITY_ROW_CLASS,
-  topMeasurementSeverity,
-} from "@/components/AlertBadge";
 import {
   ageInMonths,
   argentineToday,
@@ -40,9 +37,6 @@ import {
 import { useRenderClock } from "@/hooks/useRenderClock";
 import {
   CARD_HOVER_CLASS,
-  ChevronCell,
-  ChevronHeaderCell,
-  RowChevron,
   ROW_HOVER_CLASS,
   rowStateClass,
 } from "@/components/listings/RowAffordance";
@@ -50,7 +44,7 @@ import {
   FilterPanel,
   FiltersToggle,
 } from "@/components/listings/FiltersToggle";
-import { Loader2, RefreshCw, X } from "lucide-react";
+import { ChevronRight, Loader2, RefreshCw, X } from "lucide-react";
 import {
   MAX_AGE,
   MEASUREMENT_SORT_LABELS,
@@ -71,8 +65,18 @@ const PAGE_SIZE = 20;
 
 const FILTER_DEBOUNCE_MS = 300;
 
-// Keep note previews readable without letting a 500-character note dominate the table.
-const OBSERVATION_CELL_CLASS = "min-w-48 max-w-xs px-4 py-3";
+const MEASURES = ["weight", "height", "bmi"] as const;
+
+function subjectSummary({ subject, measured_at }: MeasurementListItem) {
+  const age = formatAgeMonths(
+    ageInMonths(subject.birth_date, argentineToday(new Date(measured_at))),
+  );
+  const sex =
+    subject.sex === "male"
+      ? MEASUREMENTS_PAGE.detail.sexMale
+      : MEASUREMENTS_PAGE.detail.sexFemale;
+  return `${age} · ${sex}`;
+}
 
 const SORT_OPTIONS: { value: MeasurementSortOrder; label: string }[] = (
   Object.keys(MEASUREMENT_SORT_LABELS) as MeasurementSortOrder[]
@@ -347,6 +351,8 @@ export default function AnthropometricMeasurementsPage() {
     setDetailError(null);
   };
 
+  const detailSubject = evolution?.subject ?? selectedMeasurement?.subject;
+
   return (
     <div className="flex flex-1 p-4">
       <Card className="flex-1 min-w-0 p-4 md:p-8 flex flex-col gap-6">
@@ -542,76 +548,65 @@ export default function AnthropometricMeasurementsPage() {
             <div className="hidden overflow-auto max-h-[70vh] rounded-lg border border-border md:block">
               <table className="w-full text-sm">
                 <thead className="sticky top-0 z-10">
-                  <tr className="bg-muted text-muted-foreground text-left [&>th]:sticky [&>th]:top-0">
-                    <th className="px-4 py-3 font-medium">
-                      {MEASUREMENTS_PAGE.columns.weight}
+                  <tr className="bg-muted text-muted-foreground text-left [&>th]:sticky [&>th]:top-0 [&>th]:whitespace-nowrap [&>th]:px-3 [&>th]:py-3 [&>th]:font-medium">
+                    <th>{MEASUREMENTS_PAGE.columns.subject}</th>
+                    {MEASURES.map((measure) => (
+                      <th key={measure}>
+                        {MEASUREMENTS_PAGE.shortColumns[measure]}
+                      </th>
+                    ))}
+                    <th>{MEASUREMENTS_PAGE.columns.dateAndEstablishment}</th>
+                    <th>
+                      <span className="sr-only">
+                        {MEASUREMENTS_PAGE.viewDetail}
+                      </span>
                     </th>
-                    <th className="px-4 py-3 font-medium">
-                      {MEASUREMENTS_PAGE.columns.height}
-                    </th>
-                    <th className="px-4 py-3 font-medium">
-                      {MEASUREMENTS_PAGE.columns.bmi}
-                    </th>
-                    <th className="px-4 py-3 font-medium">
-                      {MEASUREMENTS_PAGE.columns.date}
-                    </th>
-                    <th className="px-4 py-3 font-medium">
-                      {MEASUREMENTS_PAGE.columns.subject}
-                    </th>
-                    <th className="px-4 py-3 font-medium">
-                      {MEASUREMENTS_PAGE.columns.establishment}
-                    </th>
-                    <th className="px-4 py-3 font-medium">
-                      {MEASUREMENTS_PAGE.columns.responsible}
-                    </th>
-                    <th className="px-4 py-3 font-medium">
-                      {MEASUREMENTS_PAGE.columns.alerts}
-                    </th>
-                    <th className="px-4 py-3 font-medium">
-                      {MEASUREMENTS_PAGE.columns.observation}
-                    </th>
-                    <ChevronHeaderCell />
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
                   {measurements.map((m) => {
-                    const severity = topMeasurementSeverity(m);
                     const isSelected = selectedMeasurement?.id === m.id;
                     return (
                       <tr
                         key={m.id}
                         onClick={() => openEvolution(m)}
-                        className={`${ROW_HOVER_CLASS} ${rowStateClass(isSelected, severity ? SEVERITY_ROW_CLASS[severity] : undefined)}`}
+                        className={`${ROW_HOVER_CLASS} ${rowStateClass(isSelected)} [&>td]:px-3 [&>td]:py-3 [&>td]:align-top`}
                       >
-                        <td className="px-4 py-3 font-medium">{m.weight_kg}</td>
-                        <td className="px-4 py-3">{m.height_cm}</td>
-                        <td className="px-4 py-3 text-muted-foreground">
-                          {m.bmi}
-                        </td>
-                        <td className="px-4 py-3">
-                          {formatTimestampDate(m.measured_at)}
-                        </td>
-                        <td className="px-4 py-3">
-                          {m.subject.name} {m.subject.last_name}
-                          <span className="text-muted-foreground">
-                            {" "}
-                            ({m.subject.dni})
+                        <td>
+                          <span className="block font-medium">
+                            {m.subject.name} {m.subject.last_name}
+                          </span>
+                          <span className="block whitespace-nowrap text-xs text-muted-foreground">
+                            {subjectSummary(m)}
                           </span>
                         </td>
-                        <td className="px-4 py-3">{m.establishment.name}</td>
-                        <td className="px-4 py-3 text-muted-foreground">
-                          {m.responsible.name} {m.responsible.last_name}
+                        {MEASURES.map((measure) => (
+                          <td key={measure}>
+                            <MeasureReading measurement={m} measure={measure} />
+                          </td>
+                        ))}
+                        <td>
+                          <span className="block">
+                            {formatTimestampDate(m.measured_at)}
+                          </span>
+                          <span className="block text-xs text-muted-foreground">
+                            {m.establishment.name}
+                          </span>
                         </td>
-                        <td className="px-4 py-3">
-                          <MeasurementAssessmentList
-                            alerts={m.alerts}
-                            assessments={m.assessments}
-                          />
+                        <td className="w-px !align-middle">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="whitespace-nowrap"
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              openEvolution(m);
+                            }}
+                          >
+                            {MEASUREMENTS_PAGE.viewDetail}
+                            <ChevronRight size={14} aria-hidden />
+                          </Button>
                         </td>
-                        <td className={OBSERVATION_CELL_CLASS}>
-                          <MeasurementObservation observation={m.observation} />
-                        </td>
-                        <ChevronCell />
                       </tr>
                     );
                   })}
@@ -625,68 +620,55 @@ export default function AnthropometricMeasurementsPage() {
               className="flex flex-col gap-2 md:hidden"
             >
               {measurements.map((m) => {
-                const severity = topMeasurementSeverity(m);
                 const isSelected = selectedMeasurement?.id === m.id;
                 return (
                   <div
                     key={m.id}
                     role="listitem"
                     onClick={() => openEvolution(m)}
-                    className={`flex flex-col gap-2 rounded-lg border border-border p-3 ${CARD_HOVER_CLASS} ${rowStateClass(isSelected, severity ? SEVERITY_ROW_CLASS[severity] : undefined)}`}
+                    className={`flex flex-col gap-3 rounded-lg border border-border p-3 ${CARD_HOVER_CLASS} ${rowStateClass(isSelected)}`}
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <span className="text-sm font-medium">
-                        {m.subject.name} {m.subject.last_name}
-                        <span className="text-muted-foreground">
-                          {" "}
-                          ({m.subject.dni})
+                      <div className="min-w-0">
+                        <span className="block text-sm font-medium">
+                          {m.subject.name} {m.subject.last_name}
                         </span>
-                      </span>
-                      <span className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs text-muted-foreground">
+                        <span className="block text-xs text-muted-foreground">
+                          {subjectSummary(m)}
+                        </span>
+                      </div>
+                      <span className="shrink-0 text-xs text-muted-foreground">
                         {formatTimestampDate(m.measured_at)}
-                        <RowChevron />
                       </span>
                     </div>
 
-                    <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
-                      <span>
-                        <span className="font-medium text-foreground">
-                          {m.weight_kg}
-                        </span>{" "}
-                        kg
-                      </span>
-                      <span>
-                        <span className="font-medium text-foreground">
-                          {m.height_cm}
-                        </span>{" "}
-                        cm
-                      </span>
-                      <span>
-                        IMC{" "}
-                        <span className="font-medium text-foreground">
-                          {m.bmi}
-                        </span>
-                      </span>
+                    <div className="grid grid-cols-3 gap-2">
+                      {MEASURES.map((measure) => (
+                        <div key={measure} className="min-w-0">
+                          <span className="block text-[11px] text-muted-foreground">
+                            {MEASUREMENTS_PAGE.shortColumns[measure]}
+                          </span>
+                          <MeasureReading measurement={m} measure={measure} />
+                        </div>
+                      ))}
                     </div>
 
                     <div className="text-xs text-muted-foreground">
-                      {m.establishment.name} · {m.responsible.name}{" "}
-                      {m.responsible.last_name}
+                      {m.establishment.name}
                     </div>
 
-                    <div className="w-fit">
-                      <MeasurementAssessmentList
-                        alerts={m.alerts}
-                        assessments={m.assessments}
-                      />
-                    </div>
-
-                    <div className="flex min-w-0 flex-col gap-1 text-xs">
-                      <span className="text-muted-foreground">
-                        {MEASUREMENTS_PAGE.columns.observation}
-                      </span>
-                      <MeasurementObservation observation={m.observation} />
-                    </div>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="w-full"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        openEvolution(m);
+                      }}
+                    >
+                      {MEASUREMENTS_PAGE.viewDetail}
+                      <ChevronRight size={14} aria-hidden />
+                    </Button>
                   </div>
                 );
               })}
@@ -730,6 +712,41 @@ export default function AnthropometricMeasurementsPage() {
             <Separator />
 
             {selectedMeasurement && (
+              <div className="grid grid-cols-2 gap-4">
+                <DetailField
+                  label={MEASUREMENTS_PAGE.detail.dni}
+                  value={detailSubject?.dni}
+                />
+                <DetailField
+                  label={MEASUREMENTS_PAGE.detail.sex}
+                  value={
+                    detailSubject?.sex === "male"
+                      ? MEASUREMENTS_PAGE.detail.sexMale
+                      : MEASUREMENTS_PAGE.detail.sexFemale
+                  }
+                />
+                <DetailField
+                  label={MEASUREMENTS_PAGE.detail.birthDate}
+                  value={formatDate(detailSubject!.birth_date)}
+                />
+                <DetailField
+                  label={MEASUREMENTS_PAGE.detail.age}
+                  value={formatAgeMonths(
+                    ageInMonths(detailSubject!.birth_date, argentineToday(now)),
+                  )}
+                />
+                {evolution && (
+                  <DetailField
+                    label={MEASUREMENTS_PAGE.detail.measurementsCount}
+                    value={evolution.points.length}
+                  />
+                )}
+              </div>
+            )}
+
+            <Separator />
+
+            {selectedMeasurement && (
               <section
                 aria-label={MEASUREMENTS_PAGE.detail.selectedMeasurement}
                 className="flex flex-col gap-2"
@@ -761,11 +778,26 @@ export default function AnthropometricMeasurementsPage() {
                   alerts={selectedMeasurement.alerts}
                   assessments={selectedMeasurement.assessments}
                 />
-                {selectedMeasurement.observation?.trim() && (
-                  <MeasurementObservation
-                    observation={selectedMeasurement.observation}
-                    compact={false}
+                <div className="grid grid-cols-2 gap-2">
+                  <DetailField
+                    label={MEASUREMENTS_PAGE.columns.establishment}
+                    value={selectedMeasurement.establishment.name}
                   />
+                  <DetailField
+                    label={MEASUREMENTS_PAGE.columns.responsible}
+                    value={`${selectedMeasurement.responsible.name} ${selectedMeasurement.responsible.last_name}`}
+                  />
+                </div>
+                {selectedMeasurement.observation?.trim() && (
+                  <div className="flex min-w-0 flex-col gap-1 text-sm">
+                    <span className="text-xs text-muted-foreground">
+                      {MEASUREMENTS_PAGE.columns.observation}
+                    </span>
+                    <MeasurementObservation
+                      observation={selectedMeasurement.observation}
+                      compact={false}
+                    />
+                  </div>
                 )}
               </section>
             )}
@@ -782,114 +814,10 @@ export default function AnthropometricMeasurementsPage() {
                 {detailError}
               </div>
             ) : evolution ? (
-              <div className="flex flex-col gap-4">
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <DetailField
-                    label={MEASUREMENTS_PAGE.detail.dni}
-                    value={evolution.subject.dni}
-                  />
-                  <DetailField
-                    label={MEASUREMENTS_PAGE.detail.sex}
-                    value={
-                      evolution.subject.sex === "male"
-                        ? MEASUREMENTS_PAGE.detail.sexMale
-                        : MEASUREMENTS_PAGE.detail.sexFemale
-                    }
-                  />
-                  <DetailField
-                    label={MEASUREMENTS_PAGE.detail.birthDate}
-                    value={formatDate(evolution.subject.birth_date)}
-                  />
-                  <DetailField
-                    label={MEASUREMENTS_PAGE.detail.age}
-                    value={formatAgeMonths(
-                      ageInMonths(
-                        evolution.subject.birth_date,
-                        argentineToday(now),
-                      ),
-                    )}
-                  />
-                  <DetailField
-                    label={MEASUREMENTS_PAGE.detail.measurementsCount}
-                    value={evolution.points.length}
-                  />
-                </div>
-
+              <>
                 <Separator />
-
-                <section
-                  aria-label={MEASUREMENTS_PAGE.detail.chartTitle}
-                  className="flex flex-col gap-2"
-                >
-                  <span className="text-sm font-medium">
-                    {MEASUREMENTS_PAGE.detail.chartTitle}
-                  </span>
-                  <MeasurementEvolutionChart points={evolution.points} />
-                </section>
-
-                {evolution.points.some(
-                  ({ assessments }) => assessments != null,
-                ) && (
-                  <section className="flex flex-col gap-2">
-                    <h2 className="text-sm font-medium">
-                      {MEASUREMENTS_PAGE.detail.assessmentsTitle}
-                    </h2>
-                    <ol className="space-y-3">
-                      {evolution.points.map((point, index) => (
-                        <li
-                          key={point.id ?? `${point.measured_at}-${index}`}
-                          className="space-y-1"
-                        >
-                          <time
-                            className="text-xs text-muted-foreground"
-                            dateTime={point.measured_at}
-                          >
-                            {formatTimestamp(point.measured_at)}
-                          </time>
-                          <MeasurementAssessmentList
-                            alerts={point.alerts}
-                            assessments={point.assessments}
-                          />
-                        </li>
-                      ))}
-                    </ol>
-                  </section>
-                )}
-
-                <section
-                  aria-label={MEASUREMENTS_PAGE.detail.observationsTitle}
-                  className="flex flex-col gap-3"
-                >
-                  <h2 className="text-sm font-medium">
-                    {MEASUREMENTS_PAGE.detail.observationsTitle}
-                  </h2>
-                  {evolution.points.some((point) =>
-                    point.observation?.trim(),
-                  ) ? (
-                    evolution.points
-                      .filter((point) => point.observation?.trim())
-                      .map((point, index) => (
-                        <div
-                          key={point.id ?? `${point.measured_at}-${index}`}
-                          className="flex min-w-0 flex-col gap-1 text-sm"
-                        >
-                          <span className="text-xs text-muted-foreground">
-                            {formatTimestampDate(point.measured_at)}
-                          </span>
-                          <MeasurementObservation
-                            observation={point.observation}
-                            compact={false}
-                          />
-                        </div>
-                      ))
-                  ) : (
-                    <MeasurementObservation
-                      observation={null}
-                      compact={false}
-                    />
-                  )}
-                </section>
-              </div>
+                <MeasurementHistory points={evolution.points} />
+              </>
             ) : null}
           </Dialog.Popup>
         </Dialog.Portal>

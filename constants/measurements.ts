@@ -27,6 +27,8 @@ export const MEASUREMENTS_PAGE = {
   noMeasurements: "No hay mediciones",
   listLabel: "Mediciones",
   noObservation: NOT_AVAILABLE,
+  viewDetail: "Ver detalle",
+  shortColumns: { weight: "Peso", height: "Talla", bmi: "IMC" },
   minAgeGreaterThanMaxError: "La edad mínima no puede ser mayor que la máxima.",
   invalidAgeError: `La edad debe ser un número entero entre ${MIN_AGE} y ${MAX_AGE}.`,
   measuredFromAfterToError:
@@ -46,8 +48,9 @@ export const MEASUREMENTS_PAGE = {
   columns: {
     weight: "Peso (kg)",
     height: "Talla (cm)",
-    bmi: "IMC registrado",
+    bmi: "IMC",
     date: "Fecha",
+    dateAndEstablishment: "Fecha y comedor",
     subject: "Sujeto",
     establishment: "Comedor",
     responsible: "Responsable",
@@ -65,8 +68,7 @@ export const MEASUREMENTS_PAGE = {
     measurementsCount: "Mediciones",
     chartTitle: "Evolución de peso y talla",
     selectedMeasurement: "Medición seleccionada",
-    assessmentsTitle: "Evaluación por medición",
-    observationsTitle: "Observaciones del relevamiento",
+    historyTitle: "Historial de mediciones",
   },
 } as const;
 

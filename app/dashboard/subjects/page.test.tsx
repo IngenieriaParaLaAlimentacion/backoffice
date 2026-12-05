@@ -58,11 +58,11 @@ it("shows current age and elapsed latest measurement in the table and cards", as
     within(table).getByRole("columnheader", { name: "Edad" }),
   ).toBeInTheDocument();
   const row = within(table).getAllByRole("row")[1];
-  expect(within(row).getByText("18 a 6 m")).toBeInTheDocument();
+  expect(within(row).getByText("18a 6m")).toBeInTheDocument();
   expect(within(row).getByText("28/07/2026")).toBeInTheDocument();
   expect(within(row).getByText("hace 3 meses")).toBeInTheDocument();
   const card = screen.getByRole("button", { name: /Ana García/ });
-  expect(within(card).getByText("Edad: 18 a 6 m")).toBeInTheDocument();
+  expect(within(card).getByText("Edad: 18a 6m")).toBeInTheDocument();
   expect(within(card).getByText("28/07/2026")).toBeInTheDocument();
   expect(within(card).getByText("hace 3 meses")).toBeInTheDocument();
   expect(
@@ -115,7 +115,7 @@ it("shows placeholders for invalid demographics and readings on future days", as
   await renderWithProviders(<Page />);
   const rows = within(await screen.findByRole("table")).getAllByRole("row");
   expect(within(rows[1]).getAllByText("—")).toHaveLength(2);
-  expect(within(rows[2]).getByText("0 m")).toBeInTheDocument();
+  expect(within(rows[2]).getByText("0m")).toBeInTheDocument();
   expect(within(rows[2]).getByText("—")).toBeInTheDocument();
 });
 
@@ -137,7 +137,7 @@ it("opens the shared detail panel with current age", async () => {
   );
   const dialog = await screen.findByRole("dialog");
   const label = await within(dialog).findByText("Edad");
-  expect(label.parentElement).toHaveTextContent("18 a 6 m");
+  expect(label.parentElement).toHaveTextContent("18a 6m");
 });
 
 it("saves the six-column CSV supplied by the server", async () => {

@@ -34,13 +34,13 @@ it("shows current demographic age and refreshes it on focus", async () => {
   );
   const dialog = await screen.findByRole("dialog");
   const ageField = await within(dialog).findByText("Edad");
-  expect(ageField.parentElement).toHaveTextContent("18 a 5 m");
+  expect(ageField.parentElement).toHaveTextContent("18a 5m");
   expect(within(dialog).getByText("28/04/2008")).toBeInTheDocument();
   vi.setSystemTime(new Date("2026-10-28T03:01:00Z"));
   act(() => {
     window.dispatchEvent(new Event("focus"));
   });
-  expect(ageField.parentElement).toHaveTextContent("18 a 6 m");
+  expect(ageField.parentElement).toHaveTextContent("18a 6m");
 });
 
 const scopedMeasurement = {
@@ -95,7 +95,7 @@ it("keeps current age and scoped assessments when opened from an establishment",
   );
   const dialog = await screen.findByRole("dialog");
   const ageField = await within(dialog).findByText("Edad");
-  expect(ageField.parentElement).toHaveTextContent("18 a 6 m");
+  expect(ageField.parentElement).toHaveTextContent("18a 6m");
   expect(
     within(dialog).getByText("Último relevamiento en este comedor"),
   ).toBeInTheDocument();
