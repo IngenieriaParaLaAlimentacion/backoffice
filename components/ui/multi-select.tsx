@@ -23,12 +23,17 @@ export function MultiSelect<T extends string>({
   onToggle,
   placeholder = "Seleccionar",
   className = "",
+  id,
+  labelId,
 }: {
   options: MultiSelectOption<T>[];
   selected: T[];
   onToggle: (value: T) => void;
   placeholder?: string;
   className?: string;
+  id?: string;
+  /** Id of the visible label; the trigger is named by it and its selection. */
+  labelId?: string;
 }) {
   const [open, setOpen] = useState(false);
   const containerRef = useDismissOnOutside(open, () => setOpen(false));
@@ -46,6 +51,8 @@ export function MultiSelect<T extends string>({
     <div ref={containerRef} className={`relative ${className}`}>
       <button
         type="button"
+        id={id}
+        aria-labelledby={id && labelId ? `${labelId} ${id}` : undefined}
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="listbox"
         aria-expanded={open}

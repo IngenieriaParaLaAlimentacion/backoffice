@@ -148,7 +148,10 @@ function EstablishmentAccessRequestsContent() {
 
         <div className="flex flex-wrap items-end gap-3">
           <div className="flex w-full flex-col gap-1 sm:w-auto">
-            <label className="text-xs text-muted-foreground">
+            <label
+              htmlFor="access-requests-searchLabel"
+              className="text-xs text-muted-foreground"
+            >
               {ESTABLISHMENT_ACCESS_REQUESTS_PAGE.searchLabel}
             </label>
             <div className="relative w-full sm:w-72">
@@ -157,6 +160,7 @@ function EstablishmentAccessRequestsContent() {
                 size={16}
               />
               <Input
+                id="access-requests-searchLabel"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder={
