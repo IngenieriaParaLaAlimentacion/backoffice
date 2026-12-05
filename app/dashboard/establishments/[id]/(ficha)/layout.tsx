@@ -77,6 +77,15 @@ export default function EstablishmentLayout({
       active.offsetLeft - (bar.clientWidth - active.offsetWidth) / 2;
   }, [pathname, dashboard]);
 
+  // The tab content only mounts once the dashboard arrives, and the router then
+  // scrolls the page down to it. Opening a comedor starts at its header.
+  const rootRef = useRef<HTMLDivElement>(null);
+  const loadedId = dashboard?.establishment.id;
+  useEffect(() => {
+    const scroller = rootRef.current?.closest("main");
+    if (loadedId && scroller) scroller.scrollTop = 0;
+  }, [loadedId]);
+
   // 404 (the comedor does not exist) is a different situation from the empty
   // state (it exists but has no measurements) and renders differently.
   if (notFound) {
@@ -136,7 +145,7 @@ export default function EstablishmentLayout({
   ];
 
   return (
-    <div className="flex flex-1 p-4">
+    <div ref={rootRef} className="flex flex-1 p-4">
       {/* `min-w-0` lets the card shrink to the viewport: as a flex item it
           otherwise grows to its widest child, and its `overflow-hidden`
           clipped the tab bar instead of letting it scroll. */}
@@ -167,8 +176,11 @@ export default function EstablishmentLayout({
               metrics={dashboard.metrics}
             />
 
-            {dashboard.has_data && (
-              <EstablishmentAlertBanner alertStatus={dashboard.alert_status} />
+            {(dashboard.has_data || dashboard.assessment_summary != null) && (
+              <EstablishmentAlertBanner
+                alertStatus={dashboard.alert_status}
+                assessmentSummary={dashboard.assessment_summary}
+              />
             )}
 
             <Separator />

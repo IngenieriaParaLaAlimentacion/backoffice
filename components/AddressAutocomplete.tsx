@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { geoLocationProvider, PlaceDetails } from "@/lib/geo";
 
 type AddressAutocompleteProps = {
@@ -19,6 +19,7 @@ export default function AddressAutocomplete({
   onInvalidate,
 }: AddressAutocompleteProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const labelId = useId();
   const [providerError, setProviderError] = useState<string | null>(null);
 
   const onSelectRef = useRef(onSelect);
@@ -60,12 +61,17 @@ export default function AddressAutocomplete({
   const displayedError = providerError ?? error;
 
   return (
-    <div className="flex flex-col gap-1">
+    // The provider mounts its own control, so the label names the group around it.
+    <div
+      role={label ? "group" : undefined}
+      aria-labelledby={label ? labelId : undefined}
+      className="flex flex-col gap-1"
+    >
       {label && (
-        <label className="text-sm font-medium text-foreground">
+        <span id={labelId} className="text-sm font-medium text-foreground">
           {label}
           {required && <span className="text-destructive ml-0.5">*</span>}
-        </label>
+        </span>
       )}
       <div ref={containerRef} />
       {displayedError && (

@@ -144,10 +144,14 @@ export default function EstablishmentStockList({
 
       <div className="flex flex-wrap items-end gap-3">
         <div className="flex w-full flex-col gap-1 sm:w-auto">
-          <label className="text-xs text-muted-foreground">
+          <label
+            htmlFor="stock-categoryLabel"
+            className="text-xs text-muted-foreground"
+          >
             {COPY.categoryLabel}
           </label>
           <select
+            id="stock-categoryLabel"
             value={categoryId}
             onChange={(e) => setCategoryId(e.target.value)}
             className={`${SELECT_CLASS} w-full sm:w-56`}
@@ -162,10 +166,14 @@ export default function EstablishmentStockList({
         </div>
 
         <div className="flex w-full flex-col gap-1 sm:w-auto">
-          <label className="text-xs text-muted-foreground">
+          <label
+            htmlFor="stock-sortLabel"
+            className="text-xs text-muted-foreground"
+          >
             {COPY.sortLabel}
           </label>
           <select
+            id="stock-sortLabel"
             value={sortOrder}
             onChange={(e) => setSortOrder(e.target.value as FoodStockSortOrder)}
             className={`${SELECT_CLASS} w-full sm:w-56`}

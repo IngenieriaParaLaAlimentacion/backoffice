@@ -318,7 +318,10 @@ export default function EstablishmentRequestReviewPanel({
 
               {pendingAction === "reject" && (
                 <div className="flex flex-col gap-1">
-                  <label className="text-sm font-medium text-foreground">
+                  <label
+                    htmlFor="reject-reason"
+                    className="text-sm font-medium text-foreground"
+                  >
                     {ESTABLISHMENT_REQUEST_REVIEW_PANEL.rejectReasonLabel}
                     <span className="text-muted-foreground font-normal">
                       {" "}
@@ -326,6 +329,7 @@ export default function EstablishmentRequestReviewPanel({
                     </span>
                   </label>
                   <textarea
+                    id="reject-reason"
                     value={rejectReason}
                     onChange={(e) => setRejectReason(e.target.value)}
                     placeholder={

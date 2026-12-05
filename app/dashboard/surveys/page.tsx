@@ -167,10 +167,14 @@ export default function SurveysPage() {
 
         <div className="flex flex-wrap items-end gap-3">
           <div className="flex w-full flex-col gap-1 sm:w-auto">
-            <label className="text-xs text-muted-foreground">
+            <label
+              htmlFor="surveys-searchPlaceholder"
+              className="text-xs text-muted-foreground"
+            >
               {SURVEYS_PAGE.searchPlaceholder}
             </label>
             <Input
+              id="surveys-searchPlaceholder"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={SURVEYS_PAGE.searchPlaceholder}
@@ -179,10 +183,14 @@ export default function SurveysPage() {
           </div>
 
           <div className="flex w-full flex-col gap-1 sm:w-auto">
-            <label className="text-xs text-muted-foreground">
+            <label
+              htmlFor="surveys-targetFilterLabel"
+              className="text-xs text-muted-foreground"
+            >
               {SURVEYS_PAGE.targetFilterLabel}
             </label>
             <select
+              id="surveys-targetFilterLabel"
               value={responseTarget}
               onChange={(e) =>
                 setResponseTarget(e.target.value as ResponseTargetFilter)

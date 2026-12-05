@@ -71,13 +71,19 @@ export default function EstablishmentFieldWorkersList({
 
       <div className="flex flex-wrap items-end gap-3">
         <div className="flex w-full flex-col gap-1 sm:w-auto">
-          <label className="text-xs text-muted-foreground">{COPY.search}</label>
+          <label
+            htmlFor="field-workers-search"
+            className="text-xs text-muted-foreground"
+          >
+            {COPY.search}
+          </label>
           <div className="relative w-full sm:w-64">
             <Search
               className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
               size={16}
             />
             <Input
+              id="field-workers-search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={COPY.fieldWorkersSearchPlaceholder}
@@ -87,10 +93,16 @@ export default function EstablishmentFieldWorkersList({
         </div>
 
         <div className="flex w-full flex-col gap-1 sm:w-auto">
-          <label className="text-xs text-muted-foreground">
+          <label
+            id="field-workers-status-label"
+            htmlFor="field-workers-status"
+            className="text-xs text-muted-foreground"
+          >
             {COPY.relationStatus}
           </label>
           <MultiSelect
+            id="field-workers-status"
+            labelId="field-workers-status-label"
             options={RELATION_STATUS_OPTIONS}
             selected={relationStatus}
             onToggle={toggleRelationStatus}

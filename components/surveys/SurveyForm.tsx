@@ -103,11 +103,12 @@ export default function SurveyForm({
 
       {/* --- Name --- */}
       <div className="flex flex-col gap-1 max-w-md">
-        <label className="text-sm font-medium">
+        <label htmlFor="survey-name" className="text-sm font-medium">
           {SURVEY_FORM.nameLabel}
           <span className="text-destructive ml-0.5">*</span>
         </label>
         <Input
+          id="survey-name"
           {...register("name")}
           placeholder={SURVEY_FORM.namePlaceholder}
         />
@@ -118,10 +119,11 @@ export default function SurveyForm({
 
       {/* --- Description --- */}
       <div className="flex flex-col gap-1 max-w-md">
-        <label className="text-sm font-medium">
+        <label htmlFor="survey-description" className="text-sm font-medium">
           {SURVEY_FORM.descriptionLabel}
         </label>
         <textarea
+          id="survey-description"
           {...register("description")}
           placeholder={SURVEY_FORM.descriptionPlaceholder}
           rows={3}

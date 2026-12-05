@@ -1,5 +1,10 @@
 import { NOT_AVAILABLE } from "@/constants/common";
-import { MeasurementSortOrder } from "@/types/measurement";
+import type {
+  AlertType,
+  AssessmentIndicator,
+  NutritionalStatus,
+  MeasurementSortOrder,
+} from "@/types/measurement";
 
 export const MEASUREMENT_SORT_LABELS: Record<MeasurementSortOrder, string> = {
   date_desc: "Fecha (más reciente)",
@@ -22,6 +27,8 @@ export const MEASUREMENTS_PAGE = {
   noMeasurements: "No hay mediciones",
   listLabel: "Mediciones",
   noObservation: NOT_AVAILABLE,
+  viewDetail: "Ver detalle",
+  shortColumns: { weight: "Peso", height: "Talla", bmi: "IMC" },
   minAgeGreaterThanMaxError: "La edad mínima no puede ser mayor que la máxima.",
   invalidAgeError: `La edad debe ser un número entero entre ${MIN_AGE} y ${MAX_AGE}.`,
   measuredFromAfterToError:
@@ -43,22 +50,89 @@ export const MEASUREMENTS_PAGE = {
     height: "Talla (cm)",
     bmi: "IMC",
     date: "Fecha",
+    dateAndEstablishment: "Fecha y comedor",
     subject: "Sujeto",
     establishment: "Comedor",
     responsible: "Responsable",
-    alerts: "Alertas",
+    alerts: "Evaluación",
     observation: "Observación",
   },
   evolutionDefaultTitle: "Evolución",
   detail: {
     dni: "Documento de identidad",
     sex: "Sexo",
-    sexMale: "Masculino",
-    sexFemale: "Femenino",
     birthDate: "Fecha de nacimiento",
     age: "Edad",
     measurementsCount: "Mediciones",
     chartTitle: "Evolución de peso y talla",
-    observationsTitle: "Observaciones del relevamiento",
+    selectedMeasurement: "Medición seleccionada",
+    historyTitle: "Historial de mediciones",
   },
 } as const;
+
+export const ASSESSMENT_INDICATOR_LABELS: Record<AssessmentIndicator, string> =
+  {
+    length_for_age: "Longitud para la edad",
+    weight_for_age: "Peso para la edad",
+    bmi_for_age: "IMC para la edad",
+    height_for_age: "Talla para la edad",
+    adult_bmi: "IMC adulto",
+  };
+
+export const ALERT_TYPE_LABELS: Record<AlertType, string> = {
+  severely_wasted: "Emaciación severa",
+  wasted: "Emaciación",
+  overweight: "Sobrepeso",
+  obese: "Obesidad",
+  severe_underweight: "Bajo peso severo",
+  underweight: "Bajo peso",
+  overweight_risk: "Posible riesgo de sobrepeso",
+  severely_stunted: "Baja talla severa",
+  stunted: "Baja talla",
+  severely_low_weight_for_age: "Bajo peso severo para la edad",
+  low_weight_for_age: "Bajo peso para la edad",
+};
+
+export const NUTRITIONAL_STATUS_LABELS: Record<NutritionalStatus, string> = {
+  ...ALERT_TYPE_LABELS,
+  normal: "Normal",
+};
+
+const CLASSIFICATION_LABELS = new Map(
+  Object.entries({
+    ...NUTRITIONAL_STATUS_LABELS,
+    low: "Bajo",
+    high: "Alto",
+  }),
+);
+
+// The API joins the names a code takes at different ages with this.
+const ALTERNATIVE_LABELS_SEPARATOR = " / ";
+
+export function assessmentClassificationLabel(
+  code: string,
+  label?: string | null,
+) {
+  const known = CLASSIFICATION_LABELS.get(code);
+  // One name is enough where the code has one of our own.
+  if (label?.includes(ALTERNATIVE_LABELS_SEPARATOR) && known) return known;
+  return label ?? known ?? code.replaceAll("_", " ");
+}
+
+export const ASSESSMENT_COPY = {
+  indicatorFilter: "Indicador",
+  classificationFilter: "Clasificación",
+  allIndicators: "Todos los indicadores",
+  allClassifications: "Todas las clasificaciones",
+  empty: "Sin resultados de evaluación",
+  status: {
+    insufficient_data: "Sin datos suficientes",
+    not_applicable: "No aplica",
+  },
+  severity: {
+    critical: "Alerta crítica",
+    high: "Alerta alta",
+    medium: "Alerta media",
+  },
+  score: (value: string) => `Z ${value}`,
+};

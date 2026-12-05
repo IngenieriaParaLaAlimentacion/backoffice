@@ -1,3 +1,4 @@
+import type { Sex } from "@/types/subject";
 import { SubjectSortOrder } from "@/types/subject";
 
 export const SUBJECT_SORT_LABELS: Record<SubjectSortOrder, string> = {
@@ -54,18 +55,20 @@ export const SUBJECTS_PAGE = {
     sex: "Sexo",
   },
   columns: {
-    name: "Nombre",
-    document: "Documento",
-    birthDate: "Fecha de nacimiento",
+    subject: "Sujeto",
     age: "Edad",
+    sex: "Sexo",
     lastMeasurement: "Último relevamiento",
+    status: "Estado",
   },
+  dni: "DNI",
+  born: "nac.",
 } as const;
 
 export const SUBJECT_DETAIL_PANEL = {
   title: "Sujeto",
   loadError: "Error al cargar el sujeto",
-  globalScopeLabel: "Último relevamiento (todos los comedores)",
+  globalScopeLabel: "En todos los comedores",
 
   fields: {
     dni: "Documento de identidad",
@@ -83,9 +86,15 @@ export const SUBJECT_DETAIL_PANEL = {
   latestMeasurement: {
     label: "Último relevamiento",
     date: "Fecha",
+    observation: "Observación",
     establishment: "Establecimiento",
     weight: "Peso",
     height: "Talla",
     bmi: "IMC",
   },
 } as const;
+
+export const SEX_LABELS: Record<Sex, string> = {
+  male: SUBJECT_DETAIL_PANEL.fields.male,
+  female: SUBJECT_DETAIL_PANEL.fields.female,
+};

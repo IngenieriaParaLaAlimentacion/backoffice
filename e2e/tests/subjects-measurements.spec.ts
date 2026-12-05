@@ -4,7 +4,7 @@ import { SubjectsMeasurementsPage } from "../pages/subjects-measurements.page";
 import { assertDownload } from "../support/download";
 import { SUBJECTS_EXPORT_ENDPOINT } from "../../constants/api";
 import { EXPORT } from "../../constants/exports";
-import { SUBJECTS_PAGE, SUBJECT_DETAIL_PANEL } from "../../constants/subjects";
+import { SUBJECT_DETAIL_PANEL } from "../../constants/subjects";
 import { MEASUREMENTS_PAGE } from "../../constants/measurements";
 import {
   ageInMonths,
@@ -203,13 +203,11 @@ test.describe("subjects and measurements", () => {
 
     await page.setViewportSize({ width: 390, height: 844 });
     const card = page
-      .getByRole("button")
+      .getByRole("listitem")
       .filter({ hasText: `${subject.name} ${subject.last_name}` })
       .filter({ hasText: String(subject.dni) });
     await expect(card).toBeVisible();
-    await expect(card).toContainText(
-      `${SUBJECTS_PAGE.columns.age}: ${expectedAge}`,
-    );
+    await expect(card).toContainText(expectedAge);
     await expect(card).toContainText(expectedElapsed);
     await card.click();
     const detail = page.getByRole("dialog");

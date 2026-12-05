@@ -324,10 +324,14 @@ export default function ResponsesPage() {
         {/* Filters  */}
         <div className="flex flex-wrap items-end gap-3">
           <div className="flex w-full flex-col gap-1 sm:w-auto">
-            <label className="text-xs text-muted-foreground">
+            <label
+              htmlFor="responses-dateFrom"
+              className="text-xs text-muted-foreground"
+            >
               {RESPONSES_PAGE.filters.dateFrom}
             </label>
             <Input
+              id="responses-dateFrom"
               type="date"
               value={filters.dateFrom}
               onChange={(e) => updateFilter("dateFrom", e.target.value)}
@@ -336,10 +340,14 @@ export default function ResponsesPage() {
           </div>
 
           <div className="flex w-full flex-col gap-1 sm:w-auto">
-            <label className="text-xs text-muted-foreground">
+            <label
+              htmlFor="responses-dateTo"
+              className="text-xs text-muted-foreground"
+            >
               {RESPONSES_PAGE.filters.dateTo}
             </label>
             <Input
+              id="responses-dateTo"
               type="date"
               value={filters.dateTo}
               onChange={(e) => updateFilter("dateTo", e.target.value)}
@@ -353,10 +361,14 @@ export default function ResponsesPage() {
           {isEstablishmentTargeted && (
             <>
               <div className="flex w-full flex-col gap-1 sm:w-auto">
-                <label className="text-xs text-muted-foreground">
+                <label
+                  htmlFor="responses-city"
+                  className="text-xs text-muted-foreground"
+                >
                   {RESPONSES_PAGE.filters.city}
                 </label>
                 <Input
+                  id="responses-city"
                   value={filters.city}
                   onChange={(e) => updateFilter("city", e.target.value)}
                   placeholder={RESPONSES_PAGE.filters.city}
@@ -365,10 +377,14 @@ export default function ResponsesPage() {
               </div>
 
               <div className="flex w-full flex-col gap-1 sm:w-auto">
-                <label className="text-xs text-muted-foreground">
+                <label
+                  htmlFor="responses-province"
+                  className="text-xs text-muted-foreground"
+                >
                   {RESPONSES_PAGE.filters.province}
                 </label>
                 <Input
+                  id="responses-province"
                   value={filters.province}
                   onChange={(e) => updateFilter("province", e.target.value)}
                   placeholder={RESPONSES_PAGE.filters.province}
@@ -381,8 +397,14 @@ export default function ResponsesPage() {
           {showsResponseNumbers &&
             RESPONSE_NUMBER_FILTERS.map(({ key, label, placeholder }) => (
               <div key={key} className="flex w-full flex-col gap-1 sm:w-auto">
-                <label className="text-xs text-muted-foreground">{label}</label>
+                <label
+                  htmlFor={`responses-${key}`}
+                  className="text-xs text-muted-foreground"
+                >
+                  {label}
+                </label>
                 <Input
+                  id={`responses-${key}`}
                   type="number"
                   min={RESPONSE_NUMBER_MIN}
                   max={RESPONSE_NUMBER_MAX}
@@ -395,10 +417,14 @@ export default function ResponsesPage() {
             ))}
 
           <div className="flex w-full flex-col gap-1 sm:w-auto">
-            <label className="text-xs text-muted-foreground">
+            <label
+              htmlFor="responses-sort"
+              className="text-xs text-muted-foreground"
+            >
               {RESPONSES_PAGE.filters.sort}
             </label>
             <select
+              id="responses-sort"
               value={sortOrder}
               onChange={(e) =>
                 setSortOrder(e.target.value as SurveyResponseSortOrder)
