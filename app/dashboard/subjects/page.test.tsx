@@ -237,3 +237,71 @@ it("filters by the latest measurement assessment returned by the API", async () 
   expect(table.getByText("Ana García")).toBeInTheDocument();
   expect(table.queryByText("Beto García")).not.toBeInTheDocument();
 });
+
+it("does not report a reading without evaluated indicators as healthy", async () => {
+  server.use(
+    listHandler([
+      {
+        ...subject,
+        latest_measurement: {
+          ...subject.latest_measurement!,
+          assessments: [
+            {
+              indicator: "bmi_for_age",
+              status: "insufficient_data",
+              classification: null,
+              z_score: null,
+              reference_version: null,
+              alert: null,
+            },
+          ],
+        },
+      },
+    ]),
+  );
+  await renderWithProviders(<Page />);
+  const row = within(await screen.findByRole("table")).getAllByRole("row")[1];
+  expect(within(row).getByText("Sin datos suficientes")).toBeInTheDocument();
+  expect(within(row).queryByText("Normal")).not.toBeInTheDocument();
+});
+
+it("drops a classification the API rejects and lists the subjects again", async () => {
+  const calls: URLSearchParams[] = [];
+  server.use(
+    http.get(SUBJECTS_ENDPOINT, ({ request }) => {
+      const params = new URL(request.url).searchParams;
+      calls.push(params);
+      if (params.has("classification")) {
+        return HttpResponse.json(
+          { type: "/errors/filter-not-applicable" },
+          { status: 400 },
+        );
+      }
+      return HttpResponse.json({
+        items: [subject],
+        total: 1,
+        page: 1,
+        page_size: 20,
+        total_pages: 1,
+        assessment_filters: {
+          indicators: [{ indicator: "adult_bmi", classifications: ["normal"] }],
+        },
+      });
+    }),
+  );
+  const user = userEvent.setup();
+  await renderWithProviders(<Page />);
+  await screen.findByRole("table");
+  await user.click(screen.getByRole("button", { name: "Filtros" }));
+  await user.selectOptions(screen.getByLabelText("Indicador"), "adult_bmi");
+  await user.selectOptions(screen.getByLabelText("Clasificación"), "normal");
+  await waitFor(() => {
+    expect(calls.some((call) => call.has("classification"))).toBe(true);
+    expect(calls.at(-1)?.has("classification")).toBe(false);
+  });
+  expect(await screen.findByRole("table")).toBeInTheDocument();
+  expect(screen.getByLabelText("Clasificación")).toHaveValue("");
+  expect(
+    screen.queryByText("Error al cargar los sujetos"),
+  ).not.toBeInTheDocument();
+});
