@@ -1,4 +1,4 @@
-import { FoodMeasureOption, FoodStockUnit } from "@/types/establishment";
+import { FoodStockUnit } from "@/types/establishment";
 
 export type FoodCategory = {
   id: string;
@@ -18,8 +18,6 @@ export type FoodListItem = {
   name: string;
   base_unit: FoodStockUnit;
   category: FoodCategory;
-  /** Measures accepted for this food, base unit first. Absent on older servers. */
-  measures?: FoodMeasureOption[];
 };
 
 export type PaginatedFoodsResponse = {

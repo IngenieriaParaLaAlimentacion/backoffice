@@ -496,31 +496,4 @@ describe("EstablishmentMovementsHistoryPage", () => {
     expect(screen.getByLabelText(COPY.directionLabel)).toBeInTheDocument();
     expect(screen.getByLabelText(COPY.foodLabel)).toBeInTheDocument();
   });
-
-  it("shows a movement entered in an alternative measure in its base unit in the detail panel", async () => {
-    const user = userEvent.setup();
-    await renderPage(WITH_DATA_ID);
-    await findRows();
-    await user.click(screen.getByRole("button", { name: COPY.createMovement }));
-    await user.click(screen.getByRole("combobox", { name: "Alimento" }));
-    await user.click(await screen.findByRole("option", { name: /Arroz/ }));
-    await user.selectOptions(
-      screen.getByRole("combobox", { name: "Unidad de medida 1" }),
-      "gramos",
-    );
-    await user.type(screen.getByRole("textbox", { name: "Cantidad 1" }), "500");
-    expect(screen.getByText("= 0,5 kg")).toBeInTheDocument();
-    await user.selectOptions(
-      screen.getByLabelText("Origen del alimento"),
-      "foundation",
-    );
-    await user.selectOptions(screen.getByLabelText("Tipo de aporte"), "false");
-    await user.click(
-      screen.getByRole("button", { name: "Guardar movimiento" }),
-    );
-    const dialog = await screen.findByRole("dialog");
-    expect(within(dialog).getByText("Arroz")).toBeInTheDocument();
-    expect(within(dialog).getByText("0,5")).toBeInTheDocument();
-    expect(within(dialog).getByText("Kilogramos")).toBeInTheDocument();
-  });
 });

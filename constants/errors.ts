@@ -35,8 +35,6 @@ export const SHARED_ERROR_MESSAGES: Record<string, string> = {
   // browser first so the user gets a message that points somewhere.
   [ERROR_TYPES.VALIDATION_FAILED]:
     "Algunos datos no son válidos. Revisá los campos e intentá de nuevo.",
-  [ERROR_TYPES.UNCONVERTIBLE_QUANTITY]:
-    "No se puede registrar esta cantidad en esa medida. Elegí otra medida.",
   [ERROR_TYPES.INTERNAL_ERROR]: GENERIC_ERROR_MESSAGE,
   [ERROR_TYPES.CONCURRENT_UPDATE]:
     "Hay otra actualización en curso. Esperá un momento y volvé a intentar.",
