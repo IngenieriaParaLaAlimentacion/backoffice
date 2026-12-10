@@ -405,6 +405,32 @@ export type PaginatedEstablishmentFieldWorkersResponse = {
 
 export type FoodStockUnit = "unidades" | "kilogramos" | "litros";
 
+export type EntryMeasure =
+  | "gramos"
+  | "kilogramos"
+  | "mililitros"
+  | "litros"
+  | "unidades"
+  | "taza"
+  | "vaso"
+  | "cucharon"
+  | "cucharada"
+  | "cuchara_postre"
+  | "cucharadita";
+
+/** One measure a food accepts and how much of its base unit one of it is. */
+export type FoodMeasureOption = {
+  measure: EntryMeasure;
+  /** Exact decimal string from the backend (`quantity * base_per_measure`). */
+  base_per_measure: string;
+};
+
+/** What the user typed on a movement line when entered in a `measure`. */
+export type EnteredQuantity = {
+  quantity: string;
+  measure: EntryMeasure;
+};
+
 /**
  * `quantity` is a Decimal on the wire (a numeric string like "12.500"), never
  * a float — parse it only for display, never for arithmetic.
@@ -415,6 +441,8 @@ export type FoodStockItem = {
   unit: FoodStockUnit;
   quantity: string;
   updated_at: string;
+  /** Measures accepted for this food, base unit first. Absent on older servers. */
+  measures?: FoodMeasureOption[];
 };
 
 export type PaginatedFoodStockResponse = {
@@ -499,6 +527,7 @@ export type FoodMovementItem = {
   food: { id: string; name: string };
   unit: FoodStockUnit;
   quantity: string;
+  entered?: EnteredQuantity | null;
 };
 
 type MovementDetailBase = {
@@ -518,7 +547,7 @@ type CreateMovementBase = {
   occurred_at: string;
   comments: string | null;
   source: "manual";
-  items: { food_id: string; quantity: string }[];
+  items: { food_id: string; quantity: string; measure?: EntryMeasure }[];
 };
 export type CreateFoodIntakeRequest = CreateMovementBase & {
   origin_type: FoodIntakeOriginType;

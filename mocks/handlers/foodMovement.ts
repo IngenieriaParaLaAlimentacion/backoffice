@@ -1,6 +1,10 @@
 import { http, HttpResponse } from "msw";
 import { FOOD_INTAKES_ENDPOINT, FOOD_OUTFLOWS_ENDPOINT } from "@/constants/api";
-import { availableMillis, quantityMillis } from "@/lib/foodMovementQuantity";
+import {
+  availableMillis,
+  convertToBaseQuantity,
+  quantityMillis,
+} from "@/lib/foodMovementQuantity";
 import { MOCK_FOODS } from "@/mocks/fixtures/foodCatalog";
 import { FOOD_INTAKE_ORIGIN_VALUES } from "@/schemas/foodMovement.schema";
 import {
@@ -93,17 +97,69 @@ function makeHandler(direction: FoodMovementDirection) {
         );
 
       const stock = currentStock(body.establishment_id);
+      const resolvedLines: {
+        food: (typeof MOCK_FOODS)[number];
+        baseMillis: bigint;
+        baseQuantity: string;
+        entered: {
+          quantity: string;
+          measure: NonNullable<(typeof body.items)[number]["measure"]>;
+        } | null;
+      }[] = [];
       for (const line of body.items) {
         const food = MOCK_FOODS.find((item) => item.id === line.food_id);
         if (!food)
           return problem("food-not-found", "Food not found", 404, path);
-        const quantity = quantityMillis(line.quantity);
-        if (quantity === null)
+        const rawQuantity = quantityMillis(line.quantity);
+        if (rawQuantity === null)
           return problem("validation-failed", "Validation failed", 422, path);
+
+        let baseMillis = rawQuantity;
+        let baseQuantity = line.quantity;
+        let entered: (typeof resolvedLines)[number]["entered"] = null;
+
+        if (line.measure) {
+          const option = food.measures?.find(
+            (item) => item.measure === line.measure,
+          );
+          if (!option)
+            return problem(
+              "unconvertible-quantity",
+              "Unconvertible quantity",
+              422,
+              path,
+              {
+                food_id: food.id,
+                measure: line.measure,
+                reason: "missing_measure_weight",
+              },
+            );
+          const converted = convertToBaseQuantity(
+            line.quantity,
+            option.base_per_measure,
+            food.base_unit,
+          );
+          if (!converted.ok)
+            return problem(
+              "unconvertible-quantity",
+              "Unconvertible quantity",
+              422,
+              path,
+              {
+                food_id: food.id,
+                measure: line.measure,
+                reason: converted.reason,
+              },
+            );
+          baseMillis = converted.millis;
+          baseQuantity = converted.quantity;
+          entered = { quantity: line.quantity, measure: line.measure };
+        }
+
         const row = stock.find((item) => item.food.id === food.id);
         if (
           direction === "out" &&
-          quantity > availableMillis(row?.quantity ?? "0")
+          baseMillis > availableMillis(row?.quantity ?? "0")
         )
           return problem(
             "insufficient-stock",
@@ -112,37 +168,40 @@ function makeHandler(direction: FoodMovementDirection) {
             path,
             {
               food_id: food.id,
-              requested: line.quantity,
+              requested: baseQuantity,
               available: row?.quantity ?? "0",
             },
           );
+        resolvedLines.push({ food, baseMillis, baseQuantity, entered });
       }
 
       const now = new Date().toISOString();
-      const items = body.items.map((line) => {
-        const food = MOCK_FOODS.find((item) => item.id === line.food_id)!;
-        const quantity = quantityMillis(line.quantity)!;
-        const row = stock.find((item) => item.food.id === food.id);
-        const next =
-          availableMillis(row?.quantity ?? "0") +
-          (direction === "in" ? quantity : -quantity);
-        if (row) {
-          row.quantity = quantityDisplay(next);
-          row.updated_at = now;
-        } else
-          stock.push({
+      const items = resolvedLines.map(
+        ({ food, baseMillis, baseQuantity, entered }) => {
+          const row = stock.find((item) => item.food.id === food.id);
+          const next =
+            availableMillis(row?.quantity ?? "0") +
+            (direction === "in" ? baseMillis : -baseMillis);
+          if (row) {
+            row.quantity = quantityDisplay(next);
+            row.updated_at = now;
+          } else
+            stock.push({
+              food: { id: food.id, name: food.name },
+              category: food.category,
+              unit: food.base_unit,
+              quantity: quantityDisplay(next),
+              updated_at: now,
+              measures: food.measures,
+            });
+          return {
             food: { id: food.id, name: food.name },
-            category: food.category,
             unit: food.base_unit,
-            quantity: quantityDisplay(next),
-            updated_at: now,
-          });
-        return {
-          food: { id: food.id, name: food.name },
-          unit: food.base_unit,
-          quantity: line.quantity,
-        };
-      });
+            quantity: baseQuantity,
+            entered,
+          };
+        },
+      );
       const movement: CreatedFoodMovement = {
         id: body.id,
         establishment_id: body.establishment_id,
