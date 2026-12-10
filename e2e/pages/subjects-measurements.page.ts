@@ -25,11 +25,9 @@ export class SubjectsMeasurementsPage {
   }
 
   private dateInputs(label: string) {
-    // These labels exist only in the open FilterPanel, not in its table headers.
+    // These range groups exist only in the open FilterPanel, not in its table headers.
     return this.page
-      .locator("label")
-      .filter({ hasText: new RegExp(`^${label}$`) })
-      .locator("..")
+      .getByRole("group", { name: label, exact: true })
       .locator('input[type="date"]');
   }
 
