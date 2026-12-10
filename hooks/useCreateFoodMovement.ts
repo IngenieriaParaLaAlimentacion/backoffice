@@ -37,7 +37,8 @@ export function useCreateFoodMovement() {
       if (rejected) {
         setFrozen(null);
         setError(
-          reason.type === ERROR_TYPES.INSUFFICIENT_STOCK
+          reason.type === ERROR_TYPES.INSUFFICIENT_STOCK ||
+            reason.type === ERROR_TYPES.UNCONVERTIBLE_QUANTITY
             ? null
             : getErrorMessage(reason, { fallback: COPY.saveError }),
         );

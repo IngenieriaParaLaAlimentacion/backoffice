@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { MOCK_FOODS } from "@/mocks/fixtures/foodCatalog";
-import { foodMovementSchema, validateMovement } from "./foodMovement.schema";
+import {
+  foodMovementSchema,
+  validateMovement,
+  wireMeasure,
+} from "./foodMovement.schema";
 import { FOOD_MOVEMENT_FORM } from "@/constants/establishments";
 
 describe("food movement form", () => {
@@ -182,5 +186,101 @@ describe("food movement form", () => {
         category: "kitchen",
       }).success,
     ).toBe(true);
+  });
+
+  it("omits measure on the wire for base units or single-measure foods", () => {
+    expect(wireMeasure(food, "kilogramos")).toBeUndefined();
+    expect(wireMeasure(food, "")).toBeUndefined();
+    expect(wireMeasure(food, "gramos")).toBe("gramos");
+    expect(
+      wireMeasure({ ...food, measures: undefined }, "gramos"),
+    ).toBeUndefined();
+    expect(
+      wireMeasure(
+        {
+          ...food,
+          base_unit: "unidades",
+          measures: [{ measure: "unidades", base_per_measure: "1" }],
+        },
+        "unidades",
+      ),
+    ).toBeUndefined();
+  });
+
+  it("validates converted outflow quantities against stock in the base unit", () => {
+    const value = foodMovementSchema.parse({
+      direction: "out",
+      category: "kitchen",
+      date: "2026-09-30",
+      comments: "",
+      origin_type: "",
+      is_recurring: "",
+      lines: [{ food, quantity: "600", measure: "gramos" }],
+    });
+    expect(
+      validateMovement(value, "2026-09-30", new Map([[food.id, "0.500"]]))[
+        "lines.0.quantity"
+      ],
+    ).toBe(
+      "La cantidad supera el stock disponible (disponible: 0,5 kilogramos)",
+    );
+    expect(
+      validateMovement(value, "2026-09-30", new Map([[food.id, "0.600"]])),
+    ).toEqual({});
+  });
+
+  it("rejects fractional unidades, rounds-to-zero, and over-max conversions", () => {
+    const potato = {
+      ...food,
+      measures: [
+        { measure: "kilogramos" as const, base_per_measure: "1" },
+        { measure: "gramos" as const, base_per_measure: "0.001" },
+        { measure: "unidades" as const, base_per_measure: "0.2" },
+      ],
+    };
+    const base = {
+      direction: "in" as const,
+      category: "" as const,
+      date: "2026-09-30",
+      comments: "",
+      origin_type: "foundation" as const,
+      is_recurring: "false" as const,
+    };
+
+    const fractionalUnits = foodMovementSchema.parse({
+      ...base,
+      lines: [{ food: potato, quantity: "1.5", measure: "unidades" }],
+    });
+    expect(
+      validateMovement(fractionalUnits, "2026-09-30", new Map())[
+        "lines.0.quantity"
+      ],
+    ).toBe("Las unidades deben ser enteras");
+
+    const roundsToZero = foodMovementSchema.parse({
+      ...base,
+      lines: [{ food: potato, quantity: "0.4", measure: "gramos" }],
+    });
+    expect(
+      validateMovement(roundsToZero, "2026-09-30", new Map())[
+        "lines.0.quantity"
+      ],
+    ).toContain("Equivale a menos de 0,001 kg");
+
+    const eggs = {
+      ...food,
+      base_unit: "unidades" as const,
+      measures: [
+        { measure: "unidades" as const, base_per_measure: "1" },
+        { measure: "kilogramos" as const, base_per_measure: "20" },
+      ],
+    };
+    const overMax = foodMovementSchema.parse({
+      ...base,
+      lines: [{ food: eggs, quantity: "500000", measure: "kilogramos" }],
+    });
+    expect(
+      validateMovement(overMax, "2026-09-30", new Map())["lines.0.quantity"],
+    ).toContain("Equivale a más de 9.999.999 unidades");
   });
 });

@@ -15,6 +15,7 @@ import {
   EstablishmentRequestSortOrder,
   EstablishmentSortOrder,
   EstablishmentSubjectSortOrder,
+  EntryMeasure,
   FoodMovementDirection,
   FoodOutflowCategory,
   FoodMovementSource,
@@ -556,6 +557,109 @@ export const STOCK_UNIT_LABELS: Record<FoodStockUnit, string> = {
   litros: "Litros",
 };
 
+type EntryMeasureMeta = {
+  optionLabel: string;
+  shortLabel: string;
+  singular: string;
+  plural: string;
+  isMetric: boolean;
+};
+
+export const ENTRY_MEASURE_META: Record<EntryMeasure, EntryMeasureMeta> = {
+  gramos: {
+    optionLabel: "Gramos (g)",
+    shortLabel: "g",
+    singular: "gramo",
+    plural: "gramos",
+    isMetric: true,
+  },
+  kilogramos: {
+    optionLabel: "Kilogramos (kg)",
+    shortLabel: "kg",
+    singular: "kilogramo",
+    plural: "kilogramos",
+    isMetric: true,
+  },
+  mililitros: {
+    optionLabel: "Mililitros (ml)",
+    shortLabel: "ml",
+    singular: "mililitro",
+    plural: "mililitros",
+    isMetric: true,
+  },
+  litros: {
+    optionLabel: "Litros (L)",
+    shortLabel: "L",
+    singular: "litro",
+    plural: "litros",
+    isMetric: true,
+  },
+  unidades: {
+    optionLabel: "Unidades",
+    shortLabel: "unidades",
+    singular: "unidad",
+    plural: "unidades",
+    isMetric: false,
+  },
+  taza: {
+    optionLabel: "Taza (250 ml)",
+    shortLabel: "taza",
+    singular: "taza",
+    plural: "tazas",
+    isMetric: false,
+  },
+  vaso: {
+    optionLabel: "Vaso (200 ml)",
+    shortLabel: "vaso",
+    singular: "vaso",
+    plural: "vasos",
+    isMetric: false,
+  },
+  cucharon: {
+    optionLabel: "Cucharón (100 ml)",
+    shortLabel: "cucharón",
+    singular: "cucharón",
+    plural: "cucharones",
+    isMetric: false,
+  },
+  cucharada: {
+    optionLabel: "Cucharada (15 ml)",
+    shortLabel: "cda.",
+    singular: "cucharada",
+    plural: "cucharadas",
+    isMetric: false,
+  },
+  cuchara_postre: {
+    optionLabel: "Cuchara de postre (10 ml)",
+    shortLabel: "c. postre",
+    singular: "cuchara de postre",
+    plural: "cucharas de postre",
+    isMetric: false,
+  },
+  cucharadita: {
+    optionLabel: "Cucharadita (5 ml)",
+    shortLabel: "cdta.",
+    singular: "cucharadita",
+    plural: "cucharaditas",
+    isMetric: false,
+  },
+};
+
+export const ENTRY_MEASURE_VALUES = Object.keys(ENTRY_MEASURE_META) as [
+  EntryMeasure,
+  ...EntryMeasure[],
+];
+
+/** Unit label following a formatted quantity ("500 g", "1 unidad", "3 unidades"). */
+export function measureUnitForQuantity(
+  measure: EntryMeasure,
+  formattedQuantity: string,
+): string {
+  const meta = ENTRY_MEASURE_META[measure];
+  if (meta.isMetric) return meta.shortLabel;
+  return formattedQuantity === "1" ? meta.singular : meta.plural;
+}
+
 export const FOOD_OUTFLOW_CATEGORY_OPTIONS: {
   value: FoodOutflowCategory;
   label: string;
@@ -718,7 +822,25 @@ export const FOOD_MOVEMENT_FORM = {
   invalidDate: "Ingresá una fecha válida",
   food: "Alimento",
   quantity: "Cantidad",
+  measure: "Unidad de medida",
   quantityHint: "Podés usar coma o punto para los decimales.",
+  conversionPreview: (formattedQuantity: string, baseUnit: FoodStockUnit) =>
+    `= ${formattedQuantity} ${measureUnitForQuantity(baseUnit, formattedQuantity)}`,
+  roundsToZero: (baseUnit: FoodStockUnit) => {
+    const quantum = baseUnit === "unidades" ? "1" : "0,001";
+    return `Equivale a menos de ${quantum} ${measureUnitForQuantity(baseUnit, quantum)}. Ingresá más cantidad o elegí otra medida.`;
+  },
+  exceedsMaxQuantity: (baseUnit: FoodStockUnit) => {
+    const limit = baseUnit === "unidades" ? "9.999.999" : "9.999.999,999";
+    return `Equivale a más de ${limit} ${measureUnitForQuantity(baseUnit, limit)}.`;
+  },
+  unconvertibleMeasure:
+    "No se puede registrar esta cantidad en esa medida. Elegí otra medida.",
+  outflowExceedsStockWithAvailable: (
+    formattedAvailable: string,
+    baseUnit: FoodStockUnit,
+  ) =>
+    `La cantidad supera el stock disponible (disponible: ${formattedAvailable} ${baseUnit})`,
   comments: "Comentarios",
   category: "Categoría del egreso",
   chooseCategory: "Elegí una categoría",

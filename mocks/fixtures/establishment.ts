@@ -14,7 +14,7 @@ import {
   PaginatedFoodMovementsResponse,
   PaginatedFoodStockResponse,
 } from "@/types/establishment";
-import { MOCK_FOOD_CATEGORIES } from "@/mocks/fixtures/foodCatalog";
+import { MOCK_FOOD_CATEGORIES, MOCK_FOODS } from "@/mocks/fixtures/foodCatalog";
 import {
   EMPTY_CHARACTERIZATION,
   isCharacterizationEmpty,
@@ -434,6 +434,7 @@ export const DEFAULT_ESTABLISHMENT_STOCK_RESPONSE: PaginatedFoodStockResponse =
         unit: "kilogramos",
         quantity: "25.500",
         updated_at: "2026-09-10T14:00:00Z",
+        measures: MOCK_FOODS[0].measures,
       },
       {
         food: {
@@ -444,6 +445,7 @@ export const DEFAULT_ESTABLISHMENT_STOCK_RESPONSE: PaginatedFoodStockResponse =
         unit: "kilogramos",
         quantity: "8.000",
         updated_at: "2026-09-12T09:30:00Z",
+        measures: MOCK_FOODS[1].measures,
       },
       {
         food: { id: "d1000000-0000-0000-0000-000000000003", name: "Aceite" },
@@ -451,6 +453,7 @@ export const DEFAULT_ESTABLISHMENT_STOCK_RESPONSE: PaginatedFoodStockResponse =
         unit: "litros",
         quantity: "12.000",
         updated_at: "2026-09-08T11:15:00Z",
+        measures: MOCK_FOODS[2].measures,
       },
     ],
     total: 3,

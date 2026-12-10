@@ -2,8 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   apiQuantity,
   availableMillis,
+  convertToBaseQuantity,
   quantityMillis,
 } from "./foodMovementQuantity";
+import conversionVectors from "./measure_conversion_vectors.json";
+import { FoodStockUnit } from "@/types/establishment";
 
 describe("food movement quantities", () => {
   it("parses exact thousandths without floating point rounding", () => {
@@ -20,4 +23,40 @@ describe("food movement quantities", () => {
       expect(quantityMillis(value)).toBeNull();
     },
   );
+
+  it.each(conversionVectors.vectors)(
+    "matches backend conversion vector: $quantity × $base_per_measure ($base_unit) -> $expected",
+    ({ base_per_measure, quantity, base_unit, expected }) => {
+      const result = convertToBaseQuantity(
+        quantity,
+        base_per_measure,
+        base_unit as FoodStockUnit,
+      );
+      if (
+        expected === "rounds_to_zero" ||
+        expected === "exceeds_max_quantity"
+      ) {
+        expect(result).toEqual({ ok: false, reason: expected });
+      } else {
+        expect(result.ok).toBe(true);
+        if (result.ok) expect(result.quantity).toBe(expected);
+      }
+    },
+  );
+
+  it("accepts comma decimals and rejects non-positive inputs in conversion", () => {
+    expect(convertToBaseQuantity("1,5", "0.2", "kilogramos")).toEqual({
+      ok: true,
+      quantity: "0.300",
+      millis: BigInt(300),
+    });
+    expect(convertToBaseQuantity("0", "0.2", "kilogramos")).toEqual({
+      ok: false,
+      reason: "invalid",
+    });
+    expect(convertToBaseQuantity("-2", "0.2", "kilogramos")).toEqual({
+      ok: false,
+      reason: "invalid",
+    });
+  });
 });

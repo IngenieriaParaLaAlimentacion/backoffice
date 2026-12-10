@@ -23,6 +23,12 @@ export const MOCK_FOODS: FoodListItem[] = [
     name: "Arroz",
     base_unit: "kilogramos",
     category: MOCK_FOOD_CATEGORIES[0],
+    measures: [
+      { measure: "kilogramos", base_per_measure: "1" },
+      { measure: "gramos", base_per_measure: "0.001" },
+      { measure: "taza", base_per_measure: "0.2" },
+      { measure: "cucharada", base_per_measure: "0.015" },
+    ],
   },
   {
     id: "d1000000-0000-0000-0000-000000000002",
@@ -30,6 +36,12 @@ export const MOCK_FOODS: FoodListItem[] = [
     name: "Leche en polvo",
     base_unit: "kilogramos",
     category: MOCK_FOOD_CATEGORIES[2],
+    measures: [
+      { measure: "kilogramos", base_per_measure: "1" },
+      { measure: "gramos", base_per_measure: "0.001" },
+      { measure: "cucharada", base_per_measure: "0.01" },
+      { measure: "cucharadita", base_per_measure: "0.004" },
+    ],
   },
   {
     id: "d1000000-0000-0000-0000-000000000003",
@@ -37,6 +49,13 @@ export const MOCK_FOODS: FoodListItem[] = [
     name: "Aceite",
     base_unit: "litros",
     category: MOCK_FOOD_CATEGORIES[4],
+    measures: [
+      { measure: "litros", base_per_measure: "1" },
+      { measure: "mililitros", base_per_measure: "0.001" },
+      { measure: "taza", base_per_measure: "0.25" },
+      { measure: "vaso", base_per_measure: "0.2" },
+      { measure: "cucharada", base_per_measure: "0.015" },
+    ],
   },
   {
     id: "d1000000-0000-0000-0000-000000000004",
@@ -44,6 +63,10 @@ export const MOCK_FOODS: FoodListItem[] = [
     name: "Arvejas",
     base_unit: "kilogramos",
     category: MOCK_FOOD_CATEGORIES[1],
+    measures: [
+      { measure: "kilogramos", base_per_measure: "1" },
+      { measure: "gramos", base_per_measure: "0.001" },
+    ],
   },
   {
     id: "d1000000-0000-0000-0000-000000000005",
@@ -51,5 +74,11 @@ export const MOCK_FOODS: FoodListItem[] = [
     name: "Leche fluida",
     base_unit: "litros",
     category: MOCK_FOOD_CATEGORIES[2],
+    measures: [
+      { measure: "litros", base_per_measure: "1" },
+      { measure: "mililitros", base_per_measure: "0.001" },
+      { measure: "taza", base_per_measure: "0.25" },
+      { measure: "vaso", base_per_measure: "0.2" },
+    ],
   },
 ];

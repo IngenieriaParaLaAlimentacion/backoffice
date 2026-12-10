@@ -726,4 +726,218 @@ describe("FoodMovementDialog", () => {
       "1",
     );
   });
+
+  it("lets the user pick an advertised measure, previews base-unit equivalence, and sends measure", async () => {
+    const user = userEvent.setup();
+    let submitted: CreateFoodMovementRequest | null = null;
+    server.use(
+      http.post(FOOD_INTAKES_ENDPOINT, async ({ request }) => {
+        submitted = (await request.json()) as CreateFoodMovementRequest;
+        return HttpResponse.json(
+          {
+            ...submitted,
+            responsible_id: "f1000000-0000-0000-0000-000000000001",
+            created_at: new Date().toISOString(),
+            items: [
+              {
+                food: { id: MOCK_FOODS[0].id, name: MOCK_FOODS[0].name },
+                unit: "kilogramos",
+                quantity: "0.500",
+                entered: { quantity: "500", measure: "gramos" },
+              },
+            ],
+          },
+          { status: 201 },
+        );
+      }),
+    );
+    const onSaved = await openDialog();
+    await user.click(screen.getByRole("combobox", { name: "Alimento" }));
+    await user.click(await screen.findByRole("option", { name: /Arroz/ }));
+
+    const measureSelect = screen.getByRole("combobox", {
+      name: "Unidad de medida 1",
+    });
+    expect(measureSelect).toHaveValue("kilogramos");
+    expect(
+      Array.from(measureSelect.querySelectorAll("option")).map(
+        (opt) => (opt as HTMLOptionElement).value,
+      ),
+    ).toEqual(["kilogramos", "gramos", "taza", "cucharada"]);
+
+    await user.selectOptions(measureSelect, "gramos");
+    await user.type(screen.getByRole("textbox", { name: "Cantidad 1" }), "500");
+    expect(screen.getByText("= 0,5 kg")).toBeInTheDocument();
+
+    await chooseIntakeMetadata(user);
+    await user.click(
+      screen.getByRole("button", { name: "Guardar movimiento" }),
+    );
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+    expect((submitted as CreateFoodMovementRequest | null)?.items).toEqual([
+      { food_id: MOCK_FOODS[0].id, quantity: "500", measure: "gramos" },
+    ]);
+  });
+
+  it("omits the measure selector when a food only accepts its base unit", async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get("/api/v1/food-catalog/foods", () =>
+        HttpResponse.json({
+          items: [
+            {
+              ...MOCK_FOODS[0],
+              base_unit: "unidades",
+              measures: [{ measure: "unidades", base_per_measure: "1" }],
+            },
+          ],
+          total: 1,
+          page: 1,
+          page_size: 20,
+          total_pages: 1,
+        }),
+      ),
+    );
+    await openDialog();
+    await user.click(screen.getByRole("combobox", { name: "Alimento" }));
+    await user.click(await screen.findByRole("option", { name: /Arroz/ }));
+
+    expect(
+      screen.queryByRole("combobox", { name: "Unidad de medida 1" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText("unidades")).toBeInTheDocument();
+  });
+
+  it("resets the measure to the new food's base unit when changing foods", async () => {
+    const user = userEvent.setup();
+    await openDialog();
+    const picker = screen.getByRole("combobox", { name: "Alimento" });
+    await user.click(picker);
+    await user.click(await screen.findByRole("option", { name: /Arroz/ }));
+
+    const measureSelect = screen.getByRole("combobox", {
+      name: "Unidad de medida 1",
+    });
+    await user.selectOptions(measureSelect, "gramos");
+    expect(measureSelect).toHaveValue("gramos");
+
+    await user.clear(picker);
+    await user.type(picker, "Aceite");
+    await user.click(await screen.findByRole("option", { name: /Aceite/ }));
+
+    expect(
+      screen.getByRole("combobox", { name: "Unidad de medida 1" }),
+    ).toHaveValue("litros");
+  });
+
+  it("blocks an outflow when the converted quantity exceeds available stock", async () => {
+    const user = userEvent.setup();
+    const food = MOCK_FOODS[0];
+    setMovementStock(establishmentId, [
+      {
+        food: { id: food.id, name: food.name },
+        category: food.category,
+        unit: food.base_unit,
+        quantity: "0.500",
+        updated_at: "2026-09-01T00:00:00Z",
+        measures: food.measures,
+      },
+    ]);
+    let posts = 0;
+    server.use(
+      http.post(FOOD_OUTFLOWS_ENDPOINT, () => {
+        posts += 1;
+        return HttpResponse.json({}, { status: 201 });
+      }),
+    );
+    await openDialog();
+    await user.click(screen.getByLabelText("Egreso"));
+    await user.selectOptions(
+      screen.getByLabelText("Categoría del egreso"),
+      "kitchen",
+    );
+    await user.click(screen.getByRole("combobox", { name: "Alimento" }));
+    await user.click(await screen.findByRole("option", { name: /Arroz/ }));
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Unidad de medida 1" }),
+      "gramos",
+    );
+    await user.type(screen.getByRole("textbox", { name: "Cantidad 1" }), "600");
+    expect(screen.getByText("= 0,6 kg")).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("button", { name: "Guardar movimiento" }),
+    );
+    expect(
+      await screen.findByText(
+        "La cantidad supera el stock disponible (disponible: 0,5 kilogramos)",
+      ),
+    ).toBeInTheDocument();
+    expect(posts).toBe(0);
+  });
+
+  it("blocks submission when a converted quantity rounds to zero", async () => {
+    const user = userEvent.setup();
+    let posts = 0;
+    server.use(
+      http.post(FOOD_INTAKES_ENDPOINT, () => {
+        posts += 1;
+        return HttpResponse.json({}, { status: 201 });
+      }),
+    );
+    await openDialog();
+    await user.click(screen.getByRole("combobox", { name: "Alimento" }));
+    await user.click(await screen.findByRole("option", { name: /Arroz/ }));
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Unidad de medida 1" }),
+      "gramos",
+    );
+    await user.type(screen.getByRole("textbox", { name: "Cantidad 1" }), "0,4");
+    await chooseIntakeMetadata(user);
+    await user.click(
+      screen.getByRole("button", { name: "Guardar movimiento" }),
+    );
+    expect(
+      await screen.findByText(/Equivale a menos de 0,001 kg/),
+    ).toBeInTheDocument();
+    expect(posts).toBe(0);
+  });
+
+  it("shows a server 422 unconvertible-quantity error on the offending line", async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.post(FOOD_INTAKES_ENDPOINT, ({ request }) =>
+        HttpResponse.json(
+          {
+            type: "/errors/unconvertible-quantity",
+            title: "Unconvertible quantity",
+            status: 422,
+            detail: "Cannot convert",
+            instance: new URL(request.url).pathname,
+            food_id: MOCK_FOODS[0].id,
+            measure: "taza",
+            reason: "missing_measure_weight",
+          },
+          { status: 422 },
+        ),
+      ),
+    );
+    await openDialog();
+    await user.click(screen.getByRole("combobox", { name: "Alimento" }));
+    await user.click(await screen.findByRole("option", { name: /Arroz/ }));
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Unidad de medida 1" }),
+      "taza",
+    );
+    await user.type(screen.getByRole("textbox", { name: "Cantidad 1" }), "2");
+    await chooseIntakeMetadata(user);
+    await user.click(
+      screen.getByRole("button", { name: "Guardar movimiento" }),
+    );
+    expect(
+      await screen.findByText(
+        "No se puede registrar esta cantidad en esa medida. Elegí otra medida.",
+      ),
+    ).toBeInTheDocument();
+  });
 });
