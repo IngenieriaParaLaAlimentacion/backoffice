@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { OVERLAY_CLASS } from "@/constants/theme";
 import {
-  ENTRY_MEASURE_META,
   FOOD_MOVEMENT_FORM as COPY,
   FOOD_OUTFLOW_CATEGORY_OPTIONS,
   MOVEMENT_DIRECTION_LABELS,
@@ -16,17 +15,13 @@ import {
   FOOD_INTAKE_RECURRENCE_LABELS,
 } from "@/constants/establishments";
 import {
-  effectiveMeasure,
   foodMovementSchema,
   FoodMovementInput,
-  outflowExceedsStockMessage,
-  resolveLineBaseQuantity,
   selectedFoodId,
-  selectedMeasures,
   selectedName,
   selectedUnit,
   validateMovement,
-  wireMeasure,
+  OUTFLOW_EXCEEDS_STOCK,
 } from "@/schemas/foodMovement.schema";
 import { useMovementFoodOptions } from "@/hooks/useMovementFoodOptions";
 import { useCreateFoodMovement } from "@/hooks/useCreateFoodMovement";
@@ -38,7 +33,6 @@ import {
 } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import {
-  EntryMeasure,
   FoodMovementDirection,
   FoodMovementSaveResult,
   FoodOutflowCategory,
@@ -62,7 +56,7 @@ const initial = (direction: FoodMovementDirection): FoodMovementInput => ({
   comments: "",
   origin_type: "",
   is_recurring: "",
-  lines: [{ food: null, quantity: "", measure: "" }],
+  lines: [{ food: null, quantity: "" }],
 });
 
 export default function FoodMovementDialog({
@@ -157,7 +151,7 @@ export default function FoodMovementDialog({
   const selectedLineState = lines
     .map(
       (line) =>
-        `${line.food ? selectedFoodId(line.food) : ""}:${line.quantity}:${line.measure ?? ""}`,
+        `${line.food ? selectedFoodId(line.food) : ""}:${line.quantity}`,
     )
     .join("|");
   useEffect(() => {
@@ -172,22 +166,13 @@ export default function FoodMovementDialog({
       return;
     getValues("lines").forEach((line, index) => {
       if (!line.food) return;
-      const resolved = resolveLineBaseQuantity(
-        line.food,
-        line.quantity,
-        line.measure,
+      const quantity = quantityMillis(line.quantity);
+      const available = availableMillis(
+        availability.get(selectedFoodId(line.food)) ?? "0",
       );
-      const availableText = availability.get(selectedFoodId(line.food)) ?? "0";
-      const available = availableMillis(availableText);
       const path = `lines.${index}.quantity` as const;
-      if (resolved.ok && resolved.millis > available)
-        setError(path, {
-          message: outflowExceedsStockMessage(
-            availableText,
-            line.food,
-            resolved.converted,
-          ),
-        });
+      if (quantity !== null && quantity > available)
+        setError(path, { message: OUTFLOW_EXCEEDS_STOCK });
       else clearErrors(path);
     });
   }, [
@@ -211,57 +196,21 @@ export default function FoodMovementDialog({
   };
 
   const reportConflict = (reason: unknown) => {
-    if (!(reason instanceof ApiError)) return;
-    if (reason.type === ERROR_TYPES.INSUFFICIENT_STOCK) {
-      const foodId = reason.extensions.food_id;
-      const selected = getValues("lines").find(
-        (line) => line.food && selectedFoodId(line.food) === foodId,
-      )?.food;
-      setConflict(
-        selected
-          ? COPY.insufficient(selectedName(selected))
-          : COPY.insufficientUnknown,
-      );
-      reloadStock();
+    if (
+      !(reason instanceof ApiError) ||
+      reason.type !== ERROR_TYPES.INSUFFICIENT_STOCK
+    )
       return;
-    }
-    if (reason.type === ERROR_TYPES.UNCONVERTIBLE_QUANTITY) {
-      const foodId = reason.extensions.food_id;
-      const measure = reason.extensions.measure;
-      const failure = reason.extensions.reason;
-      const currentLines = getValues("lines");
-      const exactMatches = currentLines.reduce<number[]>((acc, line, index) => {
-        if (
-          line.food &&
-          selectedFoodId(line.food) === foodId &&
-          effectiveMeasure(line.food, line.measure) === measure
-        )
-          acc.push(index);
-        return acc;
-      }, []);
-      const matches =
-        exactMatches.length > 0
-          ? exactMatches
-          : currentLines.reduce<number[]>((acc, line, index) => {
-              if (line.food && selectedFoodId(line.food) === foodId)
-                acc.push(index);
-              return acc;
-            }, []);
-      if (matches.length === 0) {
-        setConflict(COPY.unconvertibleMeasure);
-        return;
-      }
-      for (const index of matches) {
-        const baseUnit = selectedUnit(currentLines[index].food!);
-        const message =
-          failure === "rounds_to_zero"
-            ? COPY.roundsToZero(baseUnit)
-            : failure === "exceeds_max_quantity"
-              ? COPY.exceedsMaxQuantity(baseUnit)
-              : COPY.unconvertibleMeasure;
-        setError(`lines.${index}.quantity`, { message });
-      }
-    }
+    const foodId = reason.extensions.food_id;
+    const selected = getValues("lines").find(
+      (line) => line.food && selectedFoodId(line.food) === foodId,
+    )?.food;
+    setConflict(
+      selected
+        ? COPY.insufficient(selectedName(selected))
+        : COPY.insufficientUnknown,
+    );
+    reloadStock();
   };
 
   // An outflow is checked against the loaded stock, so it waits for it.
@@ -294,14 +243,10 @@ export default function FoodMovementDialog({
           : argentineDayStartUtc(value.date)!,
       comments: value.comments.trim() || null,
       source: "manual" as const,
-      items: value.lines.map((line) => {
-        const measure = wireMeasure(line.food!, line.measure);
-        return {
-          food_id: selectedFoodId(line.food!),
-          quantity: apiQuantity(line.quantity),
-          ...(measure ? { measure } : {}),
-        };
-      }),
+      items: value.lines.map((line) => ({
+        food_id: selectedFoodId(line.food!),
+        quantity: apiQuantity(line.quantity),
+      })),
     };
     const request: MovementRequest =
       direction === "in"
@@ -337,7 +282,7 @@ export default function FoodMovementDialog({
     >
       <Dialog.Portal>
         <Dialog.Backdrop className={cn("fixed inset-0 z-40", OVERLAY_CLASS)} />
-        <Dialog.Popup className="fixed inset-0 z-50 m-auto h-fit max-h-[90vh] w-[min(95vw,44rem)] overflow-y-auto rounded-lg border border-border bg-background p-5 shadow-xl">
+        <Dialog.Popup className="fixed inset-0 z-50 m-auto h-fit max-h-[90vh] w-[min(95vw,40rem)] overflow-y-auto rounded-lg border border-border bg-background p-5 shadow-xl">
           <Dialog.Title className="text-xl font-semibold">
             {COPY.title}
           </Dialog.Title>
@@ -421,37 +366,11 @@ export default function FoodMovementDialog({
               stock.length === 0 &&
               !hasMoreStock && <p>{COPY.emptyStock}</p>}
             {fields.map((field, index) => {
-              const line = lines[index];
-              const food = line?.food ?? null;
-              const measures = food ? selectedMeasures(food) : [];
-              const activeMeasure = food
-                ? effectiveMeasure(food, line?.measure)
-                : "";
-              const baseUnit = food ? selectedUnit(food) : null;
-              const isAlternativeMeasure =
-                !!food && activeMeasure !== baseUnit && measures.length > 1;
-              const quantityText = line?.quantity ?? "";
-              const liveResolved =
-                food &&
-                isAlternativeMeasure &&
-                quantityMillis(quantityText) !== null
-                  ? resolveLineBaseQuantity(food, quantityText, activeMeasure)
-                  : null;
-              const conversionPreview =
-                liveResolved?.ok && baseUnit
-                  ? COPY.conversionPreview(
-                      formatQuantity(liveResolved.quantity),
-                      baseUnit,
-                    )
-                  : null;
-              const liveConversionError =
-                liveResolved && !liveResolved.ok ? liveResolved.error : null;
-              const quantityError =
-                errors.lines?.[index]?.quantity?.message ?? liveConversionError;
+              const food = lines[index]?.food ?? null;
               return (
                 <div
                   key={field.id}
-                  className="grid grid-cols-1 gap-2 rounded-md border border-border p-2 sm:grid-cols-[1fr_18rem_auto] sm:items-start"
+                  className="grid grid-cols-1 gap-2 rounded-md border border-border p-2 sm:grid-cols-[1fr_12rem_auto] sm:items-start"
                 >
                   <div>
                     <MovementFoodPicker
@@ -463,10 +382,8 @@ export default function FoodMovementDialog({
                         new Set(
                           lines
                             .filter((_, row) => row !== index)
-                            .flatMap((rowLine) =>
-                              rowLine.food
-                                ? [selectedFoodId(rowLine.food)]
-                                : [],
+                            .flatMap((line) =>
+                              line.food ? [selectedFoodId(line.food)] : [],
                             ),
                         )
                       }
@@ -478,16 +395,11 @@ export default function FoodMovementDialog({
                       error={optionsError}
                       hasMoreStock={hasMoreStock}
                       onLoadMore={loadMoreStock}
-                      onChange={(nextFood) => {
-                        setValue(`lines.${index}.food`, nextFood, {
+                      onChange={(food) => {
+                        setValue(`lines.${index}.food`, food, {
                           shouldValidate: true,
                         });
-                        setValue(
-                          `lines.${index}.measure`,
-                          nextFood ? selectedUnit(nextFood) : "",
-                        );
                         clearErrors(`lines.${index}.food`);
-                        clearErrors(`lines.${index}.quantity`);
                       }}
                       disabled={locked}
                     />
@@ -513,51 +425,22 @@ export default function FoodMovementDialog({
                     <div className="flex items-center gap-2">
                       <Input
                         aria-label={`${COPY.quantity} ${index + 1}`}
-                        inputMode={
-                          activeMeasure === "unidades" ? "numeric" : "decimal"
-                        }
+                        inputMode="decimal"
                         disabled={locked}
                         {...register(`lines.${index}.quantity`)}
                       />
-                      {food && measures.length > 1 ? (
-                        <select
-                          aria-label={`${COPY.measure} ${index + 1}`}
-                          className={cn(SELECT_CLASS, "w-auto shrink-0")}
-                          disabled={locked}
-                          value={activeMeasure}
-                          onChange={(event) => {
-                            setValue(
-                              `lines.${index}.measure`,
-                              event.target.value as EntryMeasure,
-                            );
-                            clearErrors(`lines.${index}.quantity`);
-                          }}
-                        >
-                          {measures.map((option) => (
-                            <option key={option.measure} value={option.measure}>
-                              {ENTRY_MEASURE_META[option.measure].optionLabel}
-                            </option>
-                          ))}
-                        </select>
-                      ) : (
-                        food && (
-                          <span className="shrink-0 text-sm text-muted-foreground">
-                            {selectedUnit(food)}
-                          </span>
-                        )
+                      {food && (
+                        <span className="shrink-0 text-sm text-muted-foreground">
+                          {selectedUnit(food)}
+                        </span>
                       )}
                     </div>
-                    {conversionPreview && (
-                      <small className="block text-muted-foreground">
-                        {conversionPreview}
-                      </small>
-                    )}
                     <small className="text-muted-foreground">
                       {COPY.quantityHint}
                     </small>
-                    {quantityError && (
+                    {errors.lines?.[index]?.quantity && (
                       <p role="alert" className={ERROR_CLASS}>
-                        {quantityError}
+                        {errors.lines[index]?.quantity?.message}
                       </p>
                     )}
                   </div>
@@ -577,7 +460,7 @@ export default function FoodMovementDialog({
               type="button"
               variant="outline"
               disabled={locked}
-              onClick={() => append({ food: null, quantity: "", measure: "" })}
+              onClick={() => append({ food: null, quantity: "" })}
             >
               {COPY.addLine}
             </Button>
