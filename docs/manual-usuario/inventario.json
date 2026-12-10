@@ -57,8 +57,8 @@
       "repository": "backoffice",
       "source": "app/dashboard/anthropometric-measurements/page.tsx",
       "chapter": "02-talla-y-peso.md",
-      "sha256": "3cfb6c537f79970589386fbbcb87c3fa04237c64486f174b41f93708ad428477",
-      "url": "https://github.com/IngenieriaParaLaAlimentacion/backoffice/blob/27f57383ece1e01d62a2dba644dffd120b35494f/app/dashboard/anthropometric-measurements/page.tsx"
+      "sha256": "37ed90623217256185a5599ae6e596eede77f9711bd4fa65c0a8ab1062ac0618",
+      "url": "https://github.com/IngenieriaParaLaAlimentacion/backoffice/blob/050bc4890880cc43e1d1217695252e595a196c1f/app/dashboard/anthropometric-measurements/page.tsx"
     },
     {
       "repository": "backoffice",
@@ -162,8 +162,8 @@
       "repository": "backoffice",
       "source": "app/dashboard/subjects/page.tsx",
       "chapter": "02-talla-y-peso.md",
-      "sha256": "69e9d5959e07ffdc2734c38ac0f174a8f1f8233cb7e62b704bc6e7bad7a811ba",
-      "url": "https://github.com/IngenieriaParaLaAlimentacion/backoffice/blob/27f57383ece1e01d62a2dba644dffd120b35494f/app/dashboard/subjects/page.tsx"
+      "sha256": "b344fe57056cd16ee76b0d98df0d0b4a2557bdfd0d8f6133b54d846b147b758b",
+      "url": "https://github.com/IngenieriaParaLaAlimentacion/backoffice/blob/050bc4890880cc43e1d1217695252e595a196c1f/app/dashboard/subjects/page.tsx"
     },
     {
       "repository": "backoffice",
@@ -453,46 +453,46 @@
       "id": "web-sujetos",
       "surface": "web",
       "file": "web-sujetos.png",
-      "capturedAt": "2026-10-30T00:28:47.532Z",
-      "url": "http://localhost:3214/dashboard/subjects",
-      "backoffice_revision": "27f57383ece1e01d62a2dba644dffd120b35494f",
-      "api": "repository MSW fixtures"
+      "capturedAt": "2026-12-05T17:06:52.000Z",
+      "url": "http://localhost:3000/dashboard/subjects",
+      "backoffice_revision": "050bc48",
+      "api": "local backend f1fb9ea with fictitious data"
     },
     {
       "id": "web-sujeto-detalle",
       "surface": "web",
       "file": "web-sujeto-detalle.png",
-      "capturedAt": "2026-10-30T00:28:48.159Z",
-      "url": "http://localhost:3214/dashboard/subjects",
-      "backoffice_revision": "27f57383ece1e01d62a2dba644dffd120b35494f",
-      "api": "repository MSW fixtures"
+      "capturedAt": "2026-12-05T17:06:52.000Z",
+      "url": "http://localhost:3000/dashboard/subjects",
+      "backoffice_revision": "050bc48",
+      "api": "local backend f1fb9ea with fictitious data"
     },
     {
       "id": "web-mediciones",
       "surface": "web",
       "file": "web-mediciones.png",
-      "capturedAt": "2026-10-30T00:28:50.217Z",
-      "url": "http://localhost:3214/dashboard/anthropometric-measurements",
-      "backoffice_revision": "27f57383ece1e01d62a2dba644dffd120b35494f",
-      "api": "repository MSW fixtures"
+      "capturedAt": "2026-12-05T17:06:52.000Z",
+      "url": "http://localhost:3000/dashboard/anthropometric-measurements",
+      "backoffice_revision": "050bc48",
+      "api": "local backend f1fb9ea with fictitious data"
     },
     {
       "id": "web-evolucion",
       "surface": "web",
       "file": "web-evolucion.png",
-      "capturedAt": "2026-10-30T00:28:51.007Z",
-      "url": "http://localhost:3214/dashboard/anthropometric-measurements",
-      "backoffice_revision": "27f57383ece1e01d62a2dba644dffd120b35494f",
-      "api": "repository MSW fixtures"
+      "capturedAt": "2026-12-05T17:06:52.000Z",
+      "url": "http://localhost:3000/dashboard/anthropometric-measurements",
+      "backoffice_revision": "050bc48",
+      "api": "local backend f1fb9ea with fictitious data"
     },
     {
       "id": "web-comedor",
       "surface": "web",
       "file": "web-comedor.png",
-      "capturedAt": "2026-10-30T00:28:52.808Z",
-      "url": "http://localhost:3214/dashboard/establishments/e1000000-0000-0000-0000-000000000001",
-      "backoffice_revision": "27f57383ece1e01d62a2dba644dffd120b35494f",
-      "api": "repository MSW fixtures"
+      "capturedAt": "2026-12-05T17:06:52.000Z",
+      "url": "http://localhost:3000/dashboard/establishments/e1000000-0000-0000-0000-000000000001",
+      "backoffice_revision": "050bc48",
+      "api": "local backend f1fb9ea with fictitious data"
     },
     {
       "id": "web-comedor-relevadores",

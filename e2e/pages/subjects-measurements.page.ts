@@ -25,11 +25,9 @@ export class SubjectsMeasurementsPage {
   }
 
   private dateInputs(label: string) {
-    // These labels exist only in the open FilterPanel, not in its table headers.
+    // These range groups exist only in the open FilterPanel, not in its table headers.
     return this.page
-      .locator("label")
-      .filter({ hasText: new RegExp(`^${label}$`) })
-      .locator("..")
+      .getByRole("group", { name: label, exact: true })
       .locator('input[type="date"]');
   }
 
@@ -211,7 +209,9 @@ export class SubjectsMeasurementsPage {
         ) && result.status() === 200,
     );
     // Three measurement rows share this subject; choose the top chronological row explicitly.
-    const matching = this.rows.filter({ hasText: `(${subject.dni})` });
+    const matching = this.rows.filter({
+      hasText: `${subject.name} ${subject.last_name}`,
+    });
     await expect(matching).toHaveCount(3);
     await matching.first().click();
     const data = (await (await response).json()) as SubjectEvolutionResponse;
@@ -220,6 +220,18 @@ export class SubjectsMeasurementsPage {
       exact: true,
     });
     await expect(dialog).toBeVisible();
+    const selected = dialog.getByRole("region", {
+      name: MEASUREMENTS_PAGE.detail.selectedMeasurement,
+    });
+    await expect(
+      selected.getByText(MEASUREMENTS_PAGE.columns.weight),
+    ).toBeVisible();
+    await expect(
+      selected.getByText(MEASUREMENTS_PAGE.columns.height),
+    ).toBeVisible();
+    await expect(
+      selected.getByText(MEASUREMENTS_PAGE.columns.bmi),
+    ).toBeVisible();
     await expect(
       dialog.getByText(String(subject.dni), { exact: true }),
     ).toBeVisible();

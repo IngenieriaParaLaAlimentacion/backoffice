@@ -84,6 +84,19 @@ draws no markers: the Leaflet tests give elements a `clientWidth`/`clientHeight`
 clustering folds together at a real zoom, and hover and keyboard behaviour, can only be
 seen in a browser.
 
+## Anthropometric assessments
+
+The API assesses each measurement by age and reports `assessments` and `alerts`; the
+backoffice only displays them.
+
+- `components/MeasurementTable.tsx` is shared by Mediciones and the ficha's Sujetos tab.
+  `MeasureReading.tsx` places each result under the measure it reads.
+- Labels come from the API when it sends them. A code the API names differently across
+  ages arrives as "A / B", and `assessmentClassificationLabel` replaces it with one name.
+- Colors come from the severity the API reports, through `assessmentBadgeClass`
+  (`AlertBadge.tsx`). Green is reserved for `normal`; a classification without a known
+  severity is neutral.
+
 ## Tabs inside a resource's detail page
 
 `app/dashboard/establishments/[id]/` is the first (and reference) place this repo

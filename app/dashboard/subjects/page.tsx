@@ -17,6 +17,7 @@ import { Separator } from "@/components/ui/separator";
 import Pagination from "@/components/Pagination";
 import ExportButton from "@/components/listings/ExportButton";
 import ExportError from "@/components/listings/ExportError";
+import { AlertBadgeList } from "@/components/AlertBadge";
 import SubjectDetailPanel from "@/components/subjects/SubjectDetailPanel";
 import { useCsvExport } from "@/hooks/useCsvExport";
 import { EXPORT, EXPORT_FILENAMES } from "@/constants/exports";
@@ -30,12 +31,9 @@ import {
   EMPTY_VALUE,
 } from "@/lib/format";
 import { useRenderClock } from "@/hooks/useRenderClock";
+import { RELATIVE_MEASUREMENT_TIME } from "@/constants/format";
 import {
   CARD_HOVER_CLASS,
-  ChevronCell,
-  ChevronHeaderCell,
-  RowChevron,
-  RowLink,
   ROW_HOVER_CLASS,
   rowStateClass,
 } from "@/components/listings/RowAffordance";
@@ -50,8 +48,14 @@ import {
   SUBJECT_SEX_FILTER_LABELS,
   SUBJECT_SORT_LABELS,
   SUBJECTS_PAGE,
+  SEX_LABELS,
 } from "@/constants/subjects";
 import { getErrorMessage } from "@/lib/errorMessages";
+import { useAssessmentListing } from "@/hooks/useAssessmentListing";
+import ViewDetailButton from "@/components/ViewDetailButton";
+import { ASSESSMENT_COPY, MEASUREMENTS_PAGE } from "@/constants/measurements";
+import MeasurementAssessmentFilters from "@/components/listings/MeasurementAssessmentFilters";
+import type { AssessmentFilter } from "@/types/measurement";
 import { SELECT_CLASS } from "@/constants/common";
 
 const PAGE_SIZE = 20;
@@ -76,6 +80,7 @@ const SEX_OPTIONS: { value: "" | "female" | "male"; label: string }[] = (
 ).map((value) => ({ value, label: SUBJECT_SEX_FILTER_LABELS[value] }));
 
 type Filters = {
+  assessment: AssessmentFilter | null;
   search: string;
   birthDateFrom: string;
   birthDateTo: string;
@@ -86,6 +91,7 @@ type Filters = {
 };
 
 const EMPTY_FILTERS: Filters = {
+  assessment: null,
   search: "",
   birthDateFrom: "",
   birthDateTo: "",
@@ -101,6 +107,7 @@ function toSubjectFilters(
   sortOrder: SubjectSortOrder,
 ): SubjectFilters {
   return {
+    assessment: filters.assessment ?? undefined,
     search: filters.search || undefined,
     birth_date_from: filters.birthDateFrom || undefined,
     birth_date_to: filters.birthDateTo || undefined,
@@ -127,9 +134,46 @@ function LatestMeasurementDate({
   return (
     <span className="flex flex-col gap-0.5">
       <span>{formatTimestampDate(value)}</span>
-      <span className="text-xs text-muted-foreground">{elapsed}</span>
+      {/* The date already says "today"; elapsed time only adds to older ones. */}
+      {elapsed !== RELATIVE_MEASUREMENT_TIME.today && (
+        <span className="text-xs text-muted-foreground">{elapsed}</span>
+      )}
     </span>
   );
+}
+
+function LatestMeasurementPlace({
+  measurement,
+}: {
+  measurement: SubjectSummary["latest_measurement"];
+}) {
+  if (!measurement?.establishment) return null;
+  return (
+    <span className="block text-xs text-muted-foreground">
+      {measurement.establishment.name}
+    </span>
+  );
+}
+
+/** Only the outcome of the latest measurement; its values live in the detail. */
+function SubjectStatus({
+  measurement,
+}: {
+  measurement: SubjectSummary["latest_measurement"];
+}) {
+  if (!measurement) {
+    return <AlertBadgeList alerts={[]} hasMeasurement={false} />;
+  }
+  const { alerts, assessments } = measurement;
+  // Without any evaluated indicator, no alerts does not mean healthy.
+  if (assessments?.every(({ status }) => status !== "evaluated")) {
+    return (
+      <span className="text-xs text-muted-foreground">
+        {ASSESSMENT_COPY.status.insufficient_data}
+      </span>
+    );
+  }
+  return <AlertBadgeList alerts={alerts} />;
 }
 
 export default function SubjectsPage() {
@@ -155,6 +199,15 @@ export default function SubjectsPage() {
   );
 
   const [reloadKey, setReloadKey] = useState(0);
+  const {
+    assessmentOptions,
+    startRequest,
+    invalidateRequest,
+    isCurrentRequest,
+    acceptResponse,
+    handleFilterError,
+    canExport,
+  } = useAssessmentListing<Filters, SubjectSortOrder>(setFilters);
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -167,6 +220,7 @@ export default function SubjectsPage() {
 
   const [filtersOpen, setFiltersOpen] = useState(false);
   const activeFilterCount = [
+    filters.assessment,
     filters.birthDateFrom,
     filters.birthDateTo,
     filters.establishmentId,
@@ -203,6 +257,8 @@ export default function SubjectsPage() {
       currentFilters: Filters,
       currentSortOrder: SubjectSortOrder,
     ) => {
+      const request = startRequest();
+
       // Guard an inconsistent range client-side (backend returns 400 otherwise).
       if (
         currentFilters.birthDateFrom &&
@@ -223,21 +279,49 @@ export default function SubjectsPage() {
           page_size: PAGE_SIZE,
           ...toSubjectFilters(currentFilters, currentSortOrder),
         });
+        if (!isCurrentRequest(request)) return;
+        if (
+          !acceptResponse(
+            currentFilters,
+            currentSortOrder,
+            data.assessment_filters,
+          )
+        )
+          return;
         setSubjects(data.items);
         setTotal(data.total);
         setTotalPages(data.total_pages);
       } catch (err) {
+        if (!isCurrentRequest(request)) return;
+        if (handleFilterError(currentFilters.assessment, err)) return;
+
         setError(getErrorMessage(err, { fallback: SUBJECTS_PAGE.loadError }));
       } finally {
-        setIsLoading(false);
+        if (isCurrentRequest(request)) setIsLoading(false);
       }
     },
-    [makeAuthorizedRequest],
+    [
+      makeAuthorizedRequest,
+      startRequest,
+      isCurrentRequest,
+      acceptResponse,
+      handleFilterError,
+    ],
   );
 
   useEffect(() => {
     fetchSubjects(page, debouncedFilters, sortOrder);
-  }, [fetchSubjects, page, debouncedFilters, sortOrder, reloadKey]);
+    return () => {
+      invalidateRequest();
+    };
+  }, [
+    fetchSubjects,
+    page,
+    debouncedFilters,
+    sortOrder,
+    reloadKey,
+    invalidateRequest,
+  ]);
 
   // Reflect changes made elsewhere when the user returns to the tab.
   useEffect(() => {
@@ -258,7 +342,12 @@ export default function SubjectsPage() {
 
   const handleExport = () =>
     runExport(
-      () => exportSubjectsAction(makeAuthorizedDownload, exportFilters),
+      () =>
+        exportSubjectsAction(
+          makeAuthorizedDownload,
+          exportFilters,
+          assessmentOptions !== null,
+        ),
       EXPORT_FILENAMES.subjects,
     );
 
@@ -281,7 +370,7 @@ export default function SubjectsPage() {
             <ExportButton
               isExporting={isExporting}
               onClick={handleExport}
-              disabled={isLoading || total === 0}
+              disabled={!canExport(filters, sortOrder, total, isLoading, error)}
               emptyHint={total === 0 ? EXPORT.empty : undefined}
             />
             <Button
@@ -301,7 +390,10 @@ export default function SubjectsPage() {
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-end gap-3">
             <div className="flex w-full flex-col gap-1 sm:w-auto">
-              <label className="text-xs text-muted-foreground">
+              <label
+                htmlFor="subjects-search"
+                className="text-xs text-muted-foreground"
+              >
                 {SUBJECTS_PAGE.search}
               </label>
               <div className="relative w-full sm:w-64">
@@ -310,6 +402,7 @@ export default function SubjectsPage() {
                   size={16}
                 />
                 <Input
+                  id="subjects-search"
                   value={filters.search}
                   onChange={(e) => updateFilter("search", e.target.value)}
                   placeholder={SUBJECTS_PAGE.searchPlaceholder}
@@ -319,10 +412,14 @@ export default function SubjectsPage() {
             </div>
 
             <div className="flex w-full flex-col gap-1 sm:w-auto">
-              <label className="text-xs text-muted-foreground">
+              <label
+                htmlFor="subjects-sortLabel"
+                className="text-xs text-muted-foreground"
+              >
                 {SUBJECTS_PAGE.sortLabel}
               </label>
               <select
+                id="subjects-sortLabel"
                 value={sortOrder}
                 onChange={(e) => {
                   setSortOrder(e.target.value as SubjectSortOrder);
@@ -349,11 +446,18 @@ export default function SubjectsPage() {
 
           <FilterPanel open={filtersOpen}>
             <div className="flex w-full flex-col gap-1 sm:w-auto">
-              <label className="text-xs text-muted-foreground">
+              <span
+                id="subjects-birthDate"
+                className="text-xs text-muted-foreground"
+              >
                 {SUBJECTS_PAGE.filters.birthDate}
-              </label>
-              <div className="flex items-center gap-2">
-                <div className="flex flex-col gap-0.5">
+              </span>
+              <div
+                role="group"
+                aria-labelledby="subjects-birthDate"
+                className="flex items-center gap-2"
+              >
+                <label className="flex flex-col gap-0.5">
                   <span className="text-[10px] text-muted-foreground">
                     {SUBJECTS_PAGE.filters.from}
                   </span>
@@ -365,9 +469,9 @@ export default function SubjectsPage() {
                     }
                     className="w-full sm:w-36"
                   />
-                </div>
+                </label>
                 <span className="mt-3 text-muted-foreground">–</span>
-                <div className="flex flex-col gap-0.5">
+                <label className="flex flex-col gap-0.5">
                   <span className="text-[10px] text-muted-foreground">
                     {SUBJECTS_PAGE.filters.to}
                   </span>
@@ -379,15 +483,19 @@ export default function SubjectsPage() {
                     }
                     className="w-full sm:w-36"
                   />
-                </div>
+                </label>
               </div>
             </div>
 
             <div className="flex w-full flex-col gap-1 sm:w-auto">
-              <label className="text-xs text-muted-foreground">
+              <label
+                htmlFor="subjects-establishment"
+                className="text-xs text-muted-foreground"
+              >
                 {SUBJECTS_PAGE.filters.establishment}
               </label>
               <select
+                id="subjects-establishment"
                 value={filters.establishmentId}
                 onChange={(e) =>
                   updateFilter("establishmentId", e.target.value)
@@ -406,10 +514,14 @@ export default function SubjectsPage() {
             </div>
 
             <div className="flex w-full flex-col gap-1 sm:w-auto">
-              <label className="text-xs text-muted-foreground">
+              <label
+                htmlFor="subjects-rural"
+                className="text-xs text-muted-foreground"
+              >
                 {SUBJECTS_PAGE.filters.rural}
               </label>
               <select
+                id="subjects-rural"
                 value={filters.isRural}
                 onChange={(e) =>
                   updateFilter("isRural", e.target.value as Filters["isRural"])
@@ -425,10 +537,14 @@ export default function SubjectsPage() {
             </div>
 
             <div className="flex w-full flex-col gap-1 sm:w-auto">
-              <label className="text-xs text-muted-foreground">
+              <label
+                htmlFor="subjects-indigenous"
+                className="text-xs text-muted-foreground"
+              >
                 {SUBJECTS_PAGE.filters.indigenous}
               </label>
               <select
+                id="subjects-indigenous"
                 value={filters.isIndigenous}
                 onChange={(e) =>
                   updateFilter(
@@ -447,10 +563,14 @@ export default function SubjectsPage() {
             </div>
 
             <div className="flex w-full flex-col gap-1 sm:w-auto">
-              <label className="text-xs text-muted-foreground">
+              <label
+                htmlFor="subjects-sex"
+                className="text-xs text-muted-foreground"
+              >
                 {SUBJECTS_PAGE.filters.sex}
               </label>
               <select
+                id="subjects-sex"
                 value={filters.sex}
                 onChange={(e) =>
                   updateFilter("sex", e.target.value as Filters["sex"])
@@ -464,6 +584,15 @@ export default function SubjectsPage() {
                 ))}
               </select>
             </div>
+            {assessmentOptions && (
+              <MeasurementAssessmentFilters
+                options={assessmentOptions}
+                value={filters.assessment}
+                onChange={(assessment) =>
+                  updateFilter("assessment", assessment)
+                }
+              />
+            )}
           </FilterPanel>
         </div>
 
@@ -490,23 +619,20 @@ export default function SubjectsPage() {
             <div className="hidden overflow-x-auto rounded-lg border border-border md:block">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="bg-muted/50 text-muted-foreground text-left">
-                    <th className="px-4 py-3 font-medium">
-                      {SUBJECTS_PAGE.columns.name}
-                    </th>
-                    <th className="px-4 py-3 font-medium">
-                      {SUBJECTS_PAGE.columns.document}
-                    </th>
-                    <th className="px-4 py-3 font-medium">
-                      {SUBJECTS_PAGE.columns.birthDate}
-                    </th>
-                    <th className="px-4 py-3 font-medium">
-                      {SUBJECTS_PAGE.columns.age}
-                    </th>
-                    <th className="px-4 py-3 font-medium">
+                  <tr className="bg-muted/50 text-muted-foreground text-left [&>th]:whitespace-nowrap [&>th]:px-2 xl:[&>th]:px-3 [&>th]:py-3 [&>th]:font-medium">
+                    <th className="w-[24%]">{SUBJECTS_PAGE.columns.subject}</th>
+                    <th className="w-[17%]">{SUBJECTS_PAGE.columns.age}</th>
+                    <th className="w-[13%]">{SUBJECTS_PAGE.columns.sex}</th>
+                    <th className="w-[23%]">
                       {SUBJECTS_PAGE.columns.lastMeasurement}
                     </th>
-                    <ChevronHeaderCell />
+                    <th className="w-[23%]">{SUBJECTS_PAGE.columns.status}</th>
+                    {/* `w-px` leaves this column only what its button needs. */}
+                    <th className="w-px">
+                      <span className="sr-only">
+                        {MEASUREMENTS_PAGE.viewDetail}
+                      </span>
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
@@ -514,68 +640,96 @@ export default function SubjectsPage() {
                     <tr
                       key={subject.id}
                       onClick={() => setSelectedId(subject.id)}
-                      className={`${ROW_HOVER_CLASS} ${rowStateClass(selectedId === subject.id)}`}
+                      className={`${ROW_HOVER_CLASS} ${rowStateClass(selectedId === subject.id)} [&>td]:px-2 xl:[&>td]:px-3 [&>td]:py-3 [&>td]:align-top`}
                     >
-                      <td className="px-4 py-3 font-medium">
-                        <RowLink>
+                      <td>
+                        <span className="block font-medium">
                           {subject.name} {subject.last_name}
-                        </RowLink>
+                        </span>
+                        <span className="block whitespace-nowrap text-xs text-muted-foreground">
+                          {SUBJECTS_PAGE.dni} {subject.dni}
+                        </span>
                       </td>
-                      <td className="px-4 py-3 text-muted-foreground">
-                        {subject.dni}
+                      <td className="whitespace-nowrap">
+                        <span className="block">
+                          {formatAgeMonths(
+                            ageInMonths(subject.birth_date, today),
+                          )}
+                        </span>
+                        <span className="block text-xs text-muted-foreground">
+                          {SUBJECTS_PAGE.born} {formatDate(subject.birth_date)}
+                        </span>
                       </td>
-                      <td className="px-4 py-3">
-                        {formatDate(subject.birth_date)}
-                      </td>
-                      <td className="px-4 py-3">
-                        {formatAgeMonths(
-                          ageInMonths(subject.birth_date, today),
-                        )}
-                      </td>
-                      <td className="px-4 py-3">
+                      <td>{SEX_LABELS[subject.sex]}</td>
+                      <td>
                         <LatestMeasurementDate
                           value={subject.latest_measurement?.measured_at}
                           now={now}
                         />
+                        <LatestMeasurementPlace
+                          measurement={subject.latest_measurement}
+                        />
                       </td>
-                      <ChevronCell />
+                      {/* Long labels wrap rather than push the table sideways. */}
+                      <td className="[&_span]:!justify-start [&_span]:!whitespace-normal [&_span]:!rounded-md [&_span]:!text-left">
+                        <SubjectStatus
+                          measurement={subject.latest_measurement}
+                        />
+                      </td>
+                      <td className="w-px !align-middle">
+                        <ViewDetailButton
+                          onClick={() => setSelectedId(subject.id)}
+                        />
+                      </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
 
-            <div className="flex flex-col gap-2 md:hidden">
+            <div
+              role="list"
+              aria-label={SUBJECTS_PAGE.title}
+              className="flex flex-col gap-2 md:hidden"
+            >
               {subjects.map((subject) => (
-                <button
+                <div
                   key={subject.id}
-                  type="button"
+                  role="listitem"
                   onClick={() => setSelectedId(subject.id)}
-                  className={`flex items-center justify-between gap-2 rounded-lg border border-border p-3 text-left ${CARD_HOVER_CLASS} ${rowStateClass(selectedId === subject.id)}`}
+                  className={`flex flex-col gap-3 rounded-lg border border-border p-3 ${CARD_HOVER_CLASS} ${rowStateClass(selectedId === subject.id)}`}
                 >
-                  <span className="flex flex-col gap-1">
-                    <RowLink>
-                      <span className="text-sm font-medium">
-                        {subject.name} {subject.last_name}
+                  <div>
+                    <span className="block text-sm font-medium">
+                      {subject.name} {subject.last_name}
+                    </span>
+                    <span className="block text-xs text-muted-foreground">
+                      <span>
+                        {formatAgeMonths(
+                          ageInMonths(subject.birth_date, today),
+                        )}
                       </span>
-                    </RowLink>
-                    <span className="text-xs text-muted-foreground">
-                      {subject.dni}
+                      {` · ${SEX_LABELS[subject.sex]} · ${SUBJECTS_PAGE.dni} ${subject.dni}`}
                     </span>
-                    <span className="text-xs text-muted-foreground">
-                      {SUBJECTS_PAGE.columns.age}:{" "}
-                      {formatAgeMonths(ageInMonths(subject.birth_date, today))}
-                    </span>
-                    <span className="text-xs text-muted-foreground">
+                  </div>
+                  <SubjectStatus measurement={subject.latest_measurement} />
+                  <div className="text-sm">
+                    <span className="block text-xs text-muted-foreground">
                       {SUBJECTS_PAGE.columns.lastMeasurement}
                     </span>
                     <LatestMeasurementDate
                       value={subject.latest_measurement?.measured_at}
                       now={now}
                     />
-                  </span>
-                  <RowChevron className="shrink-0" />
-                </button>
+                    <LatestMeasurementPlace
+                      measurement={subject.latest_measurement}
+                    />
+                  </div>
+                  <ViewDetailButton
+                    onClick={() => setSelectedId(subject.id)}
+                    className="w-full"
+                  />
+                </div>
               ))}
             </div>
 

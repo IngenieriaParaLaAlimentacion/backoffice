@@ -243,7 +243,10 @@ function EstablishmentRequestsContent() {
 
         <div className="flex flex-wrap items-end gap-3">
           <div className="flex w-full flex-col gap-1 sm:w-auto">
-            <label className="text-xs text-muted-foreground">
+            <label
+              htmlFor="creation-requests-searchLabel"
+              className="text-xs text-muted-foreground"
+            >
               {ESTABLISHMENT_REQUESTS_PAGE.searchLabel}
             </label>
             <div className="relative w-full sm:w-72">
@@ -252,6 +255,7 @@ function EstablishmentRequestsContent() {
                 size={16}
               />
               <Input
+                id="creation-requests-searchLabel"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder={ESTABLISHMENT_REQUESTS_PAGE.searchPlaceholder}
@@ -261,10 +265,14 @@ function EstablishmentRequestsContent() {
           </div>
 
           <div className="flex w-full flex-col gap-1 sm:w-auto">
-            <label className="text-xs text-muted-foreground">
+            <label
+              htmlFor="creation-requests-city"
+              className="text-xs text-muted-foreground"
+            >
               {ESTABLISHMENT_FORM_FIELDS.city.label}
             </label>
             <Input
+              id="creation-requests-city"
               value={cityInput}
               onChange={(e) => setCityInput(e.target.value)}
               placeholder={ESTABLISHMENT_FORM_FIELDS.city.placeholder}
@@ -273,10 +281,14 @@ function EstablishmentRequestsContent() {
           </div>
 
           <div className="flex w-full flex-col gap-1 sm:w-auto">
-            <label className="text-xs text-muted-foreground">
+            <label
+              htmlFor="creation-requests-province"
+              className="text-xs text-muted-foreground"
+            >
               {ESTABLISHMENT_FORM_FIELDS.province.label}
             </label>
             <Input
+              id="creation-requests-province"
               value={provinceInput}
               onChange={(e) => setProvinceInput(e.target.value)}
               placeholder={ESTABLISHMENT_FORM_FIELDS.province.placeholder}
@@ -285,10 +297,14 @@ function EstablishmentRequestsContent() {
           </div>
 
           <div className="flex w-full flex-col gap-1 sm:w-auto">
-            <label className="text-xs text-muted-foreground">
+            <label
+              htmlFor="creation-requests-sortLabel"
+              className="text-xs text-muted-foreground"
+            >
               {ESTABLISHMENT_REQUESTS_PAGE.sortLabel}
             </label>
             <select
+              id="creation-requests-sortLabel"
               value={sortOrder}
               onChange={(e) =>
                 updateParams({ sort_order: e.target.value, page: 1 })

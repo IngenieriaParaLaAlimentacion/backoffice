@@ -91,9 +91,9 @@ describe("formatMetric", () => {
 
 describe("formatAgeMonths", () => {
   it("renders years and months", () => {
-    expect(formatAgeMonths(87)).toBe("7 a 3 m");
-    expect(formatAgeMonths(24)).toBe("2 a");
-    expect(formatAgeMonths(3)).toBe("3 m");
+    expect(formatAgeMonths(87)).toBe("7a 3m");
+    expect(formatAgeMonths(24)).toBe("2a 0m");
+    expect(formatAgeMonths(3)).toBe("3m");
     expect(formatAgeMonths(null)).toBe("—");
   });
 });
@@ -137,7 +137,7 @@ describe("argentineToday", () => {
     expect(argentineToday(now)).toBe("2026-10-28");
     expect(
       formatAgeMonths(ageInMonths("2008-04-28", argentineToday(now))),
-    ).toBe("18 a 6 m");
+    ).toBe("18a 6m");
   });
 
   it("samples the current clock when no reference is given", () => {

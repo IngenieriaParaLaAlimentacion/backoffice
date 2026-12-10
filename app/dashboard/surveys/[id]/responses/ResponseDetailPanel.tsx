@@ -6,19 +6,13 @@ import { Loader2, X } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { getSurveyResponseDashboardDetailAction } from "@/services/survey.service";
 import { SurveyResponseDetail } from "@/types/survey";
-import { Sex } from "@/types/subject";
 import { Separator } from "@/components/ui/separator";
 import { RESPONSE_TYPE_LABELS, RESPONSES_PAGE } from "@/constants/surveys";
-import { SUBJECT_DETAIL_PANEL } from "@/constants/subjects";
+import { SEX_LABELS } from "@/constants/subjects";
 import { EMPTY_VALUE, formatDate, formatTimestamp } from "@/lib/format";
 import { OVERLAY_CLASS } from "@/constants/theme";
 import { cn } from "@/lib/utils";
 import { getErrorMessage } from "@/lib/errorMessages";
-
-const SEX_LABELS: Record<Sex, string> = {
-  male: SUBJECT_DETAIL_PANEL.fields.male,
-  female: SUBJECT_DETAIL_PANEL.fields.female,
-};
 
 type ResponseDetailPanelProps = {
   surveyId: string;

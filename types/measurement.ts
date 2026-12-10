@@ -1,3 +1,10 @@
+import type { z } from "zod";
+import type {
+  assessmentFieldsSchema,
+  assessmentFiltersSchema,
+  assessmentIndicatorSchema,
+  assessmentSummarySchema,
+} from "@/schemas/measurement-assessment.schema";
 import { Sex } from "@/types/subject";
 
 export type AlertSeverity = "critical" | "high" | "medium";
@@ -8,18 +15,16 @@ export type AlertType =
   | "overweight"
   | "obese"
   | "severe_underweight"
-  | "underweight";
-
-// `underweight` / `severe_underweight` only occur for subjects over 19 (adult BMI
-// cutoffs); `wasted` / `severely_wasted` only for under-19s (WHO BMI-for-age z-score).
-export type NutritionalStatus =
-  | "normal"
-  | "overweight"
-  | "obese"
-  | "wasted"
-  | "severely_wasted"
   | "underweight"
-  | "severe_underweight";
+  | "overweight_risk"
+  | "severely_stunted"
+  | "stunted"
+  | "severely_low_weight_for_age"
+  | "low_weight_for_age";
+
+// `underweight` / `severe_underweight` only occur for adults; the rest come from
+// the WHO pediatric indicators.
+export type NutritionalStatus = "normal" | AlertType;
 
 export type MeasurementAlert = {
   alert_type: AlertType;
@@ -27,15 +32,37 @@ export type MeasurementAlert = {
   detail: string;
 };
 
+export type AssessmentIndicator = z.infer<typeof assessmentIndicatorSchema>;
+export type AssessmentFields = z.infer<typeof assessmentFieldsSchema> & {
+  alerts: MeasurementAlert[];
+};
+export type AssessmentFilters = NonNullable<
+  z.infer<typeof assessmentFiltersSchema>
+>;
+export type AssessmentSummary = NonNullable<
+  z.infer<typeof assessmentSummarySchema>
+>;
+export type AssessmentFilter = {
+  indicator: AssessmentIndicator;
+  classification?: string;
+};
+
+/** Measured values with their results. */
+export type MeasuredReading = AssessmentFields & {
+  weight_kg: number;
+  height_cm: number;
+  bmi: number;
+};
+
 /** A subject's most recent measurement, in whatever scope the endpoint defines. */
-export type LatestMeasurement = {
+export type LatestMeasurement = AssessmentFields & {
   id: string;
+  observation?: string | null;
   measured_at: string;
   weight_kg: number;
   height_cm: number;
   bmi: number;
   establishment: MeasurementEstablishment;
-  alerts: MeasurementAlert[];
 };
 
 export type MeasurementSubject = {
@@ -60,7 +87,7 @@ export type MeasurementResponsible = {
   last_name: string;
 };
 
-export type MeasurementListItem = {
+export type MeasurementListItem = AssessmentFields & {
   id: string;
   measured_at: string;
   weight_kg: number;
@@ -69,12 +96,12 @@ export type MeasurementListItem = {
   subject: MeasurementSubject;
   establishment: MeasurementEstablishment;
   responsible: MeasurementResponsible;
-  alerts: MeasurementAlert[];
   observation: string | null;
 };
 
 export type PaginatedMeasurementsResponse = {
   items: MeasurementListItem[];
+  assessment_filters?: AssessmentFilters | null;
   total: number;
   page: number;
   page_size: number;
@@ -89,12 +116,12 @@ export type MeasurementSortOrder =
   | "height_desc"
   | "height_asc";
 
-export type EvolutionPoint = {
+export type EvolutionPoint = AssessmentFields & {
+  id?: string;
   measured_at: string;
   weight_kg: number;
   height_cm: number;
   bmi: number;
-  alerts: MeasurementAlert[];
   // Older API deployments do not expose observations in evolution yet.
   observation?: string | null;
 };

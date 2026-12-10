@@ -181,13 +181,13 @@ export function formatMetric(value: number | null | undefined, unit?: string) {
   return unit ? `${formatted} ${unit}` : formatted;
 }
 
-/** Whole months -> "7 a 3 m". Returns "—" for null. */
+/** Whole months -> "7a 3m". Returns "—" for null. */
 export function formatAgeMonths(months: number | null | undefined) {
   if (months === null || months === undefined) return EMPTY_VALUE;
   const years = Math.floor(months / MONTHS_PER_YEAR);
   const rest = months % MONTHS_PER_YEAR;
-  if (years === 0) return `${rest} m`;
-  return rest === 0 ? `${years} a` : `${years} a ${rest} m`;
+  if (years === 0) return `${rest}m`;
+  return `${years}a ${rest}m`;
 }
 
 /** Percentages come from the API already rounded to 2 decimals. */
@@ -315,4 +315,13 @@ export function formatReportMonth(month: string) {
     // A calendar month, not an instant: no zone may shift it.
     timeZone: "UTC",
   }).format(new Date(Date.UTC(year, number - 1, 1)));
+}
+
+const zScoreFormatter = new Intl.NumberFormat("es-AR", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+export function formatZScore(value: number) {
+  return zScoreFormatter.format(value);
 }

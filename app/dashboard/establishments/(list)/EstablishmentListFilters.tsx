@@ -49,7 +49,10 @@ export default function EstablishmentListFilters({
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-end gap-3">
         <div className="flex w-full flex-col gap-1 sm:w-auto">
-          <label className="text-xs text-muted-foreground">
+          <label
+            htmlFor="establishments-searchLabel"
+            className="text-xs text-muted-foreground"
+          >
             {ESTABLISHMENTS_LIST_PAGE.searchLabel}
           </label>
           <div className="relative w-full sm:w-72">
@@ -58,6 +61,7 @@ export default function EstablishmentListFilters({
               size={16}
             />
             <Input
+              id="establishments-searchLabel"
               value={searchInput}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder={ESTABLISHMENTS_LIST_PAGE.searchPlaceholder}
@@ -67,10 +71,14 @@ export default function EstablishmentListFilters({
         </div>
 
         <div className="flex w-full flex-col gap-1 sm:w-auto">
-          <label className="text-xs text-muted-foreground">
+          <label
+            htmlFor="establishments-sortLabel"
+            className="text-xs text-muted-foreground"
+          >
             {ESTABLISHMENTS_LIST_PAGE.sortLabel}
           </label>
           <select
+            id="establishments-sortLabel"
             value={sortOrder}
             onChange={(e) => onSortChange(e.target.value)}
             className={`${SELECT_CLASS} w-full sm:w-56`}
@@ -94,10 +102,14 @@ export default function EstablishmentListFilters({
 
       <FilterPanel open={filtersOpen}>
         <div className="flex w-full flex-col gap-1 sm:w-auto">
-          <label className="text-xs text-muted-foreground">
+          <label
+            htmlFor="establishments-city"
+            className="text-xs text-muted-foreground"
+          >
             {ESTABLISHMENTS_LIST_PAGE.filters.city}
           </label>
           <Input
+            id="establishments-city"
             value={cityInput}
             onChange={(e) => onCityChange(e.target.value)}
             placeholder={ESTABLISHMENTS_LIST_PAGE.filters.city}
@@ -106,10 +118,14 @@ export default function EstablishmentListFilters({
         </div>
 
         <div className="flex w-full flex-col gap-1 sm:w-auto">
-          <label className="text-xs text-muted-foreground">
+          <label
+            htmlFor="establishments-province"
+            className="text-xs text-muted-foreground"
+          >
             {ESTABLISHMENTS_LIST_PAGE.filters.province}
           </label>
           <Input
+            id="establishments-province"
             value={provinceInput}
             onChange={(e) => onProvinceChange(e.target.value)}
             placeholder={ESTABLISHMENTS_LIST_PAGE.filters.province}

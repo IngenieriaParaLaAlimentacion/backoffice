@@ -12,6 +12,12 @@ import {
 } from "@/constants/establishments";
 import { getErrorMessage } from "@/lib/errorMessages";
 
+import { useAssessmentListing } from "@/hooks/useAssessmentListing";
+import type { AssessmentFilter } from "@/types/measurement";
+
+type Filters = { search: string; assessment: AssessmentFilter | null };
+const EMPTY_FILTERS: Filters = { search: "", assessment: null };
+
 export function useEstablishmentSubjects(establishmentId: string) {
   const { makeAuthorizedRequest } = useAuth();
 
@@ -22,25 +28,35 @@ export function useEstablishmentSubjects(establishmentId: string) {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [search, setSearch] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [filters, setFilters] = useState(EMPTY_FILTERS);
+  const [debouncedFilters, setDebouncedFilters] = useState(EMPTY_FILTERS);
+  const {
+    assessmentOptions,
+    startRequest,
+    invalidateRequest,
+    isCurrentRequest,
+    acceptResponse,
+    handleFilterError,
+    canExport,
+  } = useAssessmentListing<Filters, EstablishmentSubjectSortOrder>(setFilters);
   const [sortOrder, setSortOrder] =
     useState<EstablishmentSubjectSortOrder>("measured_at_desc");
 
   useEffect(() => {
     const timeout = setTimeout(() => {
-      setDebouncedSearch(search);
+      setDebouncedFilters(filters);
       setPage(1);
     }, FILTER_DEBOUNCE_MS);
     return () => clearTimeout(timeout);
-  }, [search]);
+  }, [filters]);
 
   const fetchSubjects = useCallback(
     async (
       currentPage: number,
-      currentSearch: string,
+      currentFilters: Filters,
       currentSortOrder: EstablishmentSubjectSortOrder,
     ) => {
+      const request = startRequest();
       setIsLoading(true);
       setError(null);
       try {
@@ -50,29 +66,52 @@ export function useEstablishmentSubjects(establishmentId: string) {
           {
             page: currentPage,
             page_size: PAGE_SIZE,
-            search: currentSearch || undefined,
+            search: currentFilters.search || undefined,
+            assessment: currentFilters.assessment,
             sort_order: currentSortOrder,
           },
         );
+        if (!isCurrentRequest(request)) return;
+        if (
+          !acceptResponse(
+            currentFilters,
+            currentSortOrder,
+            data.assessment_filters,
+          )
+        )
+          return;
         setSubjects(data.items);
         setTotal(data.total);
         setTotalPages(data.total_pages);
       } catch (err) {
+        if (
+          !isCurrentRequest(request) ||
+          handleFilterError(currentFilters.assessment, err)
+        )
+          return;
         setError(
           getErrorMessage(err, {
             fallback: ESTABLISHMENT_DASHBOARD_PAGE.subjectsError,
           }),
         );
       } finally {
-        setIsLoading(false);
+        if (isCurrentRequest(request)) setIsLoading(false);
       }
     },
-    [makeAuthorizedRequest, establishmentId],
+    [
+      makeAuthorizedRequest,
+      establishmentId,
+      startRequest,
+      isCurrentRequest,
+      acceptResponse,
+      handleFilterError,
+    ],
   );
 
   useEffect(() => {
-    fetchSubjects(page, debouncedSearch, sortOrder);
-  }, [fetchSubjects, page, debouncedSearch, sortOrder]);
+    fetchSubjects(page, debouncedFilters, sortOrder);
+    return invalidateRequest;
+  }, [fetchSubjects, page, debouncedFilters, sortOrder, invalidateRequest]);
 
   const changeSortOrder = (next: EstablishmentSubjectSortOrder) => {
     setSortOrder(next);
@@ -87,10 +126,19 @@ export function useEstablishmentSubjects(establishmentId: string) {
     isLoading,
     error,
     setPage,
-    search,
-    setSearch,
-    // The export must ask for the rows on screen, i.e. the debounced query.
-    debouncedSearch,
+    search: filters.search,
+    setSearch: (search: string) =>
+      setFilters((previous) => ({ ...previous, search })),
+    assessment: filters.assessment,
+    setAssessment: (assessment: AssessmentFilter | null) =>
+      setFilters((previous) => ({ ...previous, assessment })),
+    assessmentOptions,
+    canExport: canExport(filters, sortOrder, total, isLoading, error),
+    exportFilters: {
+      search: filters.search || undefined,
+      assessment: filters.assessment,
+      sort_order: sortOrder,
+    },
     sortOrder,
     setSortOrder: changeSortOrder,
   };
