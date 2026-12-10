@@ -172,9 +172,10 @@ reads, generates and downloads it.
   keyed by `type`: the two 409s (no AI text for the PDF; no food converts to grams) are
   told apart by it, not by status. A 429 (AI quota or attempts limit) says how long to
   wait when the backend reports `retry_after`; it comes in the body, and `toApiError`
-  takes the `Retry-After` header as a fallback. A 403 `ai/disabled` means an admin turned
-  the AI off from Sistema, not a provider failure: its `scope` (`global` or
-  `establishment`) picks which switch the message names, and waiting won't fix it.
+  takes the `Retry-After` header as a fallback. AI turned off from Sistema is not an
+  error here: the backend still saves the figures, with `summary_status` `unavailable`,
+  so the report reads like one whose AI failed until the text is generated again with
+  AI back on.
 - **Never render the report's `warnings`.** They are English prose from the backend.
   The notice about foods left out is built from `foods_without_conversion` instead.
 - **What the screen shows of the analysis**: the mean adequacy and the month's total

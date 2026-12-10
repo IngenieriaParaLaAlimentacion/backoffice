@@ -1,6 +1,5 @@
 import { ERROR_TYPES } from "@/lib/apiError";
 import { NutritionReportSortOrder } from "@/types/nutritionReport";
-import { AiDisabledScope } from "@/types/system";
 
 /** Backend errors of the nutrition report screen, keyed by `type`. */
 export const NUTRITION_REPORT_ERROR_MESSAGES: Record<string, string> = {
@@ -14,23 +13,6 @@ export const NUTRITION_REPORT_ERROR_MESSAGES: Record<string, string> = {
     "No hay datos suficientes para calcular el reporte: ninguno de los alimentos recibidos en el mes se puede convertir a gramos.",
   [ERROR_TYPES.NUTRITION_REPORT_GENERATION_TIMEOUT]:
     "Generar el reporte tardó más de lo permitido y no se guardó nada. Podés volver a intentarlo.",
-  // Only when `scope` is missing or unknown; see the per-scope copy below.
-  [ERROR_TYPES.AI_DISABLED]:
-    "Un administrador apagó la IA, así que por ahora no se pueden generar reportes nuevos ni volver a redactar su texto. Los reportes ya guardados se pueden seguir leyendo y descargando.",
-};
-
-/**
- * `/errors/ai/disabled` is an admin's decision, not a provider failure like
- * the quota: it says which switch is off, and waiting won't fix it.
- */
-export const NUTRITION_REPORT_AI_DISABLED_MESSAGES: Record<
-  AiDisabledScope,
-  string
-> = {
-  global:
-    "Un administrador apagó la IA en toda la plataforma, así que por ahora no se pueden generar reportes nuevos ni volver a redactar su texto. Los reportes ya guardados se pueden seguir leyendo y descargando.",
-  establishment:
-    "La IA está apagada para este establecimiento, así que por ahora no se pueden generar reportes nuevos ni volver a redactar su texto. Los reportes ya guardados se pueden seguir leyendo y descargando.",
 };
 
 /** The AI quota and the attempts limit read the same to the user. */
@@ -127,7 +109,7 @@ export const NUTRITION_REPORT_DETAIL = {
   noData:
     "Sin datos: el comedor no tuvo ingresos de alimentos en este mes, por eso no hay déficits para mostrar.",
   summaryUnavailable:
-    "El texto redactado por la IA no está disponible. Los datos calculados se muestran igual; podés volver a generar el texto.",
+    "El texto redactado por la IA no está disponible: la IA falló o un administrador la apagó. Los datos calculados se muestran igual; podés volver a generar el texto cuando la IA esté encendida.",
   downloading: "Descargando…",
   indicatorLabel: "Adecuación media del mes",
   energyLabel: "Energía total que ingresó",

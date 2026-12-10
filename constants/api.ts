@@ -55,7 +55,7 @@ export const REJECT_ESTABLISHMENT_REQUEST_ENDPOINT = (requestId: string) =>
 export const ADMIN_AI_ENDPOINT = "/api/v1/admin/ai";
 /** Recorded AI calls (tokens and cost) for a period, by feature and establishment. */
 export const ADMIN_AI_USAGE_ENDPOINT = "/api/v1/admin/ai/usage";
-/** Spending and limit of the OpenRouter key, asked live on every request. */
+/** Spending of the OpenRouter key, asked live on every request. */
 export const ADMIN_AI_KEY_ENDPOINT = "/api/v1/admin/ai/key";
 export const ADMIN_ESTABLISHMENT_AI_ENDPOINT = (establishmentId: string) =>
   `/api/v1/admin/establishments/${establishmentId}/ai`;
@@ -65,8 +65,10 @@ export const ADMIN_STORAGE_ENDPOINT = "/api/v1/admin/storage";
 export const ADMIN_STORAGE_CLEANUP_PREVIEW_ENDPOINT =
   "/api/v1/admin/storage/cleanup-preview";
 export const ADMIN_STORAGE_CLEANUP_ENDPOINT = "/api/v1/admin/storage/cleanup";
-/** Email delivery: last success and failure, plus a live check of the server (slow, up to ~10 s). */
+/** Email delivery: on or off, and the last success and failure. Never contacts the server. */
 export const ADMIN_MAIL_ENDPOINT = "/api/v1/admin/mail";
+/** Live connect-and-login to the mail server (`POST`, up to ~10 s); sends nothing. */
+export const ADMIN_MAIL_CHECK_ENDPOINT = "/api/v1/admin/mail/check";
 
 // --- Establishments Endpoints ---
 

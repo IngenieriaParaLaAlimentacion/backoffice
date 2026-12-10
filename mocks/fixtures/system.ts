@@ -2,6 +2,7 @@ import {
   AiKeyStatus,
   AiStatus,
   AiUsageResponse,
+  MailCheck,
   MailStatus,
   StorageCleanupPreview,
   StorageUsage,
@@ -118,17 +119,19 @@ export const DEFAULT_STORAGE_CLEANUP: StorageCleanupPreview = {
   bytes: 220 * MB,
 };
 
-/** Email on and the server reachable; an older timeout since recovered from. */
+/** Email on; an older timeout since recovered from. */
 export const DEFAULT_MAIL_STATUS: MailStatus = {
   enabled: true,
-  check: {
-    reachable: true,
-    checked_at: "2026-11-29T23:05:12.345678Z",
-    error_type: null,
-  },
   last_delivery: {
     last_success_at: "2026-11-29T20:01:00Z",
     last_failure_at: "2026-11-28T14:30:00Z",
     last_failure_type: "timeout",
   },
+};
+
+/** The mail server answered and accepted the login. */
+export const DEFAULT_MAIL_CHECK: MailCheck = {
+  reachable: true,
+  checked_at: "2026-11-29T23:05:12.345678Z",
+  error_type: null,
 };

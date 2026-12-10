@@ -13,7 +13,7 @@ export const SYSTEM_AI = {
   description:
     "La IA lee las fotos de los remitos, propone recetas y redacta el texto de los reportes nutricionales. Funciona solo donde están prendidos los dos interruptores: el de toda la plataforma y el del establecimiento. Los cambios se aplican en el próximo pedido.",
   unaffected:
-    "Con la IA apagada siguen funcionando la carga manual de ingresos, los reportes ya guardados y sus PDF.",
+    "Con la IA apagada, una foto de remito pide cargar los alimentos a mano y los reportes nuevos se guardan con sus datos pero sin texto, que se puede generar al volver a prender la IA. La carga manual de ingresos, los reportes ya guardados y sus PDF siguen funcionando.",
   loadError: "No se pudo cargar el estado de la IA.",
   retry: "Reintentar",
   status: { on: "Encendida", off: "Apagada" },
@@ -81,7 +81,8 @@ export const AI_FEATURE_LABELS: Record<AiFeature, string> = {
 /** The AI usage panel: recorded calls, tokens and cost for a period. */
 export const SYSTEM_AI_USAGE = {
   title: "Consumo",
-  description: "Cuenta cada llamada cobrada, incluidos los reintentos.",
+  description:
+    "Cuenta cada respuesta de la IA, aunque no se haya podido usar. No cuenta los intentos fallidos que se reintentaron, así que la key puede mostrar un gasto mayor.",
   period: (from: string, to: string) => `Del ${from} al ${to}`,
   filters: {
     from: "Desde",
@@ -222,19 +223,24 @@ export const SYSTEM_MAIL = {
     "Si la plataforma puede enviar correos: invitaciones, recuperación de contraseña, verificación de email y otros. Solo se guarda el último envío exitoso y el último fallo, no cuántos correos salieron ni a quién.",
   status: {
     disabled: "Envío de correo desactivado",
+    enabled: "Envío de correo activado",
     ok: "Servidor de correo OK",
     down: "No se puede conectar al servidor de correo",
   },
   disabledNote:
     "El envío de correo está apagado en la configuración del backend: no sale ningún correo. Se cambia en el despliegue, no desde este panel.",
+  notChecked:
+    "La conexión con el servidor no se verifica sola: usá «Verificar conexión» cuando quieras comprobarla.",
   checkedAt: (time: string) => `Verificado a las ${time}`,
   lastSuccess: "Último envío exitoso",
   lastFailure: "Último fallo",
   failure: (at: string, reason: string) => `${at} (${reason})`,
   failureIsLatest: "Posterior al último envío exitoso",
+  loading: "Cargando el estado del correo…",
   checking: "Conectando con el servidor de correo. Puede tardar unos segundos…",
-  recheck: "Verificar ahora",
-  rechecking: "Verificando…",
-  loadError: "No se pudo verificar el estado del correo.",
+  check: "Verificar conexión",
+  checkPending: "Verificando…",
+  loadError: "No se pudo cargar el estado del correo.",
+  checkError: "No se pudo verificar la conexión con el servidor de correo.",
   retry: "Reintentar",
 } as const;

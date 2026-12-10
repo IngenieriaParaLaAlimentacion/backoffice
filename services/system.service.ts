@@ -4,6 +4,7 @@ import {
   ADMIN_AI_KEY_ENDPOINT,
   ADMIN_AI_USAGE_ENDPOINT,
   ADMIN_ESTABLISHMENT_AI_ENDPOINT,
+  ADMIN_MAIL_CHECK_ENDPOINT,
   ADMIN_MAIL_ENDPOINT,
   ADMIN_STORAGE_CLEANUP_ENDPOINT,
   ADMIN_STORAGE_CLEANUP_PREVIEW_ENDPOINT,
@@ -16,10 +17,13 @@ import {
   AiUsageParams,
   AiUsageResponse,
   EstablishmentAiResponse,
+  MailCheck,
   MailStatus,
   StorageCleanupFilters,
   StorageCleanupPreview,
+  StorageCleanupRequest,
   StorageCleanupResult,
+  StorageCleanupTarget,
   StorageUsage,
   UpdateAiRequest,
 } from "@/types/system";
@@ -91,7 +95,7 @@ export const getAiUsageAction = async (
 };
 
 /**
- * Spending and limit of the OpenRouter key. The backend asks OpenRouter on
+ * Spending of the OpenRouter key. The backend asks OpenRouter on
  * every call and answers 503 `ai/unavailable` when it can't.
  */
 export const getAiKeyAction = async (dispatcher: AuthDispatcher) => {
@@ -111,21 +115,23 @@ export const getStorageUsageAction = async (dispatcher: AuthDispatcher) => {
   return res.data as StorageUsage;
 };
 
-/** Only the filters given: an empty one would mean "every photo". */
+/** Only the filters given, so an empty select or date is never sent. */
 const definedFilters = (filters: StorageCleanupFilters) =>
   Object.fromEntries(
     Object.entries(filters).filter(([, value]) => Boolean(value)),
   ) as StorageCleanupFilters;
 
 /**
- * What a cleanup with `filters` would delete. Deletes nothing; with no
- * filters it previews deleting every photo.
+ * What a cleanup of `target` would delete. Deletes nothing. `"all"` previews
+ * every photo: the preview takes no flag for it, just no filters.
  */
 export const previewStorageCleanupAction = async (
   dispatcher: AuthDispatcher,
-  filters: StorageCleanupFilters,
+  target: StorageCleanupTarget,
 ) => {
-  const query = new URLSearchParams(definedFilters(filters));
+  const query = new URLSearchParams(
+    target === "all" ? {} : definedFilters(target),
+  );
   const path = query.size
     ? `${ADMIN_STORAGE_CLEANUP_PREVIEW_ENDPOINT}?${query.toString()}`
     : ADMIN_STORAGE_CLEANUP_PREVIEW_ENDPOINT;
@@ -138,17 +144,20 @@ export const previewStorageCleanupAction = async (
 };
 
 /**
- * Deletes the photos matching `filters`, irreversibly; their intakes stay,
- * without the photo. With no filters it deletes every photo, which only the
- * superadmin may do (an admin gets a 403).
+ * Deletes the photos `target` covers, irreversibly; their intakes stay,
+ * without the photo. Every photo needs `"all"`, sent as `all: true`: filters
+ * that end up empty are a 422, never "everything".
  */
 export const cleanupStorageAction = async (
   dispatcher: AuthDispatcher,
-  filters: StorageCleanupFilters,
+  target: StorageCleanupTarget,
 ) => {
-  const res = await dispatcher<StorageCleanupFilters, StorageCleanupResult>(
+  const res = await dispatcher<StorageCleanupRequest, StorageCleanupResult>(
     ADMIN_STORAGE_CLEANUP_ENDPOINT,
-    { method: "POST", body: definedFilters(filters) },
+    {
+      method: "POST",
+      body: target === "all" ? { all: true } : definedFilters(target),
+    },
   );
 
   if (!res.ok) throw toApiError(res.data, res.status);
@@ -156,15 +165,27 @@ export const cleanupStorageAction = async (
   return res.data as StorageCleanupResult;
 };
 
-/**
- * Email delivery status. When email is enabled the backend connects and logs
- * in to the mail server on every call (sends nothing), so it can take up to
- * ~10 s. An unreachable server is a 200 with `check.reachable` false.
- */
+/** Email delivery: on or off, and the last deliveries. Fast: never contacts the mail server. */
 export const getMailStatusAction = async (dispatcher: AuthDispatcher) => {
   const res = await dispatcher<undefined, MailStatus>(ADMIN_MAIL_ENDPOINT);
 
   if (!res.ok) throw toApiError(res.data, res.status);
 
   return res.data as MailStatus;
+};
+
+/**
+ * Connects and logs in to the mail server, sending nothing; up to ~10 s. An
+ * unreachable server is a 200 with `reachable` false; email turned off in the
+ * backend config is a 409 `mail/disabled`.
+ */
+export const checkMailServerAction = async (dispatcher: AuthDispatcher) => {
+  const res = await dispatcher<undefined, MailCheck>(
+    ADMIN_MAIL_CHECK_ENDPOINT,
+    { method: "POST" },
+  );
+
+  if (!res.ok) throw toApiError(res.data, res.status);
+
+  return res.data as MailCheck;
 };

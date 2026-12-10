@@ -4,20 +4,54 @@ import userEvent from "@testing-library/user-event";
 import MailSection from "./MailSection";
 import { renderWithProviders } from "@/test-utils";
 import { server } from "@/mocks/server";
-import { makeGetMailStatusHandler } from "@/mocks/handlers/system";
+import {
+  makeCheckMailServerHandler,
+  makeGetMailStatusHandler,
+} from "@/mocks/handlers/system";
 import { MAIL_ERROR_LABELS, SYSTEM_MAIL } from "@/constants/system";
 import { MailErrorType } from "@/types/system";
 import { NOT_AVAILABLE } from "@/constants/common";
+import { ERROR_TYPES } from "@/lib/apiError";
 
 const copy = SYSTEM_MAIL;
 
 describe("MailSection", () => {
   beforeEach(() => localStorage.clear());
 
-  it("shows the server as OK", async () => {
+  it("never contacts the mail server on open", async () => {
+    let checks = 0;
+    server.use(
+      makeCheckMailServerHandler({
+        onRequest: () => {
+          checks += 1;
+        },
+      }),
+    );
     await renderWithProviders(<MailSection />, { role: "admin" });
 
+    expect(await screen.findByText(copy.status.enabled)).toBeInTheDocument();
+    expect(screen.getByText(copy.notChecked)).toBeInTheDocument();
+    expect(checks).toBe(0);
+  });
+
+  it("checks the server on Verificar conexión and shows it as OK", async () => {
+    let checks = 0;
+    server.use(
+      makeCheckMailServerHandler({
+        onRequest: () => {
+          checks += 1;
+        },
+      }),
+    );
+    await renderWithProviders(<MailSection />, { role: "admin" });
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: copy.check }),
+    );
+
     expect(await screen.findByText(copy.status.ok)).toBeInTheDocument();
+    expect(screen.getByText(copy.checkedAt("20:05"))).toBeInTheDocument();
+    expect(checks).toBe(1);
   });
 
   it("shows the last success and the last failure with its reason", async () => {
@@ -91,17 +125,19 @@ describe("MailSection", () => {
 
   it("shows an unreachable server, a 200, with the reason", async () => {
     server.use(
-      makeGetMailStatusHandler({
+      makeCheckMailServerHandler({
         data: {
-          check: {
-            reachable: false,
-            checked_at: "2026-11-29T23:05:12Z",
-            error_type: "authentication",
-          },
+          reachable: false,
+          checked_at: "2026-11-29T23:05:12Z",
+          error_type: "authentication",
         },
       }),
     );
     await renderWithProviders(<MailSection />, { role: "admin" });
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: copy.check }),
+    );
 
     expect(await screen.findByText(copy.status.down)).toBeInTheDocument();
     expect(
@@ -110,38 +146,50 @@ describe("MailSection", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
-  it("says email is off in the config, with no check to re-run", async () => {
-    server.use(
-      makeGetMailStatusHandler({ data: { enabled: false, check: null } }),
-    );
+  it("says email is off in the config, with no check to run", async () => {
+    server.use(makeGetMailStatusHandler({ data: { enabled: false } }));
     await renderWithProviders(<MailSection />, { role: "admin" });
 
     expect(await screen.findByText(copy.status.disabled)).toBeInTheDocument();
     expect(screen.getByText(copy.disabledNote)).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: copy.recheck }),
+      screen.queryByRole("button", { name: copy.check }),
     ).not.toBeInTheDocument();
   });
 
-  it("checks the server again on Verificar ahora", async () => {
-    let requests = 0;
+  it("shows email as off when it was turned off after the screen opened", async () => {
+    await renderWithProviders(<MailSection />, { role: "admin" });
+    const button = await screen.findByRole("button", { name: copy.check });
     server.use(
-      makeGetMailStatusHandler({
-        onRequest: () => {
-          requests += 1;
-        },
+      makeGetMailStatusHandler({ data: { enabled: false } }),
+      makeCheckMailServerHandler({
+        status: 409,
+        error: { type: ERROR_TYPES.MAIL_DISABLED, detail: "x" },
       }),
     );
-    await renderWithProviders(<MailSection />, { role: "admin" });
-    const button = await screen.findByRole("button", { name: copy.recheck });
-    expect(requests).toBe(1);
 
     await userEvent.click(button);
 
+    expect(await screen.findByText(copy.status.disabled)).toBeInTheDocument();
     expect(
-      await screen.findByRole("button", { name: copy.recheck }),
-    ).toBeEnabled();
-    expect(requests).toBe(2);
+      screen.queryByRole("button", { name: copy.check }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("shows a failed check without dropping the status", async () => {
+    server.use(
+      makeCheckMailServerHandler({ status: 500, error: { detail: "x" } }),
+    );
+    await renderWithProviders(<MailSection />, { role: "admin" });
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: copy.check }),
+    );
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(copy.checkError);
+    expect(screen.getByText(copy.lastSuccess)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: copy.check })).toBeEnabled();
   });
 
   it("shows a load error with a retry", async () => {

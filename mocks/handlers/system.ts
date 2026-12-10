@@ -5,6 +5,7 @@ import {
   ADMIN_AI_KEY_ENDPOINT,
   ADMIN_AI_USAGE_ENDPOINT,
   ADMIN_ESTABLISHMENT_AI_ENDPOINT,
+  ADMIN_MAIL_CHECK_ENDPOINT,
   ADMIN_MAIL_ENDPOINT,
   ADMIN_STORAGE_CLEANUP_ENDPOINT,
   ADMIN_STORAGE_CLEANUP_PREVIEW_ENDPOINT,
@@ -15,6 +16,7 @@ import {
   AiStatus,
   AiUsageResponse,
   EstablishmentAiResponse,
+  MailCheck,
   MailStatus,
   StorageCleanupPreview,
   StorageCleanupResult,
@@ -25,6 +27,7 @@ import {
   DEFAULT_AI_KEY_STATUS,
   DEFAULT_AI_STATUS,
   DEFAULT_AI_USAGE,
+  DEFAULT_MAIL_CHECK,
   DEFAULT_MAIL_STATUS,
   DEFAULT_STORAGE_CLEANUP,
   DEFAULT_STORAGE_USAGE,
@@ -134,5 +137,15 @@ export function makeGetMailStatusHandler(options?: HandlerOptions<MailStatus>) {
     ...options,
     method: "get",
     data: { ...DEFAULT_MAIL_STATUS, ...options?.data },
+  });
+}
+
+export function makeCheckMailServerHandler(
+  options?: HandlerOptions<MailCheck>,
+) {
+  return baseHandler(ADMIN_MAIL_CHECK_ENDPOINT, {
+    ...options,
+    method: "post",
+    data: { ...DEFAULT_MAIL_CHECK, ...options?.data },
   });
 }

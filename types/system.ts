@@ -23,9 +23,6 @@ export type EstablishmentAiResponse = {
   enabled: boolean;
 };
 
-/** Which switch a `/errors/ai/disabled` refers to; `global` is checked first. */
-export type AiDisabledScope = "global" | "establishment";
-
 /** The AI features whose calls are recorded and billed. */
 export type AiFeature = "receipt" | "recipe" | "report";
 
@@ -99,14 +96,24 @@ export type StorageUsage = StoragePhotos & {
 };
 
 /**
- * Which photos a cleanup deletes: both filters must match. None at all means
- * every photo, which only the superadmin may delete.
+ * Which photos a cleanup deletes: both filters must match. At least one is
+ * needed: deleting every photo is asked for explicitly, with `"all"`.
  */
 export type StorageCleanupFilters = {
   /** "YYYY-MM-DD": photos uploaded before this Argentine day, exclusive. */
   uploaded_before?: string;
   establishment_id?: string;
 };
+
+/** What a cleanup covers: the photos some filters match, or every photo. */
+export type StorageCleanupTarget = StorageCleanupFilters | "all";
+
+/**
+ * `POST /admin/storage/cleanup` body: filters, or `all: true`, never both nor
+ * neither. Unknown fields are rejected, so a misspelled filter can't turn into
+ * "every photo".
+ */
+export type StorageCleanupRequest = StorageCleanupFilters | { all: true };
 
 /** What a cleanup with the given filters would delete. */
 export type StorageCleanupPreview = StoragePhotos;
@@ -124,7 +131,11 @@ export type MailErrorType =
   | "connection"
   | "other";
 
-/** A live connect-and-login to the mail server; nothing is sent. */
+/**
+ * `POST /admin/mail/check`: a live connect-and-login to the mail server,
+ * nothing sent. Up to ~10 s. An unreachable server is a 200 with `reachable`
+ * false; email turned off in the config is a 409 `mail/disabled`.
+ */
 export type MailCheck = {
   /** The server answered and accepted the login. */
   reachable: boolean;
@@ -144,12 +155,11 @@ export type MailLastDelivery = {
 };
 
 /**
- * `GET /admin/mail`. `enabled` false is the backend config turning email off
- * (a deploy setting): nothing is sent and the server isn't contacted, so
- * `check` is null. An unreachable server is still a 200.
+ * `GET /admin/mail`, which never contacts the mail server: the check is a
+ * separate, on-demand `POST` (`MailCheck`). `enabled` false is the backend
+ * config turning email off (a deploy setting): nothing is sent.
  */
 export type MailStatus = {
   enabled: boolean;
-  check: MailCheck | null;
   last_delivery: MailLastDelivery;
 };

@@ -3,7 +3,12 @@
 import { Loader2, Mail, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useMailStatus } from "@/hooks/useMailStatus";
-import { MailErrorType, MailLastDelivery, MailStatus } from "@/types/system";
+import {
+  MailCheck,
+  MailErrorType,
+  MailLastDelivery,
+  MailStatus,
+} from "@/types/system";
 import { MAIL_ERROR_LABELS, SYSTEM_MAIL } from "@/constants/system";
 import { NOT_AVAILABLE } from "@/constants/common";
 import {
@@ -23,15 +28,27 @@ const HEADING_ID = "system-section-mail";
 const errorLabel = (type: MailErrorType | null) =>
   MAIL_ERROR_LABELS[type ?? "other"] ?? MAIL_ERROR_LABELS.other;
 
-/** The overall badge: off by config, server reachable, or not. */
-function overall({ enabled, check }: MailStatus): {
+/**
+ * The overall badge: off by config; on, with the server not checked yet; or
+ * the last check's result, reachable or not.
+ */
+function overall(
+  { enabled }: MailStatus,
+  check: MailCheck | null,
+  checking: boolean,
+): {
   tone: Tone;
   label: string;
   detail: string | null;
-} | null {
+} {
   if (!enabled)
     return { tone: "neutral", label: copy.status.disabled, detail: null };
-  if (!check) return null;
+  if (checking || !check)
+    return {
+      tone: "neutral",
+      label: copy.status.enabled,
+      detail: checking ? copy.checking : copy.notChecked,
+    };
   if (check.reachable)
     return {
       tone: "success",
@@ -101,12 +118,21 @@ function LastDelivery({ delivery }: { delivery: MailLastDelivery }) {
 
 /**
  * The mail block of the Sistema screen: whether the platform can send email.
- * Opening the screen runs a live check of the mail server (up to ~10 s); after
- * that it only runs again from "Verificar ahora".
+ * Opening the screen only reads the status; the live check of the mail server
+ * (up to ~10 s) runs from "Verificar conexión", never by itself.
  */
 export default function MailSection() {
-  const { status, isLoading, checking, error, recheck } = useMailStatus();
-  const badge = status && overall(status);
+  const {
+    status,
+    isLoading,
+    error,
+    refetch,
+    lastCheck,
+    checking,
+    checkError,
+    check,
+  } = useMailStatus();
+  const badge = status && overall(status, lastCheck, checking);
 
   return (
     <section
@@ -130,15 +156,15 @@ export default function MailSection() {
             variant="outline"
             className="shrink-0"
             disabled={checking}
-            onClick={recheck}
+            onClick={() => void check()}
           >
             {checking ? <Loader2 className="animate-spin" /> : <RefreshCw />}
-            {checking ? copy.rechecking : copy.recheck}
+            {checking ? copy.checkPending : copy.check}
           </Button>
         )}
       </div>
 
-      {error && (
+      {(error || checkError) && (
         <div
           role="alert"
           className={cn(
@@ -146,14 +172,14 @@ export default function MailSection() {
             TONE_BANNER_CLASS.danger,
           )}
         >
-          {error}
-          {!status && (
+          {error ?? checkError}
+          {error && (
             <Button
               type="button"
               size="sm"
               variant="outline"
-              disabled={checking}
-              onClick={recheck}
+              disabled={isLoading}
+              onClick={refetch}
             >
               {copy.retry}
             </Button>
@@ -195,7 +221,7 @@ export default function MailSection() {
         isLoading && (
           <div className="flex items-center justify-center gap-2 py-6 text-sm text-muted-foreground">
             <Loader2 className="animate-spin" />
-            {copy.checking}
+            {copy.loading}
           </div>
         )
       )}

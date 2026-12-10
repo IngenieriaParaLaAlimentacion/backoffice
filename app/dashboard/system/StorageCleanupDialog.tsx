@@ -12,9 +12,9 @@ import {
   previewStorageCleanupAction,
 } from "@/services/system.service";
 import {
-  StorageCleanupFilters,
   StorageCleanupPreview,
   StorageCleanupResult,
+  StorageCleanupTarget,
 } from "@/types/system";
 import {
   STORAGE_CLEANUP,
@@ -41,8 +41,8 @@ type Step = "filters" | "confirm" | "result";
 type StorageCleanupDialogProps = {
   /**
    * `filtered` always needs a filter; `all` deletes every photo and asks to
-   * type a word first. Keeping them apart means no path
-   * deletes everything by leaving the filters empty.
+   * type a word first. Keeping them apart means no path deletes everything by
+   * leaving the filters empty: the backend wants `all: true` for that.
    */
   mode: "filtered" | "all";
   /** The establishments that have photos, for the filter. */
@@ -78,8 +78,8 @@ export default function StorageCleanupDialog({
   const [busy, setBusy] = useState<"preview" | "cleanup" | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const filters: StorageCleanupFilters = isAll
-    ? {}
+  const target: StorageCleanupTarget = isAll
+    ? "all"
     : {
         uploaded_before: uploadedBefore || undefined,
         establishment_id: establishmentId || undefined,
@@ -94,7 +94,7 @@ export default function StorageCleanupDialog({
     setError(null);
     try {
       setPreview(
-        await previewStorageCleanupAction(makeAuthorizedRequest, filters),
+        await previewStorageCleanupAction(makeAuthorizedRequest, target),
       );
       setStep("confirm");
     } catch (err) {
@@ -120,7 +120,7 @@ export default function StorageCleanupDialog({
     setBusy("cleanup");
     setError(null);
     try {
-      setResult(await cleanupStorageAction(makeAuthorizedRequest, filters));
+      setResult(await cleanupStorageAction(makeAuthorizedRequest, target));
       setStep("result");
       onCleaned();
     } catch (err) {

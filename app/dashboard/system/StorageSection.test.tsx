@@ -17,14 +17,14 @@ import {
   SYSTEM_STORAGE,
 } from "@/constants/system";
 import { ERROR_TYPES } from "@/lib/apiError";
-import { StorageCleanupFilters } from "@/types/system";
+import { StorageCleanupRequest } from "@/types/system";
 
 const GB = 1024 ** 3;
 
 /** Records the query of every preview and the body of every cleanup. */
 function captureCleanup(failed = 0) {
   const previews: URLSearchParams[] = [];
-  const cleanups: StorageCleanupFilters[] = [];
+  const cleanups: StorageCleanupRequest[] = [];
   server.use(
     makeStorageCleanupPreviewHandler({
       onRequest: (request) => {
@@ -225,7 +225,7 @@ describe("StorageSection", () => {
     );
     await userEvent.click(confirm);
 
-    await waitFor(() => expect(cleanups).toEqual([{}]));
+    await waitFor(() => expect(cleanups).toEqual([{ all: true }]));
   });
 
   it("keeps the dialog open with the error when the bucket can't be reached", async () => {

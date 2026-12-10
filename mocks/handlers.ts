@@ -85,6 +85,7 @@ import {
   makeGetAiStatusHandler,
   makeGetAiUsageHandler,
   makeGetMailStatusHandler,
+  makeCheckMailServerHandler,
   makeGetStorageUsageHandler,
   makeSetEstablishmentAiHandler,
   makeSetPlatformAiHandler,
@@ -164,4 +165,5 @@ export const handlers = [
   makeStorageCleanupPreviewHandler(),
   makeStorageCleanupHandler(),
   makeGetMailStatusHandler(),
+  makeCheckMailServerHandler(),
 ];
