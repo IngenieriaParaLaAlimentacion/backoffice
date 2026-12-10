@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  formatBytes,
+  formatCount,
+  formatUsd,
   ageInMonths,
   argentineToday,
   formatTimeSinceMeasurement,
@@ -12,6 +15,7 @@ import {
   formatTimestamp,
   formatTimestampDate,
   formatTimestampShortDate,
+  formatTimestampTime,
 } from "./format";
 
 describe("formatDate", () => {
@@ -47,6 +51,12 @@ describe("formatTimestamp", () => {
 
   it("renders local midnight as 00:00, never 24:00", () => {
     expect(formatTimestamp("2026-09-04T03:00:00Z")).toBe("04/09/2026 00:00");
+  });
+});
+
+describe("formatTimestampTime", () => {
+  it("renders HH:MM in Argentine local time", () => {
+    expect(formatTimestampTime("2026-11-29T23:05:12.345678Z")).toBe("20:05");
   });
 });
 
@@ -191,5 +201,42 @@ describe("formatTimeSinceMeasurement", () => {
       formatTimeSinceMeasurement("2026-10-28T12:00:00Z", new Date(NaN)),
     ).toBe("—");
     expect(argentineToday(new Date(NaN))).toBe("");
+  });
+});
+
+describe("formatUsd", () => {
+  // Intl separates the symbol with a non-breaking space.
+  const usd = (text: string) => text.replace(" ", "\u00a0");
+
+  it.each([
+    ["0.065000", usd("US$ 0,065")],
+    ["0.000123", usd("US$ 0,000123")],
+    ["25.50", usd("US$ 25,50")],
+    ["1234.5", usd("US$ 1.234,50")],
+    ["0", usd("US$ 0,00")],
+  ])("%s -> %s", (value, expected) => {
+    expect(formatUsd(value)).toBe(expected);
+  });
+
+  it("returns what it can't parse unchanged", () => {
+    expect(formatUsd("n/a")).toBe("n/a");
+  });
+});
+
+describe("formatCount", () => {
+  it("adds thousands separators", () => {
+    expect(formatCount(120000)).toBe("120.000");
+  });
+});
+
+describe("formatBytes", () => {
+  it.each([
+    [0, "0 B"],
+    [512, "512 B"],
+    [1536, "1,5 KB"],
+    [734003200, "700 MB"],
+    [10737418240, "10 GB"],
+  ])("%s -> %s", (bytes, expected) => {
+    expect(formatBytes(bytes)).toBe(expected);
   });
 });

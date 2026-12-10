@@ -8,15 +8,17 @@ describe("visibleNavItems", () => {
   it("shows an admin every item", () => {
     expect(visibleNavItems("admin")).toHaveLength(NAV_ITEMS.length);
     expect(labelsFor("admin")).toContain("Solicitudes");
+    expect(labelsFor("admin")).toContain("Sistema");
   });
 
   // Solicitudes grants access, and the backend 403s analysts on the user
   // listing endpoints — neither screen has anything to offer them.
-  it("hides Solicitudes and Usuarios from an analyst", () => {
+  it("hides Solicitudes, Usuarios and Sistema from an analyst", () => {
     const labels = labelsFor("analyst");
 
     expect(labels).not.toContain("Solicitudes");
     expect(labels).not.toContain("Usuarios");
+    expect(labels).not.toContain("Sistema");
     expect(labels).toEqual([
       "Inicio",
       "Establecimientos",

@@ -29,8 +29,9 @@ export default function AppShell({ children }: AppShellProps) {
           </button>
           <BrandLockup surface="dark" markOnly />
         </header>
-
-        <main className="flex flex-col flex-1 overflow-y-auto">{children}</main>
+        <main className="relative flex flex-col flex-1 overflow-y-auto">
+          {children}
+        </main>
       </div>
 
       <MobileNav open={isMobileNavOpen} onOpenChange={setIsMobileNavOpen} />

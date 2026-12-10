@@ -57,6 +57,18 @@ export const TONE_ROW_CLASS: Record<Tone, string> = {
 };
 
 /**
+ * Solid fill for the filled part of a usage bar, on a `bg-muted` track. Solid
+ * because a thin bar has no text on it to keep legible, unlike a row tint.
+ */
+export const TONE_FILL_CLASS: Record<Tone, string> = {
+  critical: "bg-destructive",
+  danger: "bg-destructive",
+  warning: "bg-warning",
+  success: "bg-success",
+  neutral: "bg-muted-foreground",
+};
+
+/**
  * Shape of a map pin: a 28px disc with a paper halo, so it stays legible over
  * the grey base map. Pair with a `TONE_PIN_CLASS` entry.
  */
