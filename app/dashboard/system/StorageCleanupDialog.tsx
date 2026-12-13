@@ -102,6 +102,8 @@ export default function StorageCleanupDialog({
         previewTarget,
       );
       setPreview({ target: previewTarget, data });
+      setResult(null);
+      setTyped("");
       setStep("confirm");
     } catch (err) {
       setError(
@@ -372,8 +374,6 @@ export default function StorageCleanupDialog({
                     disabled={busy !== null}
                     onClick={() => {
                       // What is left is previewed and confirmed again.
-                      setResult(null);
-                      setTyped("");
                       void loadPreview(preview?.target ?? currentTarget);
                     }}
                   >

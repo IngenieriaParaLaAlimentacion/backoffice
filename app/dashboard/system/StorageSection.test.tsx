@@ -264,6 +264,66 @@ describe("StorageSection", () => {
     expect(cleanups[1]).toEqual(cleanups[0]);
   });
 
+  it("keeps the partial result and retry button if the retry preview fails", async () => {
+    const { previews } = captureCleanup(2);
+    const target = DEFAULT_STORAGE_USAGE.by_establishment[0];
+    await renderWithProviders(<StorageSection />, { role: "admin" });
+
+    await userEvent.click(
+      await screen.findByRole("button", {
+        name: SYSTEM_STORAGE.freeSpaceFor(target.name!),
+      }),
+    );
+    const dialog = await screen.findByRole("dialog");
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: STORAGE_CLEANUP.preview }),
+    );
+    await userEvent.click(
+      await within(dialog).findByRole("button", {
+        name: STORAGE_CLEANUP.confirm,
+      }),
+    );
+
+    expect(
+      await within(dialog).findByText(STORAGE_CLEANUP.failed("2")),
+    ).toBeInTheDocument();
+
+    server.use(
+      makeStorageCleanupPreviewHandler({
+        status: 503,
+        error: { type: ERROR_TYPES.STORAGE_UNAVAILABLE, detail: "x" },
+        once: true,
+      }),
+    );
+
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: STORAGE_CLEANUP.retry }),
+    );
+
+    expect(
+      await within(dialog).findByText(SYSTEM_STORAGE.unavailable),
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).getByText(STORAGE_CLEANUP.result("480", "220 MB")),
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).getByText(STORAGE_CLEANUP.failed("2")),
+    ).toBeInTheDocument();
+
+    const retry = within(dialog).getByRole("button", {
+      name: STORAGE_CLEANUP.retry,
+    });
+    expect(retry).toBeEnabled();
+
+    await userEvent.click(retry);
+    expect(
+      await within(dialog).findByRole("button", {
+        name: STORAGE_CLEANUP.confirm,
+      }),
+    ).toBeInTheDocument();
+    expect(previews).toHaveLength(2);
+  });
+
   it("makes an admin type a word before deleting every photo", async () => {
     const { previews, cleanups } = captureCleanup();
     await renderWithProviders(<StorageSection />, { role: "admin" });
