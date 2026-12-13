@@ -17,6 +17,7 @@ const ADMIN_ONLY: Permission[] = [
   "users.block",
   "surveys.delete",
   "establishments.subscribe",
+  "system.view",
 ];
 
 describe("can", () => {
@@ -32,6 +33,13 @@ describe("can", () => {
   it("denies an analyst every access- and permission-granting capability", () => {
     for (const permission of ADMIN_ONLY) {
       expect(can("analyst", permission)).toBe(false);
+    }
+  });
+
+  it("grants the platform-wide AI switch to a superadmin only", () => {
+    expect(can("superadmin", "system.ai.togglePlatform")).toBe(true);
+    for (const role of ["admin", "analyst", "field_worker"] as const) {
+      expect(can(role, "system.ai.togglePlatform")).toBe(false);
     }
   });
 

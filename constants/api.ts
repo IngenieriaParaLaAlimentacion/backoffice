@@ -49,6 +49,27 @@ export const APPROVE_ESTABLISHMENT_REQUEST_ENDPOINT = (requestId: string) =>
 export const REJECT_ESTABLISHMENT_REQUEST_ENDPOINT = (requestId: string) =>
   `/api/v1/admin/establishment-requests/${requestId}/reject`;
 
+// --- System Admin Endpoints ---
+
+/** The AI switches: `GET` for both, `PUT` for the platform-wide one. */
+export const ADMIN_AI_ENDPOINT = "/api/v1/admin/ai";
+/** Recorded AI calls (tokens and cost) for a period, by feature and establishment. */
+export const ADMIN_AI_USAGE_ENDPOINT = "/api/v1/admin/ai/usage";
+/** Spending of the OpenRouter key, asked live on every request. */
+export const ADMIN_AI_KEY_ENDPOINT = "/api/v1/admin/ai/key";
+export const ADMIN_ESTABLISHMENT_AI_ENDPOINT = (establishmentId: string) =>
+  `/api/v1/admin/establishments/${establishmentId}/ai`;
+/** Receipt photos in the bucket: count and bytes, total and by establishment. */
+export const ADMIN_STORAGE_ENDPOINT = "/api/v1/admin/storage";
+/** What a cleanup with the same filters would delete; deletes nothing. */
+export const ADMIN_STORAGE_CLEANUP_PREVIEW_ENDPOINT =
+  "/api/v1/admin/storage/cleanup-preview";
+export const ADMIN_STORAGE_CLEANUP_ENDPOINT = "/api/v1/admin/storage/cleanup";
+/** Email delivery: on or off, and the last success and failure. Never contacts the server. */
+export const ADMIN_MAIL_ENDPOINT = "/api/v1/admin/mail";
+/** Live connect-and-login to the mail server (`POST`, up to ~10 s); sends nothing. */
+export const ADMIN_MAIL_CHECK_ENDPOINT = "/api/v1/admin/mail/check";
+
 // --- Establishments Endpoints ---
 
 export const ESTABLISHMENTS_ENDPOINT = "/api/v1/establishments";

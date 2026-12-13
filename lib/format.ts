@@ -68,6 +68,13 @@ export function formatTimestamp(value: string) {
   return `${parts.day}/${parts.month}/${parts.year} ${parts.hour}:${parts.minute}`;
 }
 
+/** UTC instant -> "07:00" in Argentine local time, for a moment known to be today. */
+export function formatTimestampTime(value: string) {
+  const parts = timestampParts(value);
+  if (!parts) return value;
+  return `${parts.hour}:${parts.minute}`;
+}
+
 /** UTC instant -> "01/03/26", for axis ticks and other tight spots. */
 export function formatTimestampShortDate(value: string) {
   const parts = timestampParts(value);
@@ -207,6 +214,48 @@ export function formatQuantity(value: string) {
   return new Intl.NumberFormat("es-AR", { maximumFractionDigits: 3 }).format(
     parsed,
   );
+}
+
+/**
+ * A USD amount as the API sends it, a decimal string ("0.065000"), -> "US$ 0,065".
+ * A single AI call costs fractions of a cent, so an amount under one dollar
+ * keeps up to six decimals instead of rounding to "US$ 0,00". Display only:
+ * never do arithmetic on the parsed value.
+ */
+export function formatUsd(value: string) {
+  const amount = Number(value);
+  if (Number.isNaN(amount)) return value;
+  const small = amount !== 0 && Math.abs(amount) < 1;
+  return new Intl.NumberFormat("es-AR", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: small ? 6 : 2,
+  }).format(amount);
+}
+
+const BYTE_UNITS = ["B", "KB", "MB", "GB", "TB"];
+
+/**
+ * A size in bytes -> "700 MB", in binary units (1 KB = 1024 B) so the storage
+ * plan's 10737418240 bytes reads as the "10 GB" it is sold as.
+ */
+export function formatBytes(bytes: number) {
+  let value = bytes;
+  let unit = 0;
+  while (Math.abs(value) >= 1024 && unit < BYTE_UNITS.length - 1) {
+    value /= 1024;
+    unit++;
+  }
+  const formatted = new Intl.NumberFormat("es-AR", {
+    maximumFractionDigits: unit === 0 ? 0 : 1,
+  }).format(value);
+  return `${formatted} ${BYTE_UNITS[unit]}`;
+}
+
+/** A count (calls, tokens) with thousands separators: 120000 -> "120.000". */
+export function formatCount(value: number) {
+  return new Intl.NumberFormat("es-AR").format(value);
 }
 
 type CalendarDate = { year: number; month: number; day: number };

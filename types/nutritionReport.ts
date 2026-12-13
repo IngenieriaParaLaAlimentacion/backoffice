@@ -1,7 +1,8 @@
 /** A calendar month as `YYYY-MM`, the key of a report. */
 export type ReportMonth = string;
 
-/** `unavailable` means the AI failed: the figures are saved, the text isn't.
+/** `unavailable` means the AI failed or an admin turned it off: the figures
+ * are saved, the text isn't, and it is written on a later `PUT` once AI is on.
  * `not_applicable` is a month without intakes, which never calls the AI. */
 export type SummaryStatus = "generated" | "unavailable" | "not_applicable";
 

@@ -109,7 +109,7 @@ export const NUTRITION_REPORT_DETAIL = {
   noData:
     "Sin datos: el comedor no tuvo ingresos de alimentos en este mes, por eso no hay déficits para mostrar.",
   summaryUnavailable:
-    "El texto redactado por la IA no está disponible. Los datos calculados se muestran igual; podés volver a generar el texto.",
+    "El texto redactado por la IA no está disponible: la IA falló o un administrador la apagó. Los datos calculados se muestran igual; podés volver a generar el texto cuando la IA esté encendida.",
   downloading: "Descargando…",
   indicatorLabel: "Adecuación media del mes",
   energyLabel: "Energía total que ingresó",
