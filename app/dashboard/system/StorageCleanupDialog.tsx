@@ -37,6 +37,11 @@ export type StorageEstablishmentOption = { id: string; label: string };
 
 type Step = "filters" | "confirm" | "result";
 
+type CleanupPreview = {
+  target: StorageCleanupTarget;
+  data: StorageCleanupPreview;
+};
+
 /** Mounted only while open, so every opening starts from scratch. */
 type StorageCleanupDialogProps = {
   /**
@@ -72,30 +77,31 @@ export default function StorageCleanupDialog({
   const [establishmentId, setEstablishmentId] = useState(
     initialEstablishmentId ?? "",
   );
-  const [preview, setPreview] = useState<StorageCleanupPreview | null>(null);
+  const [preview, setPreview] = useState<CleanupPreview | null>(null);
   const [result, setResult] = useState<StorageCleanupResult | null>(null);
   const [typed, setTyped] = useState("");
   const [busy, setBusy] = useState<"preview" | "cleanup" | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const target: StorageCleanupTarget = isAll
+  const currentTarget: StorageCleanupTarget = isAll
     ? "all"
     : {
         uploaded_before: uploadedBefore || undefined,
         establishment_id: establishmentId || undefined,
       };
   const hasFilter = Boolean(uploadedBefore || establishmentId);
-  const establishmentLabel = establishments.find(
-    ({ id }) => id === establishmentId,
-  )?.label;
 
-  async function loadPreview() {
+  async function loadPreview(
+    previewTarget: StorageCleanupTarget = currentTarget,
+  ) {
     setBusy("preview");
     setError(null);
     try {
-      setPreview(
-        await previewStorageCleanupAction(makeAuthorizedRequest, target),
+      const data = await previewStorageCleanupAction(
+        makeAuthorizedRequest,
+        previewTarget,
       );
+      setPreview({ target: previewTarget, data });
       setStep("confirm");
     } catch (err) {
       setError(
@@ -111,16 +117,19 @@ export default function StorageCleanupDialog({
 
   // Deleting everything has no filters to choose: straight to what it deletes.
   useEffect(() => {
-    if (isAll) void loadPreview();
+    if (isAll) void loadPreview("all");
     // Once, on open.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   async function runCleanup() {
+    if (!preview) return;
     setBusy("cleanup");
     setError(null);
     try {
-      setResult(await cleanupStorageAction(makeAuthorizedRequest, target));
+      setResult(
+        await cleanupStorageAction(makeAuthorizedRequest, preview.target),
+      );
       setStep("result");
       onCleaned();
     } catch (err) {
@@ -137,18 +146,28 @@ export default function StorageCleanupDialog({
 
   const canConfirm =
     preview !== null &&
-    preview.photos > 0 &&
+    preview.data.photos > 0 &&
     (!isAll || typed.trim().toUpperCase() === STORAGE_EMPTY_CONFIRM_WORD) &&
     busy === null;
 
-  const appliedFilters = isAll
-    ? [copy.appliedFilters.all]
-    : [
-        uploadedBefore &&
-          copy.appliedFilters.uploadedBefore(formatDate(uploadedBefore)),
-        establishmentLabel &&
-          copy.appliedFilters.establishment(establishmentLabel),
-      ].filter(Boolean);
+  const previewTarget = preview?.target;
+  const previewEstablishmentLabel =
+    previewTarget && previewTarget !== "all" && previewTarget.establishment_id
+      ? establishments.find(({ id }) => id === previewTarget.establishment_id)
+          ?.label
+      : undefined;
+
+  const appliedFilters =
+    !previewTarget || previewTarget === "all"
+      ? [copy.appliedFilters.all]
+      : [
+          previewTarget.uploaded_before &&
+            copy.appliedFilters.uploadedBefore(
+              formatDate(previewTarget.uploaded_before),
+            ),
+          previewEstablishmentLabel &&
+            copy.appliedFilters.establishment(previewEstablishmentLabel),
+        ].filter(Boolean);
 
   return (
     <Dialog.Root
@@ -194,6 +213,7 @@ export default function StorageCleanupDialog({
                   <Input
                     type="date"
                     value={uploadedBefore}
+                    disabled={busy !== null}
                     onChange={(e) => setUploadedBefore(e.target.value)}
                   />
                 </label>
@@ -201,6 +221,7 @@ export default function StorageCleanupDialog({
                   {copy.establishment}
                   <select
                     value={establishmentId}
+                    disabled={busy !== null}
                     onChange={(e) => setEstablishmentId(e.target.value)}
                     className={SELECT_CLASS}
                   >
@@ -242,7 +263,7 @@ export default function StorageCleanupDialog({
                       <li key={String(filter)}>{filter}</li>
                     ))}
                   </ul>
-                  {preview.photos === 0 ? (
+                  {preview.data.photos === 0 ? (
                     <p>{copy.nothingToDelete}</p>
                   ) : (
                     <div
@@ -253,15 +274,15 @@ export default function StorageCleanupDialog({
                     >
                       <p className="font-medium">
                         {copy.summary(
-                          formatCount(preview.photos),
-                          formatBytes(preview.bytes),
+                          formatCount(preview.data.photos),
+                          formatBytes(preview.data.bytes),
                         )}
                       </p>
                       <p>{copy.keepsIntakes}</p>
                       <p>{copy.irreversible}</p>
                     </div>
                   )}
-                  {isAll && preview.photos > 0 && (
+                  {isAll && preview.data.photos > 0 && (
                     <label className="flex flex-col gap-1">
                       {copy.typeToConfirm(STORAGE_EMPTY_CONFIRM_WORD)}
                       <Input
@@ -353,7 +374,7 @@ export default function StorageCleanupDialog({
                       // What is left is previewed and confirmed again.
                       setResult(null);
                       setTyped("");
-                      void loadPreview();
+                      void loadPreview(preview?.target ?? currentTarget);
                     }}
                   >
                     {busy === "preview" ? copy.previewing : copy.retry}

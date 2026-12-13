@@ -162,6 +162,70 @@ describe("StorageSection", () => {
     expect(previews[0].toString()).toBe("uploaded_before=2026-06-01");
   });
 
+  it("confirms with the previewed filter even if inputs change while previewing", async () => {
+    let releasePreview!: () => void;
+    const previewReady = new Promise<void>((resolve) => {
+      releasePreview = resolve;
+    });
+    const cleanups: StorageCleanupRequest[] = [];
+    server.use(
+      makeStorageCleanupPreviewHandler({
+        onRequest: () => previewReady,
+      }),
+      makeStorageCleanupHandler({
+        onRequest: async (request) => {
+          cleanups.push(await request.json());
+        },
+      }),
+    );
+
+    const first = DEFAULT_STORAGE_USAGE.by_establishment[0];
+    const second = DEFAULT_STORAGE_USAGE.by_establishment[1];
+    await renderWithProviders(<StorageSection />, { role: "admin" });
+
+    await userEvent.click(
+      await screen.findByRole("button", {
+        name: SYSTEM_STORAGE.freeSpaceFor(first.name!),
+      }),
+    );
+    const dialog = await screen.findByRole("dialog");
+
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: STORAGE_CLEANUP.preview }),
+    );
+    // Change both filters while the preview request is still in flight.
+    fireEvent.change(
+      within(dialog).getByLabelText(STORAGE_CLEANUP.uploadedBefore),
+      { target: { value: "2026-06-01" } },
+    );
+    fireEvent.change(
+      within(dialog).getByLabelText(STORAGE_CLEANUP.establishment),
+      { target: { value: second.establishment_id } },
+    );
+
+    releasePreview();
+
+    const confirm = await within(dialog).findByRole("button", {
+      name: STORAGE_CLEANUP.confirm,
+    });
+    expect(
+      within(dialog).getByText(
+        STORAGE_CLEANUP.appliedFilters.establishment(first.name!),
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).queryByText(
+        STORAGE_CLEANUP.appliedFilters.establishment(second.name!),
+      ),
+    ).not.toBeInTheDocument();
+
+    await userEvent.click(confirm);
+
+    await waitFor(() =>
+      expect(cleanups).toEqual([{ establishment_id: first.establishment_id }]),
+    );
+  });
+
   it("previews again before retrying the photos that could not be deleted", async () => {
     const { previews, cleanups } = captureCleanup(2);
     const target = DEFAULT_STORAGE_USAGE.by_establishment[0];
