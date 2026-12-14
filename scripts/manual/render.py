@@ -20,6 +20,7 @@ CHAPTERS = [
     "02-talla-y-peso.md",
     "03-encuestas.md",
     "04-nutrir.md",
+    "05-sistema.md",
 ]
 
 CSS = """

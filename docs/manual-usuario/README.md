@@ -13,5 +13,6 @@ Guía para administradores y analistas que usan el panel web.
 3. [Talla y Peso](02-talla-y-peso.md)
 4. [Encuestas](03-encuestas.md)
 5. [Nutrir](04-nutrir.md)
+6. [Sistema](05-sistema.md)
 
 Las capturas pertenecen únicamente al backoffice. Para revisar o actualizar esta entrega, consultá [mantenimiento y evidencias](mantenimiento.md).
