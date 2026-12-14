@@ -4,7 +4,7 @@
 
 Abrí **Establecimientos → comedor → Stock**. La tabla muestra cantidades, categorías, unidades y última actualización. Aplicá los filtros y usá **Exportar CSV** para descargar la consulta. Verificá el comedor antes de registrar movimientos.
 
-El catálogo determina la unidad: kilogramos, litros o unidades. Registrá cada cantidad en la unidad indicada. Si una consulta no muestra alimentos, quitá los filtros y revisá si hay existencias.
+El catálogo determina la unidad base de cada alimento: kilogramos, litros o unidades. Las existencias siempre se muestran en esa unidad. Al registrar un movimiento podés cargar la cantidad en otra medida si el alimento la ofrece (ver 4.2). Si una consulta no muestra alimentos, quitá los filtros y revisá si hay existencias.
 
 ![Existencias del comedor](assets/web-stock.png)
 
@@ -14,10 +14,20 @@ El catálogo determina la unidad: kilogramos, litros o unidades. Registrá cada 
 
 1. Elegí si se trata de un ingreso o un egreso de stock.
 2. Completá fecha, alimentos, cantidades y comentarios según el formulario.
-3. Si el movimiento es un egreso, especificá hacia dónde va el stock. Si es un ingreso, indicá de dónde proviene y aclará si es un aporte único o recurrente.
-4. Hacé clic en **Guardar movimiento** y andá al **Historial de Movimientos**, donde podés hacer clic sobre el registro para verificarlo y ver todo su detalle.
+3. Si el alimento acepta otras medidas, junto a la cantidad aparece **Unidad de medida**. Elegí la medida en la que contaste el alimento y comprobá la equivalencia que aparece debajo, por ejemplo **= 0,5 kg**. En un egreso, el disponible se muestra en la unidad base y se compara con la cantidad ya convertida.
+4. Si el movimiento es un egreso, especificá hacia dónde va el stock. Si es un ingreso, indicá de dónde proviene y aclará si es un aporte único o recurrente.
+5. Hacé clic en **Guardar movimiento** y andá al **Historial de Movimientos**, donde podés hacer clic sobre el registro para verificarlo y ver todo su detalle.
 
 Si se informa que el movimiento ya estaba registrado, abrí el guardado y revisalo antes de volver a cargarlo.
+
+Además de gramos, kilogramos, mililitros, litros y unidades, el catálogo puede ofrecer medidas caseras: **Taza (250 ml)**, **Vaso (200 ml)**, **Cucharón (100 ml)**, **Cucharada (15 ml)**, **Cuchara de postre (10 ml)** y **Cucharadita (5 ml)**. Cada alimento ofrece solo las suyas, y su equivalencia depende del alimento: una taza de arroz no pesa lo mismo que una de leche en polvo. Guiate por la equivalencia que muestra el formulario. El stock y el historial guardan la cantidad convertida a la unidad base.
+
+| Aviso en la cantidad                                                      | Qué hacer                                                                                            |
+| ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| **Equivale a menos de 0,001 kg** (o de 1 unidad, según el alimento)       | La cantidad es demasiado chica para registrarse. Ingresá más cantidad o elegí una medida más grande. |
+| **Equivale a más de 9.999.999,999 kg** (o el límite de su unidad)         | Revisá la cantidad y la medida elegida.                                                              |
+| **No se puede registrar esta cantidad en esa medida. Elegí otra medida.** | Cargá la cantidad en otra medida, por ejemplo en la unidad base.                                     |
+| **Las unidades deben ser enteras**                                        | Los alimentos que se cuentan por unidades no admiten decimales.                                      |
 
 ![Formulario para registrar un movimiento desde el backoffice](assets/web-movimiento-registrar.png)
 
@@ -27,7 +37,7 @@ En la ficha del establecimiento, elegí **Stock → Historial de Movimientos**.
 
 1. Filtrá por dirección del movimiento, fechas, alimento y las opciones disponibles.
 2. Comprobá que la fecha inicial no sea posterior a la final.
-3. Abrí un ingreso o egreso para revisar fecha, responsable, comentarios, alimentos, cantidades y unidad.
+3. Abrí un ingreso o egreso para revisar fecha, responsable, comentarios, alimentos, cantidades y unidad. Las cantidades se muestran en la unidad base, aunque se hayan cargado en otra medida.
 4. Si no encontrás un movimiento, quitá los filtros y comprobá el establecimiento.
 
 ![Historial de movimientos del establecimiento](assets/web-movimientos.png)
@@ -68,15 +78,15 @@ El reporte analiza los **ingresos de alimentos del mes elegido**. No representa 
 
 Para guardar una copia, elegí **Descargar PDF** desde el reporte o desde **Más acciones** en el listado. Comprobá el mes del archivo antes de compartirlo.
 
-| Situación                                 | Qué hacer                                                                                                                                                                                            |
-| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Sin texto**                             | Los datos calculados se pueden consultar, pero falta el texto de la IA. Abrí el reporte y elegí **Regenerar texto**. El PDF permanece deshabilitado hasta que el texto esté disponible.              |
-| **Sin datos**                             | No se registraron ingresos de alimentos para ese mes. No significa que todos los nutrientes sean adecuados. Si después se cargaron ingresos correspondientes a ese mes, elegí **Volver a calcular**. |
-| El recálculo sigue sin datos              | El aviso **Sin cambios** confirma que ese mes continúa sin ingresos; revisá las fechas de los movimientos.                                                                                           |
-| El mes todavía no terminó                 | Elegí un mes cerrado.                                                                                                                                                                                |
-| Se alcanzó el límite de uso               | Respetá el tiempo de espera que indique el aviso o volvé a intentar más tarde. Podés seguir consultando reportes guardados.                                                                          |
-| Faltan conversiones o falló la generación | Revisá el mensaje. Si no hay datos suficientes para calcular, pedí al equipo que revise los alimentos; si hubo un error temporal, reintentá cuando corresponda.                                      |
-| No se descarga el PDF                     | Comprobá que el reporte tenga texto y revisá el aviso de descarga antes de reintentar.                                                                                                               |
+| Situación                                 | Qué hacer                                                                                                                                                                                                                                                                                                                                                                  |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Sin texto**                             | Los datos calculados se pueden consultar, pero falta el texto de la IA. Abrí el reporte y elegí **Regenerar texto**. El PDF permanece deshabilitado hasta que el texto esté disponible. Si la IA está apagada en ese comedor, un administrador puede volver a prenderla desde [Sistema](05-sistema.md); si está apagada en toda la plataforma, solo un superadministrador. |
+| **Sin datos**                             | No se registraron ingresos de alimentos para ese mes. No significa que todos los nutrientes sean adecuados. Si después se cargaron ingresos correspondientes a ese mes, elegí **Volver a calcular**.                                                                                                                                                                       |
+| El recálculo sigue sin datos              | El aviso **Sin cambios** confirma que ese mes continúa sin ingresos; revisá las fechas de los movimientos.                                                                                                                                                                                                                                                                 |
+| El mes todavía no terminó                 | Elegí un mes cerrado.                                                                                                                                                                                                                                                                                                                                                      |
+| Se alcanzó el límite de uso               | Respetá el tiempo de espera que indique el aviso o volvé a intentar más tarde. Podés seguir consultando reportes guardados.                                                                                                                                                                                                                                                |
+| Faltan conversiones o falló la generación | Revisá el mensaje. Si no hay datos suficientes para calcular, pedí al equipo que revise los alimentos; si hubo un error temporal, reintentá cuando corresponda.                                                                                                                                                                                                            |
+| No se descarga el PDF                     | Comprobá que el reporte tenga texto y revisá el aviso de descarga antes de reintentar.                                                                                                                                                                                                                                                                                     |
 
 Generar, regenerar texto o volver a calcular son acciones explícitas y pueden estar sujetas a límites de uso. Evitá repetirlas mientras la pantalla muestra **Generando…** o **Calculando…**.
 

@@ -241,6 +241,20 @@
       "chapter": "04-nutrir.md",
       "sha256": "4cf41b885f549d06fcf630d3a4bc2e69fbe4f5639ad982192f456a59d2c5b045",
       "url": "https://github.com/IngenieriaParaLaAlimentacion/backoffice/blob/27f57383ece1e01d62a2dba644dffd120b35494f/app/dashboard/establishments/[id]/nutrition-report/[month]/NutritionReportSections.tsx"
+    },
+    {
+      "repository": "backoffice",
+      "source": "app/dashboard/system/page.tsx",
+      "chapter": "05-sistema.md",
+      "sha256": "a55042ffc2f3bd14c2ea3a52db40bf74eb311f0a3b8262eded7dacbb5a737588",
+      "url": "https://github.com/IngenieriaParaLaAlimentacion/backoffice/blob/500f9c12bc72b72697ef5e6e5db446dafc71e888/app/dashboard/system/page.tsx"
+    },
+    {
+      "repository": "backoffice",
+      "source": "components/FoodMovementDialog.tsx",
+      "chapter": "04-nutrir.md",
+      "sha256": "da49cd8cf11d8c5ddca5d3a8ec1ce62d77df4cc85a4f1a2ec5d3c12813385368",
+      "url": "https://github.com/IngenieriaParaLaAlimentacion/backoffice/blob/500f9c12bc72b72697ef5e6e5db446dafc71e888/components/FoodMovementDialog.tsx"
     }
   ],
   "captures": [
@@ -404,8 +418,11 @@
       "id": "web-movimiento-registrar",
       "surface": "backoffice",
       "file": "web-movimiento-registrar.png",
-      "expected": "Guardar",
-      "capturedAt": "2026-10-25T18:24:56.993Z"
+      "expected": "= 0,6 kg",
+      "capturedAt": "2026-12-14T14:31:09.320Z",
+      "url": "http://localhost:3011/dashboard/establishments/e1000000-0000-0000-0000-000000000001/stock",
+      "backoffice_revision": "500f9c1",
+      "api": "MSW fixtures from the repository (NEXT_PUBLIC_ENABLE_MSW=true), no backend"
     },
     {
       "id": "web-usuario-invitar",
@@ -592,6 +609,56 @@
       "url": "http://localhost:3214/dashboard/establishments/e1000000-0000-0000-0000-000000000001/nutrition-report",
       "backoffice_revision": "27f57383ece1e01d62a2dba644dffd120b35494f",
       "api": "repository MSW fixtures"
+    },
+    {
+      "id": "web-sistema-ia",
+      "surface": "backoffice",
+      "file": "web-sistema-ia.png",
+      "expected": "Establecimientos con la IA apagada",
+      "capturedAt": "2026-12-14T14:31:04.287Z",
+      "url": "http://localhost:3011/dashboard/system",
+      "backoffice_revision": "500f9c1",
+      "api": "MSW fixtures from the repository (NEXT_PUBLIC_ENABLE_MSW=true), no backend"
+    },
+    {
+      "id": "web-sistema-consumo",
+      "surface": "backoffice",
+      "file": "web-sistema-consumo.png",
+      "expected": "Por establecimiento",
+      "capturedAt": "2026-12-14T14:31:04.959Z",
+      "url": "http://localhost:3011/dashboard/system",
+      "backoffice_revision": "500f9c1",
+      "api": "MSW fixtures from the repository (NEXT_PUBLIC_ENABLE_MSW=true), no backend"
+    },
+    {
+      "id": "web-sistema-almacenamiento",
+      "surface": "backoffice",
+      "file": "web-sistema-almacenamiento.png",
+      "expected": "Limpiar fotos",
+      "capturedAt": "2026-12-14T14:31:05.637Z",
+      "url": "http://localhost:3011/dashboard/system",
+      "backoffice_revision": "500f9c1",
+      "api": "MSW fixtures from the repository (NEXT_PUBLIC_ENABLE_MSW=true), no backend"
+    },
+    {
+      "id": "web-sistema-limpiar-fotos",
+      "surface": "backoffice",
+      "file": "web-sistema-limpiar-fotos.png",
+      "expected": "Se van a borrar",
+      "capturedAt": "2026-12-14T14:31:06.387Z",
+      "url": "http://localhost:3011/dashboard/system",
+      "backoffice_revision": "500f9c1",
+      "api": "MSW fixtures from the repository (NEXT_PUBLIC_ENABLE_MSW=true), no backend"
+    },
+    {
+      "id": "web-sistema-correo",
+      "surface": "backoffice",
+      "file": "web-sistema-correo.png",
+      "expected": "Servidor de correo OK",
+      "capturedAt": "2026-12-14T14:31:07.635Z",
+      "url": "http://localhost:3011/dashboard/system",
+      "backoffice_revision": "500f9c1",
+      "api": "MSW fixtures from the repository (NEXT_PUBLIC_ENABLE_MSW=true), no backend"
     }
   ],
   "code_review_revision": {
