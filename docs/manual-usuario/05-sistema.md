@@ -22,7 +22,7 @@ La IA lee las fotos de los remitos, propone recetas y redacta el texto de los re
 
 Un establecimiento de esa lista sigue con la IA apagada aunque se vuelva a prender la de toda la plataforma.
 
-Con la IA apagada, una foto de remito pide cargar los alimentos a mano, y los reportes nuevos se guardan con sus datos pero sin texto (estado **Sin texto**, ver la sección 4.6 de [Nutrir](04-nutrir.md)). El texto se puede generar al volver a prender la IA. La carga manual de ingresos, los reportes ya guardados y sus PDF siguen funcionando.
+Con la IA apagada, una foto de remito pide cargar los alimentos a mano, no se proponen recetas y los reportes nuevos se guardan con sus datos pero sin texto (estado **Sin texto**, ver la sección 4.6 de [Nutrir](04-nutrir.md)). El texto se puede generar al volver a prender la IA. La carga manual de ingresos, los reportes ya guardados y sus PDF siguen funcionando.
 
 ![Interruptores de la IA y establecimientos con la IA apagada](assets/web-sistema-ia.png)
 
@@ -43,7 +43,7 @@ Para acotar el período, completá **Desde** y **Hasta**; si los dejás vacíos,
 
 **Almacenamiento** muestra el espacio que ocupan las fotos de remitos, la cantidad de fotos y el detalle **Por establecimiento**. La barra cambia de color al acercarse al límite del plan y aparece un aviso; en ese caso, borrá fotos antiguas.
 
-Borrar fotos libera espacio y **nunca borra los ingresos**: quedan cargados, sin la foto. El borrado es irreversible.
+Borrar fotos libera espacio y **nunca borra los ingresos**: quedan cargados, sin la foto. El borrado es irreversible. Las fotos subidas en los últimos 15 minutos no se borran ni se cuentan en el resumen, ni siquiera con **Vaciar todo**.
 
 1. Elegí **Limpiar fotos** para elegir qué borrar, o **Liberar espacio** en la fila de un establecimiento para empezar con ese filtro.
 2. Completá al menos un filtro: **Subidas antes de** una fecha, **Establecimiento**, o ambos.
